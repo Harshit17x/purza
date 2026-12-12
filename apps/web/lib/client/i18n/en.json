@@ -137,5 +137,123 @@
     "today": "Today",
     "week": "This week",
     "reset": "Clear"
+  },
+  "live": {
+    "status": {
+      "parsing": "Reading the message",
+      "needs_info": "Waiting for an answer",
+      "searching": "Asking nearby shops",
+      "offers": "Offers coming in",
+      "accepted": "Offer accepted",
+      "fulfilling": "On the way",
+      "done": "Delivered",
+      "failed": "No match found"
+    },
+    "tier": {
+      "exact": "Exact part",
+      "interchangeable": "Same size, other brand",
+      "substitute": "Close substitute"
+    },
+    "condition": {
+      "new": "New",
+      "surplus": "Surplus",
+      "used": "Used",
+      "refurb": "Refurbished"
+    },
+    "orgType": {
+      "factory": "Factory",
+      "dealer": "Dealer",
+      "repair_shop": "Repair shop",
+      "runner": "Runner"
+    },
+    "reply": {
+      "have": "Has it",
+      "dont_have": "Doesn't have it",
+      "price": "Sent a price",
+      "no_reply": "No reply",
+      "waiting": "Waiting for reply"
+    },
+    "perPc": "each",
+    "priceOnAsk": "Price on request",
+    "readyIn": "Ready in {n} min",
+    "away": "away",
+    "best": "Best offer",
+    "accept": "Accept",
+    "accepted": "Accepted",
+    "released": "Not chosen",
+    "fills": "{n} handovers",
+    "gst": "GST checked",
+    "chance": "Chance they have it",
+    "mapTitle": "Who Purza asked",
+    "you": "You",
+    "legendAsked": "Asked",
+    "legendYes": "Has it",
+    "legendNo": "No or no reply",
+    "legendRider": "Rider",
+    "ring1": "3 km",
+    "ring2": "12 km",
+    "demoData": "Demo suppliers. Map is a schematic, not to scale."
+  },
+  "demo": {
+    "kicker": "Live demo",
+    "title": "Watch one breakdown get solved.",
+    "body": "A bearing seizes on a conveyor in Hingna MIDC. Press play and follow the request from a WhatsApp message to delivery at the gate.",
+    "play": "Play the demo",
+    "again": "Play again",
+    "reset": "Reset",
+    "stopwatch": "Since the message",
+    "cost": "Downtime cost so far",
+    "firstOffer": "First offer after",
+    "steps": {
+      "s1": "Message",
+      "s2": "Understood",
+      "s3": "Shops asked",
+      "s4": "Offers",
+      "s5": "Delivered"
+    },
+    "phoneTitle": "Purza",
+    "phoneSub": "Maintenance head · Hingna MIDC",
+    "tapSend": "Tap send to start",
+    "typing": "typing…",
+    "botGot": "Got it: {part} × {qty}. Looking nearby now.",
+    "botAsked": "Asked {n} shops near you. Waiting for replies.",
+    "botOffer": "New offer: {label}, {price}, ready in {eta} min.",
+    "botAccepted": "Done. {name} has your part. A rider is on the way.",
+    "botEta": "The rider is about {eta} min away.",
+    "botDelivered": "Delivered. The rider checked the handover code at your gate.",
+    "offersTitle": "Offers",
+    "noOffers": "Offers appear here as shops reply.",
+    "acceptHint": "Pick one, or wait and the demo picks the best.",
+    "idleTitle": "Ready when you are",
+    "idleBody": "Press play. The whole run takes about 80 seconds.",
+    "doneTitle": "Part delivered",
+    "doneBody": "From message to part at the gate in {time}.",
+    "error": "Something went wrong. Press reset and try again.",
+    "note": "Scripted demo: every supplier and number here is simulated."
+  },
+  "room": {
+    "kicker": "Control room",
+    "title": "Every breakdown, live.",
+    "body": "Open requests across Hingna, Butibori and MIHAN: who Purza asked, what they said, and the offers.",
+    "requests": "Requests",
+    "empty": "No requests yet. Send a test request to see one arrive.",
+    "send": "Send a test request",
+    "reset": "Reset",
+    "pick": "Pick a request to see the details.",
+    "candidates": "Shops asked",
+    "offers": "Offers",
+    "noOffers": "No offers yet.",
+    "kpis": "Last 24 hours",
+    "target": "Target",
+    "noData": "No data yet",
+    "kpi": {
+      "ttfc": "Time to first offer",
+      "matchRate": "Requests with an offer",
+      "responseRate": "Shops that replied",
+      "freshness": "Age of stock info"
+    },
+    "days": "days",
+    "error": "Couldn't load the control room.",
+    "retry": "Try again"
   }
 }
