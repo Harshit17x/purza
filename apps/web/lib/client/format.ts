@@ -29,9 +29,10 @@ export function formatPaise(paise: number): string {
 }
 
 export function formatDistance(metres: number): string {
-  if (metres < 1000) return `${Math.round(metres)} m`;
+  // Rounding decides the unit, so 999.6 m reads "1.0 km", never "1000 m".
+  if (Math.round(metres) < 1000) return `${Math.round(metres)} m`;
   const km = metres / 1000;
-  return `${km >= 10 ? km.toFixed(0) : km.toFixed(1)} km`;
+  return `${km >= 9.95 ? Math.round(km) : km.toFixed(1)} km`;
 }
 
 export function formatElapsedMs(ms: number): string {

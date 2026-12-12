@@ -11,7 +11,6 @@ import {
   type Ring,
   type SimScenarioId,
 } from "@purza/shared";
-import { mockStream } from "@/mocks/stream";
 import { fetchKpis, fetchOrgs, fetchRequests, runSimScenario } from "./api";
 import { applyControlRoomListEvent, reduceRequestState, subscribePurzaChannel } from "./stream";
 
@@ -62,10 +61,10 @@ export function useControlRoom(options: UseControlRoomOptions = {}) {
       setLastEvent(event);
 
       if (event.type === "kpi.updated") {
-        queryClient.setQueryData(["kpis", windowKey], {
-          ...event.payload,
-          window: windowKey,
-        });
+        // A snapshot for another window must not overwrite (and relabel) the one on screen.
+        if (event.payload.window === windowKey) {
+          queryClient.setQueryData(["kpis", windowKey], event.payload);
+        }
         return;
       }
 
@@ -93,6 +92,7 @@ export function useControlRoom(options: UseControlRoomOptions = {}) {
 
   const resetDemo = useCallback(async () => {
     if (process.env.NEXT_PUBLIC_USE_MOCKS === "1") {
+      const { mockStream } = await import("@/mocks/stream");
       mockStream.reset();
     }
     setRingByRequest({});

@@ -17,7 +17,7 @@ const STAGE_KEYS = [
 ] as const;
 
 /** Maps domain RequestStatus + Fulfilment into the 0–6 stage index of the SOS pipeline. */
-export function stageIndexFor(status: RequestStatus, fulfilment?: Fulfilment | null): number {
+export function stageIndexFor(status: RequestStatus, _fulfilment?: Fulfilment | null): number {
   switch (status) {
     case "parsing":
       return 1;
@@ -29,7 +29,7 @@ export function stageIndexFor(status: RequestStatus, fulfilment?: Fulfilment | n
       return 5;
     case "accepted":
     case "fulfilling":
-      return fulfilment?.status === "delivered" ? 6 : 6;
+      return 6;
     case "done":
       return 7;
     case "failed":

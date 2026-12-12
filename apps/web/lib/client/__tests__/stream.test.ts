@@ -15,6 +15,8 @@ describe("client formatting helpers", () => {
   it("formats metres and elapsed stopwatch durations", () => {
     expect(formatDistance(850)).toBe("850 m");
     expect(formatDistance(3100)).toBe("3.1 km");
+    expect(formatDistance(999.6)).toBe("1.0 km");
+    expect(formatDistance(9_980)).toBe("10 km");
     expect(formatElapsedMs(412_000)).toBe("06:52");
     expect(formatElapsedMs(3_723_000)).toBe("1:02:03");
   });
@@ -50,7 +52,7 @@ describe("client stream reducer", () => {
     expect(applyControlRoomListEvent(list, parsed)[0]?.status).toBe(req.status);
   });
 
-  it("ignores unknown event types safely and receives mockStream broadcasts", () => {
+  it("ignores unknown event types safely and receives mockStream broadcasts", async () => {
     const req = HINGNA_OFFERS_STATE.request;
     const unknownEvent = {
       type: "future.event",
@@ -65,6 +67,8 @@ describe("client stream reducer", () => {
     process.env.NEXT_PUBLIC_USE_MOCKS = "1";
     const seen: PurzaEvent[] = [];
     const off = subscribePurzaChannel(CHANNELS.controlRoom, (e) => seen.push(e));
+    // The mock stream is imported on demand; let that import settle.
+    await new Promise((r) => setTimeout(r, 0));
     mockStream.publish({
       type: "ring.escalated",
       ts: "2026-12-15T05:00:00Z",

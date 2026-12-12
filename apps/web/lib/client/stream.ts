@@ -1,5 +1,4 @@
 import { PurzaEvent, type PartRequest, type RequestState } from "@purza/shared";
-import { mockStream } from "@/mocks/stream";
 
 const byPHasDesc = (a: { pHas: number }, b: { pHas: number }) => b.pHas - a.pHas;
 const byScoreDesc = (a: { score: number }, b: { score: number }) => b.score - a.score;
@@ -74,7 +73,16 @@ export function subscribePurzaChannel(
   };
 
   if (process.env.NEXT_PUBLIC_USE_MOCKS === "1") {
-    return mockStream.subscribe(channel, (event) => dispatch(event));
+    // Loaded on demand so the mock fixtures never ship in a live build.
+    let off = () => {};
+    let closed = false;
+    void import("@/mocks/stream").then(({ mockStream }) => {
+      if (!closed) off = mockStream.subscribe(channel, (event) => dispatch(event));
+    });
+    return () => {
+      closed = true;
+      off();
+    };
   }
 
   // Phase 3 wires Supabase Realtime broadcast here when NEXT_PUBLIC_USE_MOCKS=0.
