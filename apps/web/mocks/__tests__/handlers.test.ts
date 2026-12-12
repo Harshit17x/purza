@@ -233,3 +233,12 @@ describe("directory, KPIs, sim, webhook", () => {
     expect(await res.text()).toBe("42");
   });
 });
+
+describe("per-route live switch", () => {
+  it("parses NEXT_PUBLIC_LIVE_ROUTES", async () => {
+    const { isLive } = await import("../handlers");
+    expect(isLive("orgs", "orgs, requests.get")).toBe(true);
+    expect(isLive("requests.get", "orgs")).toBe(false);
+    expect(isLive("orgs", undefined)).toBe(false);
+  });
+});

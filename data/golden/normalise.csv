@@ -1,0 +1,122 @@
+input,expected,base,family,category,note
+SKF 6205 2rs bearing 2 pcs line band hai Hingna,part_6205_2rs,,ball_bearing,brand+hinglish,demo message
+6205-2RS1,part_6205_2rs,,ball_bearing,brand suffix,SKF naming
+6205 2RS,part_6205_2rs,,ball_bearing,spacing,
+6205-2rs bearing chahiye,part_6205_2rs,,ball_bearing,hinglish,
+6205.2RS,part_6205_2rs,,ball_bearing,punctuation,
+6205 DDU NSK,part_6205_2rs,,ball_bearing,brand suffix,NSK contact seals = 2RS
+NTN 6205LLU,part_6205_2rs,,ball_bearing,brand suffix,NTN contact seals = 2RS
+FAG 6205-2RSR,part_6205_2rs,,ball_bearing,brand suffix,
+6205 2RSH skf,part_6205_2rs,,ball_bearing,brand suffix,
+bearing 6205 2 rs,part_6205_2rs,,ball_bearing,spacing,
+62052rs,part_6205_2rs,,ball_bearing,spacing,no separators
+6205-2RS C3,part_6205_2rs,,ball_bearing,suffix noise,C3 clearance not modelled in v1
+6206 2rs 4 nos urgent,part_6206_2rs,,ball_bearing,qty noise,
+6305-2RS1 SKF 2 piece,part_6305_2rs,,ball_bearing,brand suffix,
+6304 2rs,part_6304_2rs,,ball_bearing,spacing,same OD/width as 6205; bore 20
+6203 2RS ka bearing do,part_6203_2rs,,ball_bearing,hinglish,
+6000-2RS,part_6000_2rs,,ball_bearing,spacing,
+6001 2rs,part_6001_2rs,,ball_bearing,spacing,
+6010-2RS1,part_6010_2rs,,ball_bearing,brand suffix,
+"6310-2RS1 bearing, motor side",part_6310_2rs,,ball_bearing,brand suffix,
+6208 DDU,part_6208_2rs,,ball_bearing,brand suffix,
+6207 LLU ntn,part_6207_2rs,,ball_bearing,brand suffix,
+6212-2RSR fag,part_6212_2rs,,ball_bearing,brand suffix,
+6020 2RS,part_6020_2rs,,ball_bearing,spacing,
+6205ZZ,part_6205_zz,,ball_bearing,closure,must not become 2RS
+6205 ZZ bearing,part_6205_zz,,ball_bearing,closure,
+6205-2Z SKF,part_6205_zz,,ball_bearing,brand suffix,SKF 2Z = ZZ
+6205 2ZR fag,part_6205_zz,,ball_bearing,brand suffix,
+6310 ZZ 2 nos,part_6310_zz,,ball_bearing,closure,
+6302zz,part_6302_zz,,ball_bearing,closure,
+skf 6204-2z,part_6204_zz,,ball_bearing,brand suffix,
+6309 zz c3,part_6309_zz,,ball_bearing,suffix noise,C3 clearance not modelled in v1
+6202 Z Z,part_6202_zz,,ball_bearing,spacing,
+6205-Z,part_6205_z,,ball_bearing,closure,one shield
+6205 ZR,part_6205_z,,ball_bearing,brand suffix,FAG one shield
+6004 z,part_6004_z,,ball_bearing,closure,
+6205RS,part_6205_rs,,ball_bearing,closure,one seal; distinct from 2RS
+6205-RS1,part_6205_rs,,ball_bearing,brand suffix,
+6203 DU nsk,part_6203_rs,,ball_bearing,brand suffix,
+6206 RSR,part_6206_rs,,ball_bearing,brand suffix,
+6205 open bearing,part_6205_open,,ball_bearing,closure,
+6308 OPEN,part_6308_open,,ball_bearing,closure,
+6205 bearing,ASK,6205,ball_bearing,ambiguous closure,ask seals or shields
+SKF 6205,ASK,6205,ball_bearing,ambiguous closure,
+6205 ka bearing chahiye 2 piece,ASK,6205,ball_bearing,ambiguous closure,
+bearing no 6310 urgent,ASK,6310,ball_bearing,ambiguous closure,
+25x52x15 bearing,ASK,6205,ball_bearing,dimensions only,
+bearing 25 52 15,ASK,6205,ball_bearing,dimensions only,
+ID 25 OD 52 width 15 bearing,ASK,6205,ball_bearing,dimensions only,
+20x52x15 bearing,ASK,6304,ball_bearing,dimensions only,not 6205
+50x110x27 bearing chahiye,ASK,6310,ball_bearing,dimensions only,
+6205 bearing seal wala,ASK,6205,ball_bearing,ambiguous closure,one or two seals?
+6205 bearing dono side seal,part_6205_2rs,,ball_bearing,hinglish closure,both sides sealed
+6205 bearing dono side cover,part_6205_zz,,ball_bearing,hinglish closure,cover = metal shield
+6205 ek side seal,part_6205_rs,,ball_bearing,hinglish closure,
+62O5 2RS,part_6205_2rs,,ball_bearing,typo,letter O for zero
+6205 2RD,ASK,6205,ball_bearing,typo,unreadable suffix: ask
+62052 rs,part_6205_2rs,,ball_bearing,spacing,
+6205-2RS-SKF,part_6205_2rs,,ball_bearing,brand suffix,
+SKF6205-2RS,part_6205_2rs,,ball_bearing,brand glued,
+beraing 6205 2rs,part_6205_2rs,,ball_bearing,typo,
+6 2 0 5 2RS,part_6205_2rs,,ball_bearing,spacing,
+6205 2-RS,part_6205_2rs,,ball_bearing,punctuation,
+6205/2RS,part_6205_2rs,,ball_bearing,punctuation,
+6205 2RS1/C3,part_6205_2rs,,ball_bearing,suffix noise,C3 clearance not modelled in v1
+६२०५ 2RS बेअरिंग पाहिजे,part_6205_2rs,,ball_bearing,devanagari digits,Marathi
+६२०५ 2RS बेयरिंग चाहिए,part_6205_2rs,,ball_bearing,devanagari digits,Hindi
+6205 bearing 2RS hona chahiye,part_6205_2rs,,ball_bearing,split tokens,
+A38,part_vbelt_a38,,v_belt,belt,
+Fenner A-38 belt 2 nos,part_vbelt_a38,,v_belt,brand,
+A 38 v belt,part_vbelt_a38,,v_belt,spacing,
+v-belt A38 fenner,part_vbelt_a38,,v_belt,brand,
+B52 belt,part_vbelt_b52,,v_belt,belt,
+B-52 V belt 3 nos urgent,part_vbelt_b52,,v_belt,qty noise,
+b 52,part_vbelt_b52,,v_belt,spacing,
+C 120 belt,part_vbelt_c120,,v_belt,spacing,
+C-90 vbelt,part_vbelt_c90,,v_belt,belt,
+A-45,part_vbelt_a45,,v_belt,belt,
+belt A45 gates,part_vbelt_a45,,v_belt,brand,
+B 100 v-belt,part_vbelt_b100,,v_belt,spacing,
+A38 belt matched set of 3,part_vbelt_a38,,v_belt,qty noise,
+v belt A section 38 inch,part_vbelt_a38,,v_belt,words,
+38 inch A belt,part_vbelt_a38,,v_belt,words,
+B-52 ka belt,part_vbelt_b52,,v_belt,hinglish,
+13x965 belt,part_vbelt_a38,,v_belt,mm form,A section 13 mm; 965 mm = 38 in inside length
+belt chahiye,ASK,,v_belt,no designation,
+SPA 1000 belt,NONE,,,negative,wedge belt not in catalogue; must not match A
+AX38,NONE,,,negative,cogged belt not in catalogue v1; must not match A38
+5V 1000,NONE,,,negative,
+timing belt HTD 8M 1200,NONE,,,negative,timing belts not seeded
+oil seal 35x52x7,part_seal_35x52x7,,oil_seal,seal,
+35x52x7 seal 4 nos,part_seal_35x52x7,,oil_seal,qty noise,
+TC 35x52x7,part_seal_35x52x7,,oil_seal,lip type,
+seal 35 52 7,part_seal_35x52x7,,oil_seal,spacing,
+35*52*7 oil seal,part_seal_35x52x7,,oil_seal,punctuation,
+oil seal 40x62x8 NOK,part_seal_40x62x8,,oil_seal,brand,
+40x62x8 TC seal,part_seal_40x62x8,,oil_seal,lip type,
+40X62X7,part_seal_40x62x7,,oil_seal,seal,not 40x62x8
+seal 25x40x7,part_seal_25x40x7,,oil_seal,seal,
+TC 50x72x8,part_seal_50x72x8,,oil_seal,lip type,
+oil seal 30-47-7,part_seal_30x47x7,,oil_seal,punctuation,
+45 x 62 x 8 seal,part_seal_45x62x8,,oil_seal,spacing,
+SC 60x80x8,part_seal_60x80x8,,oil_seal,lip type,
+oil seal 35x52,ASK,35x52,oil_seal,missing width,
+oil seal,ASK,,oil_seal,no designation,
+seal 35x52x9,NONE,,,negative,size not in catalogue; must not match 35x52x7
+line band hai jaldi aao,NONE,,,negative,
+hello,NONE,,,negative,
+2 pcs urgent,NONE,,,negative,
+phone 9876543210,NONE,,,negative,
+pincode 440016,NONE,,,negative,
+contactor 32A 3 pole,NONE,,,negative,family not seeded yet
+proximity sensor M18 PNP,NONE,,,negative,family not seeded yet
+solenoid valve 1/2 inch 24V DC,NONE,,,negative,family not seeded yet
+UC205 bearing,NONE,,,negative,insert bearing; must not match 6205
+22205 spherical roller,NONE,,,negative,must not match 6205
+NU205 bearing,NONE,,,negative,cylindrical roller; must not match 6205
+6905 2RS,NONE,,,negative,69 series not in catalogue
+62/22 bearing,NONE,,,negative,not in catalogue
+LM20UU,NONE,,,negative,
+seal kit hydraulic,NONE,,,negative,
