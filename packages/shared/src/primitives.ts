@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Units and primitives used across the contract (CLAUDE.md §5):
+ * Units and primitives used across the contract:
  * money = integer paise, distance = metres, time = ISO-8601 UTC ("Z"), shown in IST by the UI.
  */
 
@@ -32,6 +32,6 @@ export const Lon = z.number().min(-180).max(180);
 export const ClusterId = z.string().regex(/^[a-z0-9_]+$/);
 export type ClusterId = z.infer<typeof ClusterId>;
 
-/** The honesty label every user-visible number carries (CLAUDE.md §5). */
+/** The honesty label every user-visible number carries. */
 export const DataBasis = z.enum(["measured", "simulated", "target"]);
 export type DataBasis = z.infer<typeof DataBasis>;

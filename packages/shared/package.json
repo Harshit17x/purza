@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "The Purza contract: Zod schemas, inferred types, realtime event names. Owned by Claude; read-only for Antigravity.",
+  "description": "The Purza contract: Zod schemas, inferred types, realtime event names.",
   "exports": {
     ".": "./src/index.ts"
   },

@@ -3,7 +3,5 @@ pnpm-lock.yaml
 **/.turbo
 **/dist
 **/coverage
-01_Problem1_GaliPark_Plan.md
-02_Problem2_Purza_Plan.md
-ANTIGRAVITY.md
-CLAUDE_1.md
+# root-level notes
+/*.md

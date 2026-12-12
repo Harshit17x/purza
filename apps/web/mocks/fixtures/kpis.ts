@@ -4,7 +4,7 @@ import { at } from "./geo";
 /**
  * PLACEHOLDER KPI values for building the UI only. They are not the result of any run, so `basis` is
  * "simulated" and `n` is small. Never screenshot these for the deck. Real numbers come from /api/kpis.
- * The `target` values are the pilot targets from the plan (02_Problem2_Purza_Plan.md §KPIs).
+ * The `target` values are the pilot targets from the plan.
  */
 
 const SERIES_T0 = "2026-12-15T00:00:00Z";

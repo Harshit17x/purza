@@ -15,7 +15,7 @@ export const OrgDirectoryEntry = z.object({
   approxLon: Lon,
   families: z.array(PartFamily),
   trust: Trust,
-  /** true unless a human confirmed the org is real (CLAUDE.md Phase 1). */
+  /** true unless a human confirmed the org is real. */
   isDemo: z.boolean(),
 });
 export type OrgDirectoryEntry = z.infer<typeof OrgDirectoryEntry>;

@@ -1,8 +1,8 @@
 # Purza contract — v1.0.0
 
 Source of truth: [`packages/shared/src`](../packages/shared/src). This document mirrors it for humans.
-**Owner: Claude.** Antigravity imports from `@purza/shared` and never edits it; if a field is missing, write
-`TODO(claude): need <field> on <type>` in the PR description.
+The UI imports from `@purza/shared` and never redefines these types. If a field is missing, open an issue or note
+`TODO: need <field> on <type>` in the PR description.
 
 Every JSON block below tagged with a schema name (` ```json PartRequest `) is parsed by
 `packages/shared/test/contract-doc.test.ts`, so these examples cannot drift from the code.
@@ -348,15 +348,15 @@ Clients must ignore unknown `type`s, because new event types are a minor version
 }
 ```
 
-## Changes from CLAUDE.md §6 (abridged spec → v1.0.0)
+## Changes from the original spec (abridged spec → v1.0.0)
 
-These are additions only. Nothing in §6 was removed or renamed.
+These are additions only. Nothing in the original spec was removed or renamed.
 
 1. `PartRequest.parsed` is **nullable** while `status: "parsing"`.
-2. `Offer.orgRevealed?` holds the identity shown after accept; §6 did not say where it lives.
+2. `Offer.orgRevealed?` holds the identity shown after accept; the original spec did not say where it lives.
 3. `Fulfilment.requestId` is added so events can be routed to `request:{id}`.
 4. The event envelope is `{ type, ts, requestId, payload }` rather than "object plus `ts`", so payloads stay pure schema objects.
-5. New events `request.updated` (status transitions that §6 has no event for) and `offer.released` (the other offers
+5. New events `request.updated` (status transitions that the original spec has no event for) and `offer.released` (the other offers
    after an accept). New `RingEscalated` payload.
 6. New endpoint `GET /api/requests` gives the control-room feed something to load on page refresh.
 7. `missingQuestions` is `MissingQuestion[]` (at most one) with structured `choices`, not `string[]`;

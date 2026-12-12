@@ -12,7 +12,7 @@ import { buildHingnaBearing } from "./scenarios/hingna-bearing";
 import { applyEvent, nextId, seedDb, type MockDb } from "./store";
 
 /**
- * The mock realtime emitter. Antigravity builds against this until Supabase Realtime is live:
+ * The mock realtime emitter. The UI builds against this until Supabase Realtime is live:
  *
  *   const off = mockStream.subscribe("control-room", (event) => ...);   // or CHANNELS.request(id)
  *   mockStream.runScenario("hingna-bearing");                           // ~80 s at speed 1

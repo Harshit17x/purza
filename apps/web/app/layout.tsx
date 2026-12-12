@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-// Root layout: Claude scaffold. Antigravity owns fonts, styles and route-group layouts
-// under app/(marketing) and app/(app); move or replace this freely in an ag/* PR.
+// Root layout scaffold. Fonts, styles and route-group layouts under app/(marketing)
+// and app/(app) replace this as the UI is built.
 export const metadata = {
   title: "Purza",
   description: "Breakdown SOS for Nagpur's industrial clusters",

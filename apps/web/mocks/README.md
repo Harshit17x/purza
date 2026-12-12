@@ -1,6 +1,6 @@
 # apps/web/mocks: mocks v1
 
-Owner: Claude (v1). Antigravity may extend it. Everything here is **demo data**: orgs have `isDemo: true`,
+Everything here is **demo data**: orgs have `isDemo: true`,
 and the KPIs are placeholders labelled `simulated`. Never put them in the deck.
 
 | File                     | What                                                                                                                                                                           |
@@ -30,4 +30,4 @@ await fetch("/api/sim/run", {
 - `POST /api/requests` always "parses" to SKF 6205-2RS and plays the script for the new request.
 - `POST /api/offers/:id/accept` plays accept → release → rider → OTP → done for any open offer.
 - Timestamps are shifted to "now" when they are emitted, so stopwatches tick live.
-- Browser setup: see the TODO in `browser.ts` (`public/` belongs to Antigravity).
+- Browser setup: see the TODO in `browser.ts` (the worker file lives in `public/`).

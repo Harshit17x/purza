@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ClusterId, Id, IsoDateTime, Lat, Lon, Metres, Paise, Unit01 } from "./primitives";
 
 /**
- * The Purza domain contract (CLAUDE.md §6). Source of truth: this file.
+ * The Purza domain contract. Source of truth: this file.
  * Any change: update docs/CONTRACT.md and bump CONTRACT_VERSION (semver: additive optional = minor,
  * anything that can break a consumer = major).
  */
@@ -269,7 +269,7 @@ export type TrackPoint = z.infer<typeof TrackPoint>;
 
 export const Fulfilment = z.object({
   offerId: Id,
-  /** Added beyond §6 so fulfilment events can be routed to request:{id} without a lookup. */
+  /** Added so fulfilment events can be routed to request:{id} without a lookup. */
   requestId: Id,
   mode: FulfilmentMode,
   etaMin: z.number().int().nonnegative(),

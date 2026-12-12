@@ -1,4 +1,4 @@
-/** Injected time and randomness, so tests and the sim are reproducible (CLAUDE.md §5). */
+/** Injected time and randomness, so tests and the sim are reproducible. */
 
 export interface Clock {
   now(): Date;
