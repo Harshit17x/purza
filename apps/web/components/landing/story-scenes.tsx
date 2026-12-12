@@ -68,7 +68,7 @@ export function MessageScene() {
   return (
     <div ref={ref} className="h-full">
       <Frame className="flex flex-col items-end justify-end gap-3">
-        <div data-b1 className="max-w-[85%] bg-mint px-3 py-2 text-night">
+        <div data-b1 className="max-w-[85%] bg-mint px-3 py-2 text-ink">
           SKF 6205 2rs bearing 2 pcs, line band hai 🙏
         </div>
         <div data-dots className="pixel flex gap-1 text-2xl text-muted opacity-0">
@@ -77,7 +77,7 @@ export function MessageScene() {
           <span>■</span>
         </div>
         <div data-b2 className="flex items-center gap-2 bg-mint px-3 py-2.5">
-          <span className="pixel text-night">▶</span>
+          <span className="pixel text-ink">▶</span>
           {[6, 12, 8, 16, 10, 14, 7, 12, 5].map((h, i) => (
             <span
               key={i}
@@ -86,9 +86,9 @@ export function MessageScene() {
               style={{ height: h * 1.5 }}
             />
           ))}
-          <span className="code ml-1 text-sm text-night">0:07</span>
+          <span className="code ml-1 text-sm text-ink">0:07</span>
         </div>
-        <div data-b3 className="flex items-center gap-2 bg-mint p-2 text-night">
+        <div data-b3 className="flex items-center gap-2 bg-mint p-2 text-ink">
           <div className="grid h-12 w-12 place-items-center bg-night-3">
             <PixelSprite sprite={STAR} className="h-6 w-6" />
           </div>
@@ -103,13 +103,14 @@ export function UnderstandScene() {
   const ref = useScene((tl, q) => {
     tl.from(q("[data-tok]"), {
       backgroundColor: "transparent",
-      color: "#fff4e6",
+      // Tokens start in body text colour, whichever theme is on.
+      color: getComputedStyle(document.documentElement).getPropertyValue("--color-cream").trim(),
       duration: 0.2,
       ease: "steps(2)",
       stagger: 0.35,
     }).from(q("[data-slot]"), { ...POP, stagger: 0.18 }, "-=0.6");
   });
-  const tok = "px-1 text-night";
+  const tok = "px-1 text-ink";
   return (
     <div ref={ref} className="h-full">
       <Frame className="flex flex-col justify-center gap-6">
@@ -138,7 +139,7 @@ export function UnderstandScene() {
             ["QTY", "× 2", "bg-sun"],
             ["URGENT", "LINE DOWN", "bg-mint"],
           ].map(([k, v, c]) => (
-            <div key={k} data-slot className={cn("px-2 py-1.5 text-night", c)}>
+            <div key={k} data-slot className={cn("px-2 py-1.5 text-ink", c)}>
               <p className="pixel text-[0.65rem] opacity-70">{k}</p>
               <p className="code">{v}</p>
             </div>
@@ -188,7 +189,7 @@ export function NormaliseScene() {
         <span data-flash aria-hidden className="invisible absolute h-40 w-40 bg-sun/40" />
         <span
           data-one
-          className="code relative bg-orange px-5 py-3 text-3xl text-night shadow-[0_0_30px_#ff7a1a]"
+          className="code relative bg-orange px-5 py-3 text-3xl text-ink shadow-[0_0_30px_#ff7a1a]"
         >
           6205-2RS
         </span>
@@ -241,7 +242,7 @@ export function FindScene() {
             <PixelSprite sprite={PIN} colors={{ p: p.c }} />
             <span
               data-pct
-              className="code absolute top-0 left-8 px-1.5 text-sm text-night"
+              className="code absolute top-0 left-8 px-1.5 text-sm text-ink"
               style={{ background: p.c }}
             >
               {p.p}%
@@ -274,7 +275,7 @@ export function AskScene() {
   return (
     <div ref={ref} className="h-full">
       <Frame>
-        <span className="code absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 bg-orange px-3 py-2 text-night">
+        <span className="code absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 bg-orange px-3 py-2 text-ink">
           6205-2RS?
         </span>
         {SHOPS.map((s, i) => (
@@ -284,7 +285,7 @@ export function AskScene() {
             <span
               data-reply
               className={cn(
-                "pixel absolute -top-4 -right-3 px-1.5 text-sm font-bold text-night",
+                "pixel absolute -top-4 -right-3 px-1.5 text-sm font-bold text-ink",
                 s.ok ? "bg-mint" : "bg-pink",
               )}
             >
@@ -329,7 +330,7 @@ export function RankScene() {
             className={cn(
               "relative flex h-[52px] items-center justify-between px-4",
               o.c,
-              i === 0 && "text-night",
+              i === 0 && "text-ink",
             )}
           >
             {i === 0 && (

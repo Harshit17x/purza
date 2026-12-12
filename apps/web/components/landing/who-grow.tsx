@@ -170,7 +170,7 @@ export function Grow() {
                   )}
                 >
                   <span
-                    className="grid h-9 w-9 shrink-0 place-items-center font-bold text-night"
+                    className="grid h-9 w-9 shrink-0 place-items-center font-bold text-ink"
                     style={{ background: PHASE_COLOR[i + 1] }}
                   >
                     {i + 1}
@@ -197,7 +197,7 @@ export function Grow() {
                 y={(i * 23) % H}
                 width={1}
                 height={1}
-                fill="#fff4e6"
+                className="fill-cream"
                 opacity={0.08 + (i % 3) * 0.05}
               />
             ))}
@@ -219,7 +219,7 @@ export function Grow() {
                 </g>
               );
             })}
-            <rect x={NAGPUR.x - 2} y={NAGPUR.y - 2} width={5} height={5} fill="#fff4e6" />
+            <rect x={NAGPUR.x - 2} y={NAGPUR.y - 2} width={5} height={5} className="fill-cream" />
             <rect x={NAGPUR.x - 1} y={NAGPUR.y - 1} width={3} height={3} fill="#ffd60a" />
             {CLUSTERS.map((c) => {
               const on = c.phase <= phase;
@@ -246,7 +246,7 @@ export function Grow() {
                       width={6}
                       height={6}
                       fill="none"
-                      stroke="#fff4e6"
+                      className="stroke-cream"
                       strokeWidth={0.5}
                       strokeDasharray="1 1"
                     />

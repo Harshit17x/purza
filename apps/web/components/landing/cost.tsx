@@ -49,7 +49,7 @@ function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-4 w-full cursor-pointer appearance-none [&::-moz-range-thumb]:h-7 [&::-moz-range-thumb]:w-7 [&::-moz-range-thumb]:rounded-none [&::-moz-range-thumb]:border-4 [&::-moz-range-thumb]:border-night [&::-moz-range-thumb]:bg-sun [&::-webkit-slider-thumb]:h-7 [&::-webkit-slider-thumb]:w-7 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:border-4 [&::-webkit-slider-thumb]:border-night [&::-webkit-slider-thumb]:bg-sun [&::-webkit-slider-thumb]:shadow-[0_0_14px_var(--color-sun)]"
+        className="h-4 w-full cursor-pointer appearance-none [&::-moz-range-thumb]:h-7 [&::-moz-range-thumb]:w-7 [&::-moz-range-thumb]:rounded-none [&::-moz-range-thumb]:border-4 [&::-moz-range-thumb]:border-ink [&::-moz-range-thumb]:bg-sun [&::-webkit-slider-thumb]:h-7 [&::-webkit-slider-thumb]:w-7 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:border-4 [&::-webkit-slider-thumb]:border-ink [&::-webkit-slider-thumb]:bg-sun [&::-webkit-slider-thumb]:shadow-[0_0_14px_var(--color-sun)]"
         style={{
           background: `linear-gradient(90deg, var(--color-orange) ${pct}%, var(--color-night-4) ${pct}%)`,
         }}
@@ -92,7 +92,7 @@ function CoinStacks({ lost }: { lost: number }) {
               key={i}
               data-coin
               className={cn(
-                "pixel -mt-1 block h-4 w-10 border-2 border-night text-center text-[0.6rem] leading-3 font-bold text-night",
+                "pixel -mt-1 block h-4 w-10 border-2 border-ink text-center text-[0.6rem] leading-3 font-bold text-ink",
                 i % 2 ? "bg-sun" : "bg-orange",
               )}
             >
@@ -114,7 +114,7 @@ export function Cost() {
     <section className="relative overflow-hidden bg-night py-24">
       <div
         aria-hidden
-        className="absolute inset-x-0 top-8 h-6 -rotate-1 bg-[repeating-linear-gradient(90deg,var(--color-sun)_0_24px,var(--color-night)_24px_48px)] opacity-80"
+        className="absolute inset-x-0 top-8 h-6 -rotate-1 bg-[repeating-linear-gradient(90deg,var(--color-sun)_0_24px,var(--color-ink)_24px_48px)] opacity-80"
       />
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-6 pt-12 lg:grid-cols-2">
         <SectionHead kicker={t.cost.kicker} title={t.cost.title} color="text-sun">

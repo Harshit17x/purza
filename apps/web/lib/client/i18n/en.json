@@ -7,7 +7,9 @@
     "about": "About",
     "cta": "Run the live demo",
     "menu": "Menu",
-    "close": "Close"
+    "close": "Close",
+    "toLight": "Switch to light mode",
+    "toDark": "Switch to dark mode"
   },
   "hero": {
     "kicker": "Breakdown SOS · Hingna · Butibori · MIHAN",

@@ -75,7 +75,7 @@ function FlipCard() {
           <ul className="mt-6 space-y-2">
             {[t.trust.gst, t.trust.proof, t.trust.otp, t.trust.returns].map((x) => (
               <li key={x} className="flex items-center gap-2 font-semibold text-cream">
-                <span className="pixel grid h-6 w-6 place-items-center bg-mint text-xs text-night">
+                <span className="pixel grid h-6 w-6 place-items-center bg-mint text-xs text-ink">
                   ✓
                 </span>
                 {x}
@@ -102,7 +102,7 @@ export function Trust() {
               <div key={x} data-speed={(i % 2 ? 0.6 : -0.6).toString()}>
                 <span
                   data-float
-                  className={`px px-sm pixel inline-block px-3 py-1.5 font-semibold text-night ${tones[i]}`}
+                  className={`px px-sm pixel inline-block px-3 py-1.5 font-semibold text-ink ${tones[i]}`}
                 >
                   {x}
                 </span>

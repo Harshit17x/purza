@@ -25,7 +25,7 @@ function Chip({
     <div data-speed={speed} data-depth={speed} className={cn("absolute z-20", className)}>
       <div
         data-float
-        className={cn("px px-sm code px-2.5 py-1 text-sm whitespace-nowrap text-night", tone)}
+        className={cn("px px-sm code px-2.5 py-1 text-sm whitespace-nowrap text-ink", tone)}
       >
         {children}
       </div>

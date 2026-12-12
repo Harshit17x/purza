@@ -5,8 +5,8 @@ import { cn } from "@/lib/client/cn";
 import { useLocale } from "@/lib/client/locale-provider";
 
 const STYLE: Record<DataBasis, string> = {
-  measured: "bg-mint text-night",
-  simulated: "bg-sky text-night",
+  measured: "bg-mint text-ink",
+  simulated: "bg-sky text-ink",
   target: "bg-transparent text-sun outline-2 outline-dashed outline-sun -outline-offset-2",
 };
 

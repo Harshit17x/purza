@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { LocaleProvider } from "@/lib/client/locale-provider";
 import { MockProvider } from "@/lib/client/mock-provider";
 import { QueryProvider } from "@/lib/client/query-provider";
+import { THEME_SCRIPT } from "@/lib/client/theme-script";
 import "../styles/globals.css";
 
 // Display: expressive grotesque with a width axis (squeezed for huge headlines).
@@ -58,7 +59,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     .map((f) => f.variable)
     .join(" ");
   return (
-    <html lang="en" className={fonts}>
+    // The theme script may set data-theme before React hydrates.
+    <html lang="en" className={fonts} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="bg-night text-cream antialiased">
         <MockProvider>
           <LocaleProvider>

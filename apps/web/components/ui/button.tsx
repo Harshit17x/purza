@@ -5,10 +5,10 @@ import { cn } from "@/lib/client/cn";
 type Tone = "orange" | "pink" | "mint" | "sun" | "night";
 
 const TONES: Record<Tone, string> = {
-  orange: "bg-orange text-night [--pxs:var(--color-pink)] hover:bg-[#ff8f3d]",
-  pink: "bg-pink text-night [--pxs:var(--color-sun)] hover:bg-[#ff4fa6]",
-  mint: "bg-mint text-night [--pxs:var(--color-pink)] hover:bg-[#6bffc9]",
-  sun: "bg-sun text-night [--pxs:var(--color-pink)] hover:bg-[#ffe14d]",
+  orange: "bg-orange text-ink [--pxs:var(--color-pink)] hover:bg-[#ff8f3d]",
+  pink: "bg-pink text-ink [--pxs:var(--color-sun)] hover:bg-[#ff4fa6]",
+  mint: "bg-mint text-ink [--pxs:var(--color-pink)] hover:bg-[#6bffc9]",
+  sun: "bg-sun text-ink [--pxs:var(--color-pink)] hover:bg-[#ffe14d]",
   night: "bg-night-3 text-cream [--pxs:var(--color-orange)] hover:bg-night-4",
 };
 

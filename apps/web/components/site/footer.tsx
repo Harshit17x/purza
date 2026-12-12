@@ -40,7 +40,7 @@ export function Footer() {
         <ul className="pixel grid grid-cols-2 gap-x-6 gap-y-2 self-start text-lg">
           {links.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className="hover:bg-orange hover:text-night">
+              <Link href={l.href} className="hover:bg-orange hover:text-ink">
                 → {l.label}
               </Link>
             </li>

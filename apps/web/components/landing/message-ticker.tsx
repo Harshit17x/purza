@@ -28,9 +28,9 @@ export function MessageTicker({ items }: { items: ParsedExample[] }) {
             >
               “{m.text}”
             </span>
-            <Arrow className="text-night" />
+            <Arrow className="text-ink" />
             <span
-              className={`code px-2.5 py-1 text-base whitespace-nowrap text-night ${m.kind === "match" ? "bg-mint" : "bg-sun"}`}
+              className={`code px-2.5 py-1 text-base whitespace-nowrap text-ink ${m.kind === "match" ? "bg-mint" : "bg-sun"}`}
             >
               {m.result}
             </span>

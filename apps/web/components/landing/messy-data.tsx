@@ -47,7 +47,7 @@ function ConfirmButton({
       onPointerDown={(e) => e.stopPropagation()}
       onClick={onConfirm}
       className={cn(
-        "pixel bg-pink px-2.5 py-1 text-xs font-bold whitespace-nowrap text-night hover:bg-sun",
+        "pixel bg-pink px-2.5 py-1 text-xs font-bold whitespace-nowrap text-ink hover:bg-sun",
         className,
       )}
     >
@@ -106,7 +106,7 @@ export function MessyData() {
           {/* After: what Purza publishes */}
           <div className="absolute inset-0 flex flex-col items-end bg-night p-4 sm:p-10">
             <div className="mb-4 flex w-[58%] justify-end sm:w-[46%]">
-              <span className="pixel bg-sky px-2.5 py-1 text-xs font-bold text-night">
+              <span className="pixel bg-sky px-2.5 py-1 text-xs font-bold text-ink">
                 {t.messy.after}
               </span>
             </div>
@@ -204,7 +204,7 @@ export function MessyData() {
               aria-valuemax={100}
               aria-valuenow={Math.round(pos)}
               onKeyDown={onKey}
-              className="pixel absolute top-1/2 left-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize place-items-center bg-sun text-2xl font-bold text-night shadow-[0_0_20px_var(--color-sun)] transition-transform hover:scale-110"
+              className="pixel absolute top-1/2 left-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize place-items-center bg-sun text-2xl font-bold text-ink shadow-[0_0_20px_var(--color-sun)] transition-transform hover:scale-110"
             >
               ⇆
             </div>

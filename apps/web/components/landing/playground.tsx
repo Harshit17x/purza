@@ -189,7 +189,7 @@ export function Playground() {
                 lang={isDeva(p) ? "mr" : undefined}
                 className={cn(
                   "px px-sm px-btn px-3 py-1.5 text-left text-sm [--pxc:var(--color-night-4)] [--pxs:var(--color-mint)]",
-                  text === p ? "bg-mint text-night" : "bg-night-3 text-cream hover:bg-night-4",
+                  text === p ? "bg-mint text-ink" : "bg-night-3 text-cream hover:bg-night-4",
                 )}
               >
                 {p}
@@ -269,7 +269,7 @@ export function Playground() {
                           key={c}
                           type="button"
                           onClick={() => void choose(c)}
-                          className="bg-sun px-3 py-1 text-sm font-semibold text-night hover:bg-orange"
+                          className="bg-sun px-3 py-1 text-sm font-semibold text-ink hover:bg-orange"
                         >
                           {c}
                         </button>

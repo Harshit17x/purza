@@ -126,7 +126,7 @@ export function FinalCta() {
     { scope: root },
   );
   return (
-    <section ref={root} className="relative overflow-hidden bg-orange py-28 text-night">
+    <section ref={root} className="relative overflow-hidden bg-orange py-28 text-ink">
       <div
         aria-hidden
         className="absolute inset-0 bg-[repeating-linear-gradient(0deg,transparent_0_6px,#0f0b2a10_6px_8px)]"
@@ -152,8 +152,8 @@ export function FinalCta() {
         <SectionHead
           kicker="Purza"
           title={t.cta.title}
-          color="text-night"
-          className="[&_h2]:text-night [&_h2]:text-[clamp(3rem,8vw,7rem)]"
+          color="text-ink"
+          className="[&_h2]:text-ink [&_h2]:text-[clamp(3rem,8vw,7rem)]"
         />
         <p className="pixel mt-4 text-[clamp(1.6rem,4vw,3.2rem)] font-bold">{t.cta.accent}</p>
         <p className="mt-6 max-w-xl text-xl">{t.cta.body}</p>
