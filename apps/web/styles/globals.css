@@ -42,8 +42,19 @@
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  --shadow-pop: 4px 4px 0 0 var(--color-ink);
-  --shadow-pop-lg: 8px 8px 0 0 var(--color-ink);
+  /* Carbon-copy challan books: the duplicate (pink) and triplicate (yellow) sheets peek out
+     behind every card instead of a flat black shadow. */
+  --color-carbon-pink: #ffb0c4;
+  --color-carbon-yellow: #ffe27a;
+  --color-stamp-blue: #2f3cb0;
+  --color-stamp-red: #cf2338;
+  --font-typed: var(--font-special-elite), var(--font-jetbrains), monospace;
+
+  --shadow-pop: 4px 4px 0 0 var(--color-carbon-pink), 4px 4px 0 2px var(--color-ink);
+  --shadow-pop-hover: 6px 6px 0 0 var(--color-carbon-pink), 6px 6px 0 2px var(--color-ink);
+  --shadow-pop-lg:
+    7px 7px 0 0 var(--color-carbon-pink), 7px 7px 0 2px var(--color-ink),
+    14px 14px 0 0 var(--color-carbon-yellow), 14px 14px 0 2px var(--color-ink);
 
   --animate-marquee: marquee 38s linear infinite;
   --animate-spin-slow: spin 18s linear infinite;
@@ -149,6 +160,44 @@
   .pop-lg {
     border: 2.5px solid var(--color-ink);
     box-shadow: var(--shadow-pop-lg);
+  }
+
+  /* Bill-book perforation: a row of punched holes and a tear line along the top edge.
+     Set --perf-bg to the colour behind the card so the holes look punched through. */
+  .perf {
+    position: relative;
+  }
+  .perf::before {
+    content: "";
+    position: absolute;
+    inset: 9px 18px auto;
+    height: 9px;
+    background: radial-gradient(
+        circle,
+        var(--perf-bg, var(--color-paper)) 2.8px,
+        var(--color-ink) 3.3px,
+        transparent 3.9px
+      )
+      0 0 / 15px 9px space no-repeat;
+    pointer-events: none;
+  }
+  .perf::after {
+    content: "";
+    position: absolute;
+    inset: 24px 0 auto;
+    border-top: 1.5px dashed color-mix(in oklab, var(--color-ink) 35%, transparent);
+    pointer-events: none;
+  }
+
+  /* Uneven rubber-stamp ink: speckled mask from fractal noise. */
+  .ink-worn {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -4 0 0 0 3.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    mask-size: 180px 180px;
+  }
+
+  .typed {
+    font-family: var(--font-typed);
+    letter-spacing: 0.02em;
   }
 
   .display {

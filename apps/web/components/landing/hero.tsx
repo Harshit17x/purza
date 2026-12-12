@@ -3,6 +3,7 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { BearingArt } from "@/components/brand/bearing-art";
+import { Stamp } from "@/components/ui/stamp";
 import { ButtonLink } from "@/components/ui/button";
 import { HonestyPill } from "@/components/ui/honesty-pill";
 import { useLocale } from "@/lib/client/locale-provider";
@@ -186,9 +187,17 @@ export function Hero() {
             className="absolute inset-[6%]"
           >
             <motion.div style={{ rotate: artRotate }} className="h-full w-full">
-              <BearingArt className="h-full w-full drop-shadow-[10px_10px_0_var(--color-ink)]" />
+              <BearingArt className="h-full w-full drop-shadow-[10px_10px_0_var(--color-carbon-pink)]" />
             </motion.div>
           </motion.div>
+          <Stamp
+            sub="ring 1 · 800 m"
+            rotate={-11}
+            delay={1.7}
+            className="absolute bottom-[7%] left-[22%] z-10"
+          >
+            Matched
+          </Stamp>
           <Sticker className="top-[4%] -left-[4%] [&>div]:bg-lime" delay={0.9} tilt={-6}>
             6205-2RS
           </Sticker>

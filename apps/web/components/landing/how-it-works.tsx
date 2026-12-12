@@ -4,6 +4,7 @@ import { motion, useInView, useScroll, useSpring } from "motion/react";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { cn } from "@/lib/client/cn";
 import { useLocale } from "@/lib/client/locale-provider";
+import { Serial, Stamp } from "@/components/ui/stamp";
 import {
   AskVignette,
   DeliverVignette,
@@ -13,6 +14,12 @@ import {
   RankVignette,
   UnderstandVignette,
 } from "./vignettes";
+
+const STAMPS: Partial<Record<number, [string, string]>> = {
+  2: ["Parsed", "6205-2RS × 2"],
+  6: ["Best offer", "score 84"],
+  7: ["Received", "OTP ✓"],
+};
 
 const STEPS: { n: 1 | 2 | 3 | 4 | 5 | 6 | 7; bg: string; Art: ComponentType }[] = [
   { n: 1, bg: "bg-violet-soft", Art: MessageVignette },
@@ -41,17 +48,34 @@ function Step({ index, onActive }: { index: number; onActive: (i: number) => voi
       whileInView={{ opacity: 1, y: 0, rotate: 0 }}
       viewport={{ once: true, margin: "-10%" }}
       transition={{ type: "spring", stiffness: 120, damping: 18 }}
-      className={cn("pop-lg grid gap-6 rounded-[2rem] p-6 sm:grid-cols-[1fr_1.1fr] sm:p-8", s.bg)}
+      className={cn(
+        "pop-lg perf grid gap-6 rounded-[1.25rem] p-6 pt-11 [--perf-bg:var(--color-paper-2)] sm:grid-cols-[1fr_1.1fr] sm:p-8 sm:pt-12",
+        s.bg,
+      )}
     >
       <div className="flex flex-col justify-between gap-6">
-        <span className="display text-7xl text-ink/15 tabular">0{s.n}</span>
+        <div className="flex items-start justify-between">
+          <span className="display text-7xl text-ink/15 tabular">0{s.n}</span>
+          <Serial n={`04${String(s.n).padStart(2, "0")}`} className="mt-2" />
+        </div>
         <div>
           <h3 className="display text-4xl">{title}</h3>
           <p className="mt-3 text-lg text-ink-2">{body}</p>
         </div>
       </div>
-      <div className="h-56 rounded-2xl border-2 border-ink bg-cream/70 p-4">
+      <div className="relative h-56 rounded-2xl border-2 border-ink bg-cream/70 p-4">
         <s.Art />
+        {STAMPS[s.n] && (
+          <Stamp
+            sub={STAMPS[s.n]![1]}
+            tone={s.n === 7 ? "red" : "blue"}
+            rotate={index % 2 ? 7 : -9}
+            className="absolute -right-3 -bottom-5"
+            delay={0.35}
+          >
+            {STAMPS[s.n]![0]}
+          </Stamp>
+        )}
       </div>
     </motion.li>
   );

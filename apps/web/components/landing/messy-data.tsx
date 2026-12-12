@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useLocale } from "@/lib/client/locale-provider";
+import { Stamp } from "@/components/ui/stamp";
 
 /** Handwritten register lines a dealer might keep. Fictional demo stock. */
 const REGISTER = [
@@ -143,6 +144,11 @@ export function MessyData() {
                 })}
               </tbody>
             </table>
+            {confirmed && (
+              <Stamp sub="by supplier · 1 tap" rotate={-7} className="absolute right-[6%] bottom-6">
+                Confirmed
+              </Stamp>
+            )}
           </div>
 
           {/* Before: the paper register, clipped to the left of the handle */}

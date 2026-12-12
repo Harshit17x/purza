@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import { useState } from "react";
 import { useLocale } from "@/lib/client/locale-provider";
+import { Stamp } from "@/components/ui/stamp";
 
 /** Fictional demo supplier, shown before and after the buyer accepts. */
 function FlipCard() {
@@ -60,6 +61,11 @@ function FlipCard() {
           </p>
         </div>
         <div className={`${face} bg-cream [transform:rotateY(180deg)]`}>
+          {flipped && (
+            <Stamp sub="GST ✓ · demo" rotate={-10} className="absolute top-6 right-6" delay={0.35}>
+              Verified
+            </Stamp>
+          )}
           <span className="font-mono text-xs tracking-widest text-violet-deep uppercase">
             {t.trust.after}
           </span>

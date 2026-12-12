@@ -7,6 +7,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { HonestyPill } from "@/components/ui/honesty-pill";
 import { BearingArt } from "@/components/brand/bearing-art";
 import { useLocale } from "@/lib/client/locale-provider";
+import { Stamp } from "@/components/ui/stamp";
 
 type Stat = {
   value: number;
@@ -72,7 +73,7 @@ export function Impact() {
               viewport={{ once: true }}
               transition={{ delay: i * 0.08 }}
               whileHover={{ y: -6, rotate: i % 2 ? 1 : -1 }}
-              className={`pop-lg flex flex-col rounded-[1.75rem] p-6 ${s.bg}`}
+              className={`pop-lg perf flex flex-col rounded-[1.25rem] p-6 pt-11 [--perf-bg:var(--color-paper-2)] ${s.bg}`}
             >
               <HonestyPill basis={s.basis} className="self-start" />
               <p className="display mt-6 text-6xl">
@@ -98,6 +99,15 @@ export function FinalCta() {
         <BearingArt />
       </div>
       <div className="relative mx-auto max-w-7xl px-6">
+        <Stamp
+          size="lg"
+          sub="handover OTP ✓ · demo"
+          rotate={-12}
+          className="absolute top-0 right-8 hidden md:block"
+          delay={0.4}
+        >
+          Delivered
+        </Stamp>
         <h2 className="display max-w-4xl text-[clamp(3rem,8vw,7.5rem)] leading-[0.9]">
           {t.cta.title}
           <br />

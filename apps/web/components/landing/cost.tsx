@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { useId, useState } from "react";
 import { CountUp } from "@/components/ui/count-up";
 import { useLocale } from "@/lib/client/locale-provider";
+import { Serial, Stamp } from "@/components/ui/stamp";
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
@@ -77,8 +78,12 @@ export function Cost() {
           whileInView={{ y: 0, rotate: -1, opacity: 1 }}
           viewport={{ once: true, margin: "-15%" }}
           transition={{ type: "spring", stiffness: 140, damping: 18 }}
-          className="pop-lg rounded-[2rem] bg-orange-soft p-7 sm:p-9"
+          className="pop-lg perf rounded-[1.25rem] bg-orange-soft p-7 pt-12 sm:p-9 sm:pt-12"
         >
+          <div className="mb-6 flex items-baseline justify-between border-b-2 border-ink/80 pb-2">
+            <span className="typed text-sm uppercase">Downtime challan</span>
+            <Serial n="0040" />
+          </div>
           <div className="space-y-8">
             <Slider
               label={t.cost.slider}
@@ -99,7 +104,10 @@ export function Cost() {
               display={`${hours} h`}
             />
           </div>
-          <div className="mt-9 rounded-3xl border-[3px] border-ink bg-ink p-6 text-paper">
+          <div className="relative mt-9 rounded-3xl border-[3px] border-ink bg-ink p-6 text-paper">
+            <Stamp tone="red" rotate={9} className="absolute -top-7 right-3" delay={0.6}>
+              Line down
+            </Stamp>
             <p className="flex items-center gap-2 text-sm font-semibold tracking-wide uppercase">
               <span className="h-2.5 w-2.5 animate-blink rounded-full bg-rose" />
               {t.cost.lost}

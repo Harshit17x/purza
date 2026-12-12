@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Instrument_Serif } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Serif, Special_Elite } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { LocaleProvider } from "@/lib/client/locale-provider";
@@ -22,6 +22,14 @@ const instrument = Instrument_Serif({
   style: ["normal", "italic"],
   display: "swap",
   variable: "--font-instrument",
+});
+
+// Typewriter face for challan serials and typed receipt lines.
+const specialElite = Special_Elite({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  variable: "--font-special-elite",
 });
 
 const inter = localFont({
@@ -54,7 +62,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#fff8ee" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const fonts = [bricolage, instrument, inter, jetbrains, devanagari]
+  const fonts = [bricolage, instrument, specialElite, inter, jetbrains, devanagari]
     .map((f) => f.variable)
     .join(" ");
   return (
