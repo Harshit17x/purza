@@ -41,4 +41,5 @@ jobs:
       - name: Seed twice (must be idempotent)
         run: pnpm db:seed && pnpm db:seed
       - run: pnpm test:db
-      - run: pnpm test:golden
+      - run: pnpm test:golden --min=0.95
+      - run: pnpm test:golden --set=normalise-holdout --min=0.95

@@ -240,5 +240,6 @@ describe("per-route live switch", () => {
     expect(isLive("orgs", "orgs, requests.get")).toBe(true);
     expect(isLive("requests.get", "orgs")).toBe(false);
     expect(isLive("orgs", undefined)).toBe(false);
+    expect(isLive("requests.create", "requests.get,requests.create")).toBe(true);
   });
 });

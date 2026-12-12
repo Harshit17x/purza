@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PartFamily } from "@purza/shared";
-import {
-  BEARING_BASES,
-  boreFromCode,
-  buildAliasIndex,
-  buildCatalog,
-  matchBaseline,
-  normAlias,
-} from "../src";
+import { BEARING_BASES, boreFromCode, buildAliasIndex, buildCatalog, normAlias } from "../src";
 
 const catalog = buildCatalog();
 const ids = new Set(catalog.parts.map((p) => p.id));
@@ -71,25 +64,5 @@ describe("catalog", () => {
   it("normalises like the SQL column: strip non-ASCII-alnum first, then upper-case", () => {
     expect(normAlias("6205-2rs1 / c3")).toBe("62052RS1C3");
     expect(normAlias("straße 6205")).toBe("STRAE6205");
-  });
-});
-
-describe("baseline matcher", () => {
-  const index = buildAliasIndex(catalog.aliases);
-  it("matches spaced and hyphenated forms, asks on a bare number, rejects noise", () => {
-    expect(matchBaseline("SKF 6205 2rs bearing 2 pcs", index)).toMatchObject({
-      kind: "match",
-      partId: "part_6205_2rs",
-    });
-    expect(matchBaseline("Fenner A-38 belt", index)).toMatchObject({
-      kind: "match",
-      partId: "part_vbelt_a38",
-    });
-    expect(matchBaseline("oil seal 35 x 52 x 7", index)).toMatchObject({
-      kind: "match",
-      partId: "part_seal_35x52x7",
-    });
-    expect(matchBaseline("6205 bearing chahiye", index)).toEqual({ kind: "ask", base: "6205" });
-    expect(matchBaseline("phone 9876543210", index)).toEqual({ kind: "none" });
   });
 });
