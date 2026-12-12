@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { LocaleProvider } from "@/lib/client/locale-provider";
 import { MockProvider } from "@/lib/client/mock-provider";
+import { QueryProvider } from "@/lib/client/query-provider";
+import { ThemeProvider } from "@/lib/client/theme-provider";
 import "../styles/globals.css";
 
 const spaceGrotesk = localFont({
@@ -45,7 +48,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={fontVars}>
       <body className="bg-canvas text-fg antialiased">
         <div className="purza-grain" aria-hidden="true" />
-        <MockProvider>{children}</MockProvider>
+        <MockProvider>
+          <ThemeProvider>
+            <LocaleProvider>
+              <QueryProvider>{children}</QueryProvider>
+            </LocaleProvider>
+          </ThemeProvider>
+        </MockProvider>
       </body>
     </html>
   );
