@@ -2,13 +2,13 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse } from "csv-parse/sync";
 import { z } from "zod";
-import { buildAliasIndex, buildCatalog, matchBaseline, type MatchResult } from "@purza/core";
+import { buildCatalog, buildNormaliser, type Designation } from "@purza/core";
 
 /**
- * pnpm test:golden [--min=0.95]
+ * pnpm test:golden [--min=0.95] [--set=normalise|normalise-holdout]
  * Runs the normaliser on data/golden/normalise.csv. `expected` is a part id, ASK (must ask a question;
  * `base` is the designation it should ask about) or NONE (must not match anything).
- * Without --min it always exits 0 (Phase 1: accuracy may be low). With --min it fails below the bar.
+ * Without --min it always exits 0. With --min it fails below the bar (CI uses --min=0.95).
  */
 
 const Row = z.object({
@@ -21,7 +21,9 @@ const Row = z.object({
 });
 type Row = z.infer<typeof Row>;
 
-const file = fileURLToPath(new URL("../data/golden/normalise.csv", import.meta.url));
+const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
+const setName = arg("set") ?? "normalise";
+const file = fileURLToPath(new URL(`../data/golden/${setName}.csv`, import.meta.url));
 const rows = z
   .array(Row)
   .parse(parse(readFileSync(file, "utf8"), { columns: true, skip_empty_lines: true }));
@@ -33,21 +35,21 @@ for (const r of rows) {
     throw new Error(`golden row "${r.input}" expects unknown part ${r.expected}`);
   }
 }
-const index = buildAliasIndex(catalog.aliases);
+const normaliser = buildNormaliser(catalog);
 
-const label = (m: MatchResult) =>
+const label = (m: Designation) =>
   m.kind === "match" ? m.partId : m.kind === "ask" ? `ASK ${m.base}` : "NONE";
 const kindOf = (expected: string) =>
   expected === "ASK" ? "ask" : expected === "NONE" ? "none" : "match";
 
-function correct(r: Row, m: MatchResult): boolean {
+function correct(r: Row, m: Designation): boolean {
   if (r.expected === "NONE") return m.kind === "none";
   if (r.expected === "ASK") return m.kind === "ask" && (!r.base || m.base === r.base);
   return m.kind === "match" && m.partId === r.expected;
 }
 
 const results = rows.map((r) => {
-  const m = matchBaseline(r.input, index);
+  const m = normaliser.parse(r.input);
   return { r, m, ok: correct(r, m) };
 });
 
@@ -71,7 +73,7 @@ const wrongPart = results.filter(
   (x) => kindOf(x.r.expected) === "match" && x.m.kind === "match" && !x.ok,
 );
 
-console.log(`\nGolden set: ${results.length} rows · normaliser: Phase 1 baseline (alias lookup)\n`);
+console.log(`\nGolden set ${setName}: ${results.length} rows · normaliser: designation parser\n`);
 console.log("By family");
 console.table(group((x) => x.r.family || "(negative)"));
 console.log("By category");
@@ -94,7 +96,7 @@ console.log(
 for (const x of [...falsePositives, ...wrongPart])
   console.log(`  ✗ "${x.r.input}" → ${label(x.m)} (expected ${x.r.expected})`);
 
-const min = Number(process.argv.find((a) => a.startsWith("--min="))?.slice(6) ?? NaN);
+const min = Number(arg("min") ?? NaN);
 if (!Number.isNaN(min) && accuracy < min) {
   console.error(`\nBelow the required ${pct(min, 1)}.`);
   process.exit(1);

@@ -1,0 +1,40 @@
+input,expected,base,family,category,note
+need 6306 2RS bearing asap,part_6306_2rs,,ball_bearing,english,
+6306-2RSH/C3 SKF 10 pcs,part_6306_2rs,,ball_bearing,brand suffix,
+koyo 6204 2rs,part_6204_2rs,,ball_bearing,brand,
+NBC 6207ZZ 6 nos,part_6207_zz,,ball_bearing,brand,
+6008 zz bearing chahiye kal tak,part_6008_zz,,ball_bearing,hinglish,
+6311 open,part_6311_open,,ball_bearing,closure,
+"bearing 6203-ZZ, 4 pcs",part_6203_zz,,ball_bearing,punctuation,
+6203,ASK,6203,ball_bearing,ambiguous closure,bare number
+6302 RS1,part_6302_rs,,ball_bearing,brand suffix,
+६३०८ ZZ,part_6308_zz,,ball_bearing,devanagari digits,
+6O04 2RS,part_6004_2rs,,ball_bearing,typo,
+skf 6205-2rs1 aur 6206-2rs1,part_6205_2rs,,ball_bearing,two parts,first wins (v1)
+6205 2RS ya ZZ koi bhi,ASK,6205,ball_bearing,conflict,two closures named
+bearing size 30x62x16,ASK,6206,ball_bearing,dimensions only,
+30 x 72 x 19 bearing,ASK,6306,ball_bearing,dimensions only,
+bearing 17x40x12,ASK,6203,ball_bearing,dimensions only,
+40x90x23 bearing,ASK,6308,ball_bearing,dimensions only,
+A-50 belt,part_vbelt_a50,,v_belt,belt,
+fenner B 60,part_vbelt_b60,,v_belt,brand,
+c150 v belt 2 nos,part_vbelt_c150,,v_belt,spacing,
+B-45 belt chahiye,part_vbelt_b45,,v_belt,hinglish,
+A 81 belt,NONE,,,negative,A runs to 80 in catalogue
+belt B section 52 inch,part_vbelt_b52,,v_belt,words,
+17x1321 belt,part_vbelt_b52,,v_belt,mm form,B 52 in = 1321 mm
+SPB 1500 belt,NONE,,,negative,wedge belt
+BX52 cogged,NONE,,,negative,
+v belt chahiye urgent,ASK,,v_belt,no designation,
+oil seal 25x47x7,part_seal_25x47x7,,oil_seal,seal,
+TC 55x80x8 nok,part_seal_55x80x8,,oil_seal,lip type,
+oil seal 50 x 72 x 8,part_seal_50x72x8,,oil_seal,spacing,
+seal 40*55*8,part_seal_40x55x8,,oil_seal,punctuation,
+oil seal 42x62,ASK,42x62,oil_seal,missing width,
+oil seal 99x120x12,NONE,,,negative,not in catalogue
+oil seal chahiye,ASK,,oil_seal,no designation,
+mechanical seal 35mm,NONE,,,negative,
+contactor 9A coil 230V,NONE,,,negative,
+motor 5 HP 1440 rpm,NONE,,,negative,
+call me 9823012345,NONE,,,negative,
+order 6205 nahi chahiye,ASK,6205,ball_bearing,negation,v1 does not model negation

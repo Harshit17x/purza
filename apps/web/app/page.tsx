@@ -24,6 +24,12 @@ export default function Home() {
           >
             Open /_dev/style
           </Link>
+          <Link
+            href="/_dev/components"
+            className="inline-flex items-center rounded-[var(--radius-button)] border border-border-subtle bg-elevated px-4 py-2 text-sm font-medium text-fg transition-colors duration-150 hover:border-amber-500/45"
+          >
+            Open /_dev/components
+          </Link>
         </div>
       </div>
     </main>

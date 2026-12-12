@@ -17,7 +17,7 @@ const OD_WIDTH: Record<"60" | "62" | "63", [number, number][]> = {
 
 export const boreFromCode = (code: number): number => [10, 12, 15, 17][code] ?? code * 5;
 
-type Variant = "2rs" | "rs" | "zz" | "z" | "open";
+export type Variant = "2rs" | "rs" | "zz" | "z" | "open";
 
 const VARIANTS: Record<Variant, { suffix: string; label: string; aliases: [string, string?][] }> = {
   "2rs": {
@@ -59,6 +59,18 @@ const SUBSTITUTES: [Variant, Variant, string][] = [
 ];
 
 export const bearingId = (base: string, v: Variant) => `part_${base}_${v}`;
+
+/** Every closure suffix the catalogue knows (generic and brand-specific), upper-case, to its closure. */
+export const CLOSURE_SUFFIXES: ReadonlyMap<string, Variant> = new Map(
+  (Object.entries(VARIANTS) as [Variant, (typeof VARIANTS)[Variant]][]).flatMap(([v, def]) =>
+    def.aliases.map(([suffix]) => [suffix, v] as const),
+  ),
+);
+
+/** Human label per closure, e.g. "sealed both sides (rubber)". */
+export const CLOSURE_LABELS: Readonly<Record<Variant, string>> = Object.fromEntries(
+  Object.entries(VARIANTS).map(([v, def]) => [v, def.label]),
+) as Record<Variant, string>;
 
 /** Every base designation, e.g. "6205". */
 export const BEARING_BASES: string[] = Object.entries(OD_WIDTH).flatMap(([series, rows]) =>

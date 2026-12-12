@@ -1,0 +1,80 @@
+{
+  "brand": {
+    "name": "Purza",
+    "devanagari": "पुर्ज़ा",
+    "tagline": "लाइन थांबली? जवळचा पार्ट शोधा — काही मिनिटांत."
+  },
+  "nav": {
+    "howItWorks": "कसे कार्य करते",
+    "demo": "लाइव्ह डेमो",
+    "controlRoom": "कंट्रोल रूम",
+    "suppliers": "सप्लायर पोर्टल",
+    "about": "माहिती",
+    "watchItWork": "लाइव्ह डेमो चालवा"
+  },
+  "hero": {
+    "headline": "लाइन थांबली? जवळचा पार्ट शोधा — काही मिनिटांत.",
+    "sub": "फक्त एक WhatsApp संदेश. Purza जवळच्या कारखान्यात किंवा डीलरकडे पार्ट शोधतो — स्टॉक कागदावर असला तरी — आणि गेटवर पोहोचवतो.",
+    "ctaPrimary": "लाइव्ह डेमो चालवा",
+    "ctaSecondary": "प्रक्रिया पहा"
+  },
+  "honesty": {
+    "simulated": "SIMULATED",
+    "measured": "MEASURED",
+    "target": "TARGET"
+  },
+  "status": {
+    "parsing": "तपासणी सुरू",
+    "needs_info": "माहिती हवी",
+    "searching": "शोध सुरू",
+    "offers": "ऑफर तयार",
+    "accepted": "मंजूर",
+    "fulfilling": "पोहोच सुरू",
+    "done": "पोहोचले",
+    "failed": "मिळाले नाही",
+    "line_down": "लाइन बंद"
+  },
+  "tiers": {
+    "exact": "अचूक जुळणारा",
+    "interchangeable": "पर्यायी जुळणारा",
+    "substitute": "संभाव्य पर्याय"
+  },
+  "conditions": {
+    "new": "नवीन",
+    "surplus": "अतिरिक्त स्टॉक",
+    "used": "वापरलेला",
+    "refurb": "दुरुस्त केलेला"
+  },
+  "banners": {
+    "offline": "ऑफलाइन: सिम्युलेशन दाखवत आहे",
+    "safetyTitle": "सुरक्षा-महत्त्वाचा पार्ट",
+    "safetyBody": "बसवण्यापूर्वी तुमच्या सुरक्षा अधिकाऱ्याकडून तपशील आणि प्रमाणपत्राची खात्री करा.",
+    "emptyTitle": "अजून कोणतीही विनंती नाही",
+    "emptyAction": "डेमो चालवा",
+    "errorRetry": "पुन्हा प्रयत्न करा"
+  },
+  "supplier": {
+    "haveIt": "स्टॉक उपलब्ध",
+    "dontHave": "उपलब्ध नाही",
+    "sendPrice": "किंमत पाठवा",
+    "attachPhoto": "शेल्फ फोटो जोडा",
+    "confirmStock": "स्टॉक निश्चित करा",
+    "publishRows": "निश्चित नोंदी प्रकाशित करा"
+  },
+  "stages": {
+    "message": "संदेश",
+    "understand": "ओळख",
+    "normalise": "मानकीकरण",
+    "find": "शोध",
+    "ask": "संपर्क",
+    "rank": "क्रमवारी",
+    "deliver": "वितरण"
+  },
+  "controls": {
+    "themeDark": "नाइट शिफ्ट",
+    "themeLight": "डेलाइट",
+    "unknown": "अज्ञात",
+    "masked": "मंजुरीनंतर ओळख दिसेल",
+    "gstVerified": "GST पडताळलेले"
+  }
+}

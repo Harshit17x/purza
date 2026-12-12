@@ -1,0 +1,80 @@
+{
+  "brand": {
+    "name": "Purza",
+    "devanagari": "पुर्ज़ा",
+    "tagline": "लाइन रुकी? पास में पुर्ज़ा ढूँढें — मिनटों में।"
+  },
+  "nav": {
+    "howItWorks": "कैसे काम करता है",
+    "demo": "लाइव डेमो",
+    "controlRoom": "कंट्रोल रूम",
+    "suppliers": "सप्लायर पोर्टल",
+    "about": "हमारे बारे में",
+    "watchItWork": "लाइव डेमो चलाएँ"
+  },
+  "hero": {
+    "headline": "लाइन रुकी? पास में पुर्ज़ा ढूँढें — मिनटों में।",
+    "sub": "सिर्फ़ एक WhatsApp संदेश। Purza पास की फैक्ट्री या डीलर के पास पुर्ज़ा ढूँढता है — चाहे स्टॉक कागज़ पर हो — और गेट तक पहुँचाता है।",
+    "ctaPrimary": "लाइव डेमो चलाएँ",
+    "ctaSecondary": "प्रक्रिया देखें"
+  },
+  "honesty": {
+    "simulated": "SIMULATED",
+    "measured": "MEASURED",
+    "target": "TARGET"
+  },
+  "status": {
+    "parsing": "समझा जा रहा है",
+    "needs_info": "जानकारी चाहिए",
+    "searching": "खोज जारी",
+    "offers": "ऑफ़र तैयार",
+    "accepted": "स्वीकृत",
+    "fulfilling": "डिलीवरी जारी",
+    "done": "पहुँच गया",
+    "failed": "नहीं मिला",
+    "line_down": "लाइन बंद"
+  },
+  "tiers": {
+    "exact": "बिल्कुल सही मेल",
+    "interchangeable": "समान विकल्प",
+    "substitute": "संभावित विकल्प"
+  },
+  "conditions": {
+    "new": "नया",
+    "surplus": "सरप्लस",
+    "used": "इस्तेमाल किया हुआ",
+    "refurb": "रीफ़र्बिश्ड"
+  },
+  "banners": {
+    "offline": "ऑफ़लाइन: सिमुलेशन दिखाया जा रहा है",
+    "safetyTitle": "सुरक्षा-संवेदनशील पुर्ज़ा",
+    "safetyBody": "लगाने से पहले अपने सेफ़्टी ऑफ़िसर से स्पेसिफ़िकेशन और प्रमाणन की पुष्टि करें।",
+    "emptyTitle": "अभी कोई अनुरोध नहीं है",
+    "emptyAction": "डेमो चलाएँ",
+    "errorRetry": "पुनः प्रयास करें"
+  },
+  "supplier": {
+    "haveIt": "स्टॉक में है",
+    "dontHave": "उपलब्ध नहीं",
+    "sendPrice": "भाव भेजें",
+    "attachPhoto": "शेल्फ़ फ़ोटो जोड़ें",
+    "confirmStock": "स्टॉक पुष्टि करें",
+    "publishRows": "पुष्ट पंक्तियाँ प्रकाशित करें"
+  },
+  "stages": {
+    "message": "संदेश",
+    "understand": "पहचान",
+    "normalise": "मानकीकरण",
+    "find": "खोज",
+    "ask": "संपर्क",
+    "rank": "रैंकिंग",
+    "deliver": "डिलीवरी"
+  },
+  "controls": {
+    "themeDark": "नाइट शिफ़्ट",
+    "themeLight": "डेलाइट",
+    "unknown": "अज्ञात",
+    "masked": "स्वीकृति के बाद पहचान दिखेगी",
+    "gstVerified": "GST सत्यापित"
+  }
+}

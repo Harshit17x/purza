@@ -31,3 +31,17 @@ await fetch("/api/sim/run", {
 - `POST /api/offers/:id/accept` plays accept → release → rider → OTP → done for any open offer.
 - Timestamps are shifted to "now" when they are emitted, so stopwatches tick live.
 - Browser setup: see the TODO in `browser.ts` (the worker file lives in `public/`).
+
+## Switching routes to the real API
+
+Set `NEXT_PUBLIC_LIVE_ROUTES` to a comma-separated list of keys and those routes pass through to the
+database-backed API while everything else stays mocked:
+
+| Key               | Route                                                                            |
+| ----------------- | -------------------------------------------------------------------------------- |
+| `orgs`            | `GET /api/orgs`                                                                  |
+| `requests.get`    | `GET /api/requests/:id`                                                          |
+| `requests.create` | `POST /api/requests` (JSON only; uploads stay mocked). Pair with `requests.get`. |
+
+A live-created request has real parsing and ranked candidates but no pings, replies or events yet:
+the live loop (orchestrator, Realtime) comes next.
