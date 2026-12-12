@@ -4,7 +4,6 @@ export * from "./api";
 export * from "./stream";
 export * from "./mock-provider";
 export * from "./query-provider";
-export * from "./theme-provider";
 export * from "./locale-provider";
 export * from "./use-control-room";
 export * from "./use-request-stream";

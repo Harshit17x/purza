@@ -1,52 +1,46 @@
 "use client";
 
+import { animate, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { cn } from "@/lib/client/cn";
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return true;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
+/** Counts to `value` (tabular digits) when it scrolls into view, and between later values. */
 export function CountUp({
   value,
-  durationMs = 900,
   format = (n) => Math.round(n).toLocaleString("en-IN"),
   className,
+  duration = 0.9,
 }: {
   value: number;
-  durationMs?: number;
   format?: (n: number) => string;
   className?: string;
+  duration?: number;
 }) {
-  const [display, setDisplay] = useState(value);
-  const fromRef = useRef(value);
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-10% 0px" });
+  const reduce = useReducedMotion();
+  const [shown, setShown] = useState(reduce ? value : 0);
+  const from = useRef(reduce ? value : 0);
 
   useEffect(() => {
-    const startVal = fromRef.current;
-    fromRef.current = value;
-
-    if (prefersReducedMotion() || durationMs <= 0 || startVal === value) {
-      setDisplay(value);
+    if (!inView) return;
+    if (reduce) {
+      setShown(value);
       return;
     }
+    const controls = animate(from.current, value, {
+      duration,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => {
+        from.current = v;
+        setShown(v);
+      },
+    });
+    return () => controls.stop();
+  }, [inView, value, reduce, duration]);
 
-    let rafId = 0;
-    const t0 = performance.now();
-
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - t0) / durationMs);
-      // Expo-out matching --ease-out
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplay(startVal + (value - startVal) * eased);
-      if (progress < 1) {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [durationMs, value]);
-
-  return <span className={cn("type-mono", className)}>{format(display)}</span>;
+  return (
+    <span ref={ref} className={`tabular ${className ?? ""}`}>
+      {format(shown)}
+    </span>
+  );
 }

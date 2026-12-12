@@ -1,80 +1,120 @@
 {
-  "brand": {
-    "name": "Purza",
-    "devanagari": "पुर्ज़ा",
-    "tagline": "Line stopped? Find the part nearby — in minutes."
-  },
   "nav": {
     "howItWorks": "How it works",
-    "demo": "Demo",
-    "controlRoom": "Control Room",
+    "demo": "Live demo",
+    "controlRoom": "Control room",
     "suppliers": "For suppliers",
     "about": "About",
-    "watchItWork": "Run the live demo"
+    "cta": "Run the live demo",
+    "menu": "Menu",
+    "close": "Close",
+    "toLight": "Switch to light mode",
+    "toDark": "Switch to dark mode"
   },
   "hero": {
-    "headline": "Line stopped? Find the part nearby — in minutes.",
+    "kicker": "Breakdown SOS · Hingna · Butibori · MIHAN",
+    "line1": "Line stopped?",
+    "line2": "Find the part",
+    "line3": "nearby —",
+    "accent": "in minutes.",
     "sub": "One WhatsApp message. Purza finds who nearby has your part — even if their stock is on paper — and gets it to your gate.",
     "ctaPrimary": "Run the live demo",
-    "ctaSecondary": "See how it works"
+    "ctaSecondary": "See how it works",
+    "stopwatch": "Time to first offer in the demo"
+  },
+  "marquee": {
+    "label": "Real ways people ask for parts"
+  },
+  "cost": {
+    "kicker": "The cost of waiting",
+    "title": "Every hour a line waits costs real money.",
+    "body": "Most of the time, the part is a few kilometres away. Nobody knows who has it, so the search happens by phone, one call at a time.",
+    "slider": "Your downtime cost per hour",
+    "hours": "Hours spent searching",
+    "lost": "Lost while you search",
+    "note": "Your numbers, your estimate: move the sliders."
+  },
+  "how": {
+    "kicker": "How it works",
+    "title": "From one message to a part at your gate.",
+    "s1t": "Message",
+    "s1b": "Text, voice note or a photo of the old part, in English, Hindi, Marathi or a mix.",
+    "s2t": "Understand",
+    "s2b": "Purza reads the part number, size and quantity. If something is missing, it asks one short question.",
+    "s3t": "Normalise",
+    "s3b": "Every way of writing the same part — 6205 2RS, 6205-2RS1, 6205 DDU — becomes one catalogue part.",
+    "s4t": "Find",
+    "s4b": "It ranks nearby dealers, repair shops and factories by how likely they are to have it, with reasons.",
+    "s5t": "Ask",
+    "s5b": "The best matches get a ping at once. Replying takes one tap: Have it, Don't have, or a price.",
+    "s6t": "Rank",
+    "s6b": "Offers are sorted by speed, price, trust and how exact the match is. You choose.",
+    "s7t": "Deliver",
+    "s7b": "Pickup or a rider brings it to your gate. A one-time code confirms the handover."
+  },
+  "messy": {
+    "kicker": "Messy data is normal",
+    "title": "Paper registers, messy Excel, voice notes. All welcome.",
+    "body": "Suppliers keep stock however they like. Purza reads it, and anything it is unsure about waits for a one-tap confirmation before anyone sees it.",
+    "before": "Paper register",
+    "after": "What Purza publishes",
+    "confirm": "Tap to confirm",
+    "drag": "Drag to compare"
+  },
+  "trust": {
+    "kicker": "Trust & anonymity",
+    "title": "Competitors stay anonymous until both sides say yes.",
+    "before": "Before you accept",
+    "after": "After you accept",
+    "flip": "Hover or tap to flip",
+    "gst": "GST number checked",
+    "proof": "Shelf photo as proof",
+    "otp": "One-time code at handover",
+    "returns": "Return window flagged"
+  },
+  "who": {
+    "kicker": "Who it's for",
+    "title": "Three people, one network.",
+    "p1t": "Maintenance head",
+    "p1b": "Line down at 2 am. One message instead of twenty phone calls.",
+    "p2t": "Dealer or repair shop",
+    "p2b": "Requests for what you already stock, from factories you would never reach.",
+    "p3t": "Factory with spares",
+    "p3b": "Idle spares on the shelf become a neighbour's rescue — and income."
+  },
+  "grow": {
+    "kicker": "Start small, then grow",
+    "title": "One cluster first. Then the whole region.",
+    "phase1": "Hingna MIDC pilot",
+    "phase2": "Butibori and MIHAN",
+    "phase3": "Kalmeshwar and Vidarbha towns"
+  },
+  "impact": {
+    "kicker": "Honest numbers",
+    "title": "What we measure, and what we aim for.",
+    "parser": "Part-number parser accuracy",
+    "parserNote": "121 test messages",
+    "holdout": "On messages it never saw",
+    "holdoutNote": "39 held-out messages",
+    "ttfc": "Time to first confirmed offer",
+    "ttfcNote": "Goal for the pilot",
+    "match": "Requests that get a confirmed offer",
+    "matchNote": "Goal for the pilot"
+  },
+  "cta": {
+    "title": "Start with one cluster.",
+    "accent": "20 factories. Zero hardware.",
+    "body": "Watch a breakdown get solved end to end — the message, the search, the offers, the delivery.",
+    "button": "Run the live demo"
+  },
+  "footer": {
+    "tagline": "The breakdown SOS network for Nagpur's industrial clusters.",
+    "honesty": "Numbers on this site are labelled: measured, simulated or target. Demo suppliers are fictional.",
+    "built": "Built for Junction 2027 · Problem 2: The Missing Spare Part"
   },
   "honesty": {
-    "simulated": "SIMULATED",
     "measured": "MEASURED",
+    "simulated": "SIMULATED",
     "target": "TARGET"
-  },
-  "status": {
-    "parsing": "Parsing",
-    "needs_info": "Needs info",
-    "searching": "Searching",
-    "offers": "Offers ready",
-    "accepted": "Accepted",
-    "fulfilling": "Fulfilling",
-    "done": "Delivered",
-    "failed": "No match",
-    "line_down": "LINE DOWN"
-  },
-  "tiers": {
-    "exact": "Exact match",
-    "interchangeable": "Interchangeable",
-    "substitute": "Possible substitute"
-  },
-  "conditions": {
-    "new": "New",
-    "surplus": "Surplus",
-    "used": "Used",
-    "refurb": "Refurbished"
-  },
-  "banners": {
-    "offline": "Offline: showing simulation",
-    "safetyTitle": "Safety-Critical Part",
-    "safetyBody": "Verify specification and certification with your safety officer before fitting.",
-    "emptyTitle": "No requests yet",
-    "emptyAction": "Run the demo",
-    "errorRetry": "Retry"
-  },
-  "supplier": {
-    "haveIt": "Have it",
-    "dontHave": "Don't have",
-    "sendPrice": "Send price",
-    "attachPhoto": "Attach shelf photo",
-    "confirmStock": "Confirm Stock",
-    "publishRows": "Publish confirmed rows"
-  },
-  "stages": {
-    "message": "Message",
-    "understand": "Understand",
-    "normalise": "Normalise",
-    "find": "Find",
-    "ask": "Ask",
-    "rank": "Rank",
-    "deliver": "Deliver"
-  },
-  "controls": {
-    "themeDark": "Night Shift",
-    "themeLight": "Daylight",
-    "unknown": "Unknown",
-    "masked": "Identity revealed after acceptance",
-    "gstVerified": "GST Verified"
   }
 }

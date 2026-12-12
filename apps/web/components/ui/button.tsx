@@ -1,74 +1,77 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { Loader2 } from "lucide-react";
+import Link from "next/link";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/client/cn";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "teal" | "danger";
-export type ButtonSize = "sm" | "md" | "lg";
+type Tone = "orange" | "ink" | "lime" | "paper" | "violet";
 
-const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary:
-    "bg-amber-500 text-ink-900 font-semibold hover:bg-amber-600 active:bg-amber-600 border border-transparent",
-  secondary:
-    "bg-elevated text-fg border border-border-subtle font-medium hover:border-amber-500/45",
-  ghost:
-    "bg-transparent text-fg-secondary border border-transparent font-medium hover:bg-elevated hover:text-fg",
-  teal: "bg-teal-400 text-ink-900 font-semibold hover:bg-teal-400/90 border border-transparent",
-  danger: "bg-rose-500/15 text-rose-500 border border-rose-500/50 font-medium hover:bg-rose-500/25",
+const TONES: Record<Tone, string> = {
+  orange: "bg-orange text-ink",
+  ink: "bg-ink text-paper",
+  lime: "bg-lime text-ink",
+  paper: "bg-cream text-ink",
+  violet: "bg-violet text-white",
 };
 
-const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "px-3 py-1.5 text-xs gap-1.5",
-  md: "px-4 py-2 text-sm gap-2",
-  lg: "px-5 py-2.5 text-sm gap-2",
-};
+/** Chunky pop button: lifts on hover, presses flat on click. */
+export const buttonClass = (tone: Tone = "orange", size: "md" | "lg" = "md") =>
+  cn(
+    "group/btn pop inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap",
+    "transition-[transform,box-shadow] duration-150 ease-out",
+    "hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--color-ink)]",
+    "active:translate-x-[3px] active:translate-y-[3px] active:shadow-none",
+    "disabled:pointer-events-none disabled:opacity-50",
+    size === "lg" ? "px-7 py-3.5 text-lg" : "px-5 py-2.5 text-[0.95rem]",
+    TONES[tone],
+  );
 
-export function buttonClasses({
-  variant = "secondary",
-  size = "md",
+export function ButtonLink({
+  tone,
+  size,
   className,
-}: {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  className?: string;
-} = {}): string {
-  return cn(
-    "inline-flex items-center justify-center rounded-[var(--radius-button)] transition-colors duration-150 whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-50",
-    VARIANT_CLASSES[variant],
-    SIZE_CLASSES[size],
-    className,
+  children,
+  arrow = false,
+  ...props
+}: ComponentProps<typeof Link> & {
+  tone?: Tone;
+  size?: "md" | "lg";
+  arrow?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Link className={cn(buttonClass(tone, size), className)} {...props}>
+      {children}
+      {arrow && <Arrow />}
+    </Link>
   );
 }
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  loading?: boolean;
-  leftIcon?: ReactNode;
-  rightIcon?: ReactNode;
+export function Button({
+  tone,
+  size,
+  className,
+  ...props
+}: ComponentProps<"button"> & { tone?: Tone; size?: "md" | "lg" }) {
+  return <button type="button" className={cn(buttonClass(tone, size), className)} {...props} />;
 }
 
-export function Button({
-  variant = "secondary",
-  size = "md",
-  loading = false,
-  leftIcon,
-  rightIcon,
-  disabled,
-  className,
-  children,
-  type = "button",
-  ...rest
-}: ButtonProps) {
+export function Arrow({ className }: { className?: string }) {
   return (
-    <button
-      type={type}
-      disabled={disabled || loading}
-      className={buttonClasses({ variant, size, className })}
-      {...rest}
+    <svg
+      viewBox="0 0 24 24"
+      className={cn(
+        "h-5 w-5 transition-transform duration-200 group-hover/btn:translate-x-1",
+        className,
+      )}
+      aria-hidden
     >
-      {loading ? <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} /> : leftIcon}
-      <span>{children}</span>
-      {!loading && rightIcon}
-    </button>
+      <path
+        d="M4 12h15m-6-6 6 6-6 6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
