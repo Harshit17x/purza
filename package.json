@@ -12,7 +12,14 @@
     "typecheck": "turbo run typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:start": "supabase db start",
+    "db:stop": "supabase stop",
+    "db:migrate": "supabase migration up --local",
+    "db:reset": "supabase db reset --local && pnpm db:seed",
+    "db:seed": "pnpm --filter @purza/scripts seed",
+    "test:db": "pnpm --filter @purza/web test:db",
+    "test:golden": "pnpm --filter @purza/scripts golden"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
@@ -20,6 +27,7 @@
     "@types/node": "^22.20.8",
     "eslint": "~10.16.0",
     "prettier": "^3.10.2",
+    "supabase": "3.6.0",
     "turbo": "^2.11.14",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0",

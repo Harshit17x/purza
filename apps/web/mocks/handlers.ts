@@ -1,4 +1,4 @@
-import { http, HttpResponse } from "msw";
+import { http, HttpResponse, passthrough } from "msw";
 import type { z } from "zod";
 import {
   AcceptOfferBody,
@@ -32,7 +32,20 @@ import { mockStream } from "./stream";
  *  - POST /api/requests always plays the hingna-bearing script (it "parses" to SKF 6205-2RS).
  *  - POST /api/offers/:id/accept stops any running script for that request and plays the fulfil phase.
  *  - Only the hingna-bearing scenario exists in mocks v1; others return 404.
+ *  - Routes listed in NEXT_PUBLIC_LIVE_ROUTES (comma-separated keys from LIVE_ROUTE_KEYS) pass through
+ *    to the real API, so the UI can switch to the database one route at a time.
  */
+
+/** Routes that have a real, DB-backed handler. */
+export const LIVE_ROUTE_KEYS = ["orgs", "requests.get"] as const;
+export type LiveRouteKey = (typeof LIVE_ROUTE_KEYS)[number];
+
+export function isLive(key: LiveRouteKey, env = process.env.NEXT_PUBLIC_LIVE_ROUTES): boolean {
+  return (env ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .includes(key);
+}
 
 /** Typed body in, plain Response out: MSW would otherwise pin each handler to one body type. */
 const json = <T>(body: T, status = 200): Response => HttpResponse.json(body as never, { status });
@@ -98,6 +111,7 @@ export const handlers = [
   }),
 
   http.get("*/api/requests/:id", ({ params }) => {
+    if (isLive("requests.get")) return passthrough();
     const s = state(String(params.id));
     return s ? ok(s) : fail(404, "not_found", `No request ${params.id}`);
   }),
@@ -177,6 +191,7 @@ export const handlers = [
   }),
 
   http.get("*/api/orgs", ({ request }) => {
+    if (isLive("orgs")) return passthrough();
     const q = OrgsQuery.safeParse(query(request));
     if (!q.success) return invalid(q.error);
     const orgs = q.data.cluster ? ORGS.filter((o) => o.clusterId === q.data.cluster) : ORGS;

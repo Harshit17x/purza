@@ -1,0 +1,23 @@
+{
+  "name": "@purza/scripts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Seed, golden-set and sim runner scripts.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "seed": "tsx seed/index.ts",
+    "golden": "tsx golden.ts"
+  },
+  "dependencies": {
+    "@purza/core": "workspace:*",
+    "@purza/shared": "workspace:*",
+    "csv-parse": "^7.0.3",
+    "postgres": "^4.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3"
+  }
+}
