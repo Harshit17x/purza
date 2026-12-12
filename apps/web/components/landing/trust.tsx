@@ -25,24 +25,24 @@ function FlipCard() {
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={{ type: "spring", stiffness: 90, damping: 14 }}
       >
-        <div className={`${face} bg-coal text-chalk`}>
+        <div className={`${face} bg-ink text-paper`}>
           <span className="font-mono text-xs tracking-widest text-lime uppercase">
             {t.trust.before}
           </span>
           <div className="mt-5 flex items-center gap-4">
-            <div className="grid h-16 w-16 place-items-center rounded-2xl border-2 border-chalk/40 bg-coal-2 text-3xl">
+            <div className="grid h-16 w-16 place-items-center rounded-2xl border-2 border-paper/40 bg-ink-2 text-3xl">
               ?
             </div>
             <div>
               <p className="display text-3xl">Supplier #3</p>
-              <p className="text-chalk/70">Dealer · 2.4 km · Hingna</p>
+              <p className="text-paper/70">Dealer · 2.4 km · Hingna</p>
             </div>
           </div>
           <div className="mt-6 space-y-2 font-mono text-sm">
             <p>6205-2RS × 2 · ₹380 each</p>
             <p>Ready in 25 min</p>
           </div>
-          <p className="mt-auto flex items-center gap-2 text-sm text-chalk/70">
+          <p className="mt-auto flex items-center gap-2 text-sm text-paper/70">
             <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
               <rect
                 x="5"

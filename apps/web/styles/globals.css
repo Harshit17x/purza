@@ -5,11 +5,6 @@
  * Warm paper base, near-black ink, loud colour blocks (orange, violet, lime, pink, sky).
  * Contrast rule: orange/lime/pink/sky are backgrounds with ink text. For coloured text on paper use
  * the *-deep variants, which pass WCAG AA at body size.
- *
- * Dark mode (html[data-theme="dark"]) swaps the same tokens: paper becomes a warm near-black, ink
- * becomes cream (so outlines and hard shadows still show), soft tints darken and deep accents
- * lighten. Coal, coal-2 and chalk never flip: text on a bright fill (orange, lime, pink, sky, teal)
- * is coal, and the always-dark blocks (footer, map, cost result) are coal with chalk text.
  */
 
 @theme {
@@ -20,9 +15,6 @@
   --color-ink-2: #3b332c;
   --color-muted: #6a6058;
   --color-line: #16120f1f;
-  --color-coal: #16120f;
-  --color-coal-2: #3b332c;
-  --color-chalk: #fff8ee;
 
   --color-orange: #ff5a1f;
   --color-orange-deep: #c43b07;
@@ -191,87 +183,16 @@
   }
 }
 
-/* ---------- Dark mode ---------- */
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --color-paper: #14110f;
-  --color-paper-2: #1d1916;
-  --color-cream: #28211c;
-  --color-ink: #fff4e6;
-  --color-ink-2: #d9cfc4;
-  --color-muted: #a99d91;
-  --color-line: #fff4e624;
-
-  --color-orange-deep: #ff8a5c;
-  --color-orange-soft: #4a2414;
-  --color-violet-deep: #a993ff;
-  --color-violet-soft: #2c2357;
-  --color-lime-soft: #2c370c;
-  --color-pink-soft: #4a1d33;
-  --color-sky-soft: #12304b;
-  --color-teal-deep: #3fd9a8;
-  --color-rose-deep: #ff6b86;
+/*
+ * Devanagari needs room above the headline (matras) and no letter-spacing (it breaks conjuncts).
+ * Unlayered on purpose, so it wins over the tracking-* utilities.
+ */
+:lang(hi) .display,
+:lang(mr) .display {
+  line-height: 1.14;
+  letter-spacing: 0;
 }
-/* Bright fills keep dark text in both themes, including text inherited from the page. */
-html[data-theme="dark"]
-  :is(
-    [class~="bg-orange"],
-    [class~="bg-lime"],
-    [class~="bg-pink"],
-    [class~="bg-sky"],
-    [class~="bg-teal"]
-  ),
-html[data-theme="dark"]
-  :is(
-    [class~="bg-orange"],
-    [class~="bg-lime"],
-    [class~="bg-pink"],
-    [class~="bg-sky"],
-    [class~="bg-teal"]
-  )
-  :is(.text-ink, .text-ink-2) {
-  color: var(--color-coal);
-}
-/* ...but a paper or cream surface nested inside a fill goes back to normal page text. */
-html[data-theme="dark"]
-  :is(
-    [class~="bg-orange"],
-    [class~="bg-lime"],
-    [class~="bg-pink"],
-    [class~="bg-sky"],
-    [class~="bg-teal"]
-  )
-  :is([class~="bg-cream"], [class~="bg-paper"], [class~="bg-paper-2"]),
-html[data-theme="dark"]
-  :is(
-    [class~="bg-orange"],
-    [class~="bg-lime"],
-    [class~="bg-pink"],
-    [class~="bg-sky"],
-    [class~="bg-teal"]
-  )
-  :is([class~="bg-cream"], [class~="bg-paper"], [class~="bg-paper-2"])
-  .text-ink {
-  color: var(--color-ink);
-}
-html[data-theme="dark"] .grain::after {
-  opacity: 0.035;
-}
-
-/* Theme switch: the new theme grows as a circle from the toggle (View Transitions). */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-::view-transition-new(root) {
-  animation: theme-reveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes theme-reveal {
-  from {
-    clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 0));
-  }
-  to {
-    clip-path: circle(150vmax at var(--theme-x, 50%) var(--theme-y, 0));
-  }
+:lang(hi) [class*="tracking-"],
+:lang(mr) [class*="tracking-"] {
+  letter-spacing: 0;
 }

@@ -120,7 +120,7 @@ export function Grow() {
   const { t } = useLocale();
   const phases = [t.grow.phase1, t.grow.phase2, t.grow.phase3];
   return (
-    <section className="relative overflow-hidden bg-coal py-24 text-chalk">
+    <section className="relative overflow-hidden bg-ink py-24 text-paper">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1fr_1.2fr]">
         <div>
           <p className="font-mono text-sm font-semibold tracking-widest text-lime uppercase">
@@ -138,7 +138,7 @@ export function Grow() {
                 className="flex items-center gap-4"
               >
                 <span
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-chalk font-mono font-bold text-coal"
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-paper font-mono font-bold text-ink"
                   style={{ background: PHASE_COLOR[(i + 1) as 1 | 2 | 3] }}
                 >
                   {i + 1}
@@ -148,7 +148,7 @@ export function Grow() {
             ))}
           </ol>
         </div>
-        <div className="relative rounded-[2rem] border-2 border-chalk/20 bg-coal-2 p-4 dot-grid">
+        <div className="relative rounded-[2rem] border-2 border-paper/20 bg-ink-2 p-4 dot-grid">
           <svg
             viewBox="0 0 520 400"
             className="w-full"
@@ -171,11 +171,11 @@ export function Grow() {
                 transition={{ delay: 0.3 + (n.phase - 1) * 0.5, duration: 0.8 }}
               />
             ))}
-            <circle cx={NAGPUR.x} cy={NAGPUR.y} r="14" fill="var(--color-chalk)" />
+            <circle cx={NAGPUR.x} cy={NAGPUR.y} r="14" fill="var(--color-paper)" />
             <text
               x={NAGPUR.x + 20}
               y={NAGPUR.y - 12}
-              fill="var(--color-chalk)"
+              fill="var(--color-paper)"
               className="font-mono text-[13px] font-bold"
             >
               NAGPUR
@@ -206,14 +206,14 @@ export function Grow() {
                   cy={n.y}
                   r={n.phase === 1 ? 18 : 12}
                   fill={PHASE_COLOR[n.phase as 1 | 2 | 3]}
-                  stroke="var(--color-chalk)"
+                  stroke="var(--color-paper)"
                   strokeWidth="3"
                 />
                 <text
                   x={n.x}
                   y={n.y + (n.phase === 1 ? 40 : 32)}
                   textAnchor="middle"
-                  fill="var(--color-chalk)"
+                  fill="var(--color-paper)"
                   className="text-[14px] font-semibold"
                 >
                   {n.label}
@@ -221,7 +221,7 @@ export function Grow() {
               </motion.g>
             ))}
           </svg>
-          <p className="absolute right-5 bottom-4 font-mono text-[11px] text-chalk/50">
+          <p className="absolute right-5 bottom-4 font-mono text-[11px] text-paper/50">
             SCHEMATIC · NOT TO SCALE
           </p>
         </div>

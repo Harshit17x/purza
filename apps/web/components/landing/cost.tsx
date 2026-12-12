@@ -99,7 +99,7 @@ export function Cost() {
               display={`${hours} h`}
             />
           </div>
-          <div className="mt-9 rounded-3xl border-[3px] border-ink bg-coal p-6 text-chalk">
+          <div className="mt-9 rounded-3xl border-[3px] border-ink bg-ink p-6 text-paper">
             <p className="flex items-center gap-2 text-sm font-semibold tracking-wide uppercase">
               <span className="h-2.5 w-2.5 animate-blink rounded-full bg-rose" />
               {t.cost.lost}
@@ -109,7 +109,7 @@ export function Cost() {
               format={inr}
               className="display mt-2 block text-[clamp(2.8rem,7vw,5rem)] text-lime"
             />
-            <p className="mt-2 text-sm text-chalk/65">{t.cost.note}</p>
+            <p className="mt-2 text-sm text-paper/65">{t.cost.note}</p>
           </div>
         </motion.div>
       </div>

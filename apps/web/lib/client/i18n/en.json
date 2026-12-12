@@ -7,9 +7,7 @@
     "about": "About",
     "cta": "Run the live demo",
     "menu": "Menu",
-    "close": "Close",
-    "toLight": "Switch to light mode",
-    "toDark": "Switch to dark mode"
+    "close": "Close"
   },
   "hero": {
     "kicker": "Breakdown SOS · Hingna · Butibori · MIHAN",
@@ -116,5 +114,28 @@
     "measured": "MEASURED",
     "simulated": "SIMULATED",
     "target": "TARGET"
+  },
+  "play": {
+    "kicker": "Try the parser",
+    "title": "Type it the way a fitter would.",
+    "body": "This is Purza's real part-number parser, running in your browser. Misspell it, mix languages, leave out the size: see what it reads, and what it asks.",
+    "placeholder": "e.g. 6205 bearing chahiye 2 pcs, line band",
+    "presets": "Try one",
+    "part": "Part",
+    "size": "Size",
+    "qty": "Qty",
+    "brand": "Brand",
+    "urgency": "Urgency",
+    "area": "Area",
+    "confidence": "Confidence",
+    "asks": "Purza asks one question",
+    "matched": "Matched",
+    "nothing": "Nothing to read yet. Try a part number, a size like 35x52x7, or a belt like A-38.",
+    "honest": "Same rules as the 121-message test set",
+    "any": "any",
+    "lineDown": "Line down",
+    "today": "Today",
+    "week": "This week",
+    "reset": "Clear"
   }
 }

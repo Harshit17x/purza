@@ -14,7 +14,6 @@ import { Logo } from "@/components/brand/logo";
 import { Arrow, buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/client/cn";
 import { LOCALES, useLocale } from "@/lib/client/locale-provider";
-import { useTheme } from "@/lib/client/theme";
 
 const SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
 
@@ -50,7 +49,7 @@ export function LangSwitch({ id, className }: { id: string; className?: string }
             onClick={() => setLocale(l.id)}
             className={cn(
               "relative z-10 min-w-9 rounded-full px-2.5 py-1 text-xs font-bold transition-colors",
-              on ? "text-coal" : "text-ink/60 hover:text-ink",
+              on ? "text-ink" : "text-ink/60 hover:text-ink",
             )}
           >
             {on && (
@@ -65,51 +64,6 @@ export function LangSwitch({ id, className }: { id: string; className?: string }
         );
       })}
     </div>
-  );
-}
-
-/** Sun / moon sticker button. Shows where you'll go: a moon on paper, a sun at night. */
-export function ThemeSwitch({ className }: { className?: string }) {
-  const { t } = useLocale();
-  const { theme, toggle } = useTheme();
-  const dark = theme === "dark";
-  const label = dark ? t.nav.toLight : t.nav.toDark;
-  return (
-    <button
-      type="button"
-      onClick={(e) => toggle(e.clientX, e.clientY)}
-      aria-label={label}
-      aria-pressed={dark}
-      title={label}
-      className={cn(
-        "pop group grid h-11 w-11 place-items-center rounded-full bg-cream transition-transform hover:-rotate-12",
-        className,
-      )}
-    >
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden
-        className="h-5 w-5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        {dark ? (
-          <>
-            <circle cx="12" cy="12" r="4.5" fill="var(--color-lime)" stroke="var(--color-ink)" />
-            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-          </>
-        ) : (
-          <path
-            d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"
-            fill="var(--color-violet)"
-            stroke="var(--color-ink)"
-          />
-        )}
-      </svg>
-    </button>
   );
 }
 
@@ -207,8 +161,7 @@ export function Navbar() {
               : "max-w-7xl border-2 border-transparent bg-transparent",
           )}
         >
-          {/* Over the open orange menu the wordmark stays dark in both themes. */}
-          <Logo className={open ? "[&_.text-ink]:text-coal" : undefined} />
+          <Logo />
 
           <ul className="hidden items-center gap-1 lg:flex" onMouseLeave={() => setHover(null)}>
             {links.map((l) => (
@@ -218,7 +171,7 @@ export function Navbar() {
                   onMouseEnter={() => setHover(l.href)}
                   onFocus={() => setHover(l.href)}
                   aria-current={isActive(l.href) ? "page" : undefined}
-                  className="relative z-10 block rounded-full px-3.5 py-2 text-[0.95rem] font-semibold hover:text-coal focus-visible:text-coal"
+                  className="relative z-10 block rounded-full px-3.5 py-2 text-[0.95rem] font-semibold"
                 >
                   {l.label}
                   {isActive(l.href) && (
@@ -247,7 +200,6 @@ export function Navbar() {
 
           <div className="flex items-center gap-2">
             <LangSwitch id="desktop" className="hidden sm:flex" />
-            <ThemeSwitch />
             <Link href="/demo" className={cn(buttonClass("orange"), "max-md:hidden")}>
               {t.nav.cta}
               <Arrow />

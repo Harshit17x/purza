@@ -189,25 +189,13 @@ export function Hero() {
               <BearingArt className="h-full w-full drop-shadow-[10px_10px_0_var(--color-ink)]" />
             </motion.div>
           </motion.div>
-          <Sticker
-            className="top-[4%] -left-[4%] [&>div]:bg-lime [&>div]:text-coal"
-            delay={0.9}
-            tilt={-6}
-          >
+          <Sticker className="top-[4%] -left-[4%] [&>div]:bg-lime" delay={0.9} tilt={-6}>
             6205-2RS
           </Sticker>
-          <Sticker
-            className="top-[14%] -right-[6%] [&>div]:bg-sky [&>div]:text-coal"
-            delay={1.05}
-            tilt={5}
-          >
+          <Sticker className="top-[14%] -right-[6%] [&>div]:bg-sky" delay={1.05} tilt={5}>
             800 m · Ring 1
           </Sticker>
-          <Sticker
-            className="bottom-[16%] -left-[8%] [&>div]:bg-pink [&>div]:text-coal"
-            delay={1.2}
-            tilt={4}
-          >
+          <Sticker className="bottom-[16%] -left-[8%] [&>div]:bg-pink" delay={1.2} tilt={4}>
             ₹420 / pc
           </Sticker>
           <Sticker className="right-[0%] bottom-[2%] [&>div]:bg-cream" delay={1.35} tilt={-4}>

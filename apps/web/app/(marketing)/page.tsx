@@ -3,6 +3,7 @@ import { Hero } from "@/components/landing/hero";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { FinalCta, Impact } from "@/components/landing/impact-cta";
 import { MessageTicker } from "@/components/landing/message-ticker";
+import { Playground } from "@/components/landing/playground";
 import { MessyData } from "@/components/landing/messy-data";
 import { Trust } from "@/components/landing/trust";
 import { Grow, Who } from "@/components/landing/who-grow";
@@ -18,6 +19,7 @@ export default function Home() {
       <main>
         <Hero />
         <MessageTicker items={examples} />
+        <Playground />
         <Cost />
         <HowItWorks />
         <MessyData />
