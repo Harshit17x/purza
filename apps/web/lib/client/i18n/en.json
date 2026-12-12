@@ -1,0 +1,80 @@
+{
+  "brand": {
+    "name": "Purza",
+    "devanagari": "पुर्ज़ा",
+    "tagline": "Line stopped? Find the part nearby — in minutes."
+  },
+  "nav": {
+    "howItWorks": "How it works",
+    "demo": "Demo",
+    "controlRoom": "Control Room",
+    "suppliers": "For suppliers",
+    "about": "About",
+    "watchItWork": "Run the live demo"
+  },
+  "hero": {
+    "headline": "Line stopped? Find the part nearby — in minutes.",
+    "sub": "One WhatsApp message. Purza finds who nearby has your part — even if their stock is on paper — and gets it to your gate.",
+    "ctaPrimary": "Run the live demo",
+    "ctaSecondary": "See how it works"
+  },
+  "honesty": {
+    "simulated": "SIMULATED",
+    "measured": "MEASURED",
+    "target": "TARGET"
+  },
+  "status": {
+    "parsing": "Parsing",
+    "needs_info": "Needs info",
+    "searching": "Searching",
+    "offers": "Offers ready",
+    "accepted": "Accepted",
+    "fulfilling": "Fulfilling",
+    "done": "Delivered",
+    "failed": "No match",
+    "line_down": "LINE DOWN"
+  },
+  "tiers": {
+    "exact": "Exact match",
+    "interchangeable": "Interchangeable",
+    "substitute": "Possible substitute"
+  },
+  "conditions": {
+    "new": "New",
+    "surplus": "Surplus",
+    "used": "Used",
+    "refurb": "Refurbished"
+  },
+  "banners": {
+    "offline": "Offline: showing simulation",
+    "safetyTitle": "Safety-Critical Part",
+    "safetyBody": "Verify specification and certification with your safety officer before fitting.",
+    "emptyTitle": "No requests yet",
+    "emptyAction": "Run the demo",
+    "errorRetry": "Retry"
+  },
+  "supplier": {
+    "haveIt": "Have it",
+    "dontHave": "Don't have",
+    "sendPrice": "Send price",
+    "attachPhoto": "Attach shelf photo",
+    "confirmStock": "Confirm Stock",
+    "publishRows": "Publish confirmed rows"
+  },
+  "stages": {
+    "message": "Message",
+    "understand": "Understand",
+    "normalise": "Normalise",
+    "find": "Find",
+    "ask": "Ask",
+    "rank": "Rank",
+    "deliver": "Deliver"
+  },
+  "controls": {
+    "themeDark": "Night Shift",
+    "themeLight": "Daylight",
+    "unknown": "Unknown",
+    "masked": "Identity revealed after acceptance",
+    "gstVerified": "GST Verified"
+  }
+}
