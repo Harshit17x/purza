@@ -1,9 +1,17 @@
 "use client";
 
-import { motion } from "motion/react";
-import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { useLocale } from "@/lib/client/locale-provider";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
+import { SectionHead } from "@/components/motion/section-head";
 import { Stamp } from "@/components/ui/stamp";
+import { cn } from "@/lib/client/cn";
+import { useLocale } from "@/lib/client/locale-provider";
 
 /** Handwritten register lines a dealer might keep. Fictional demo stock. */
 const REGISTER = [
@@ -38,7 +46,10 @@ function ConfirmButton({
       type="button"
       onPointerDown={(e) => e.stopPropagation()}
       onClick={onConfirm}
-      className={`pop rounded-full bg-orange px-3 py-1 text-xs font-bold whitespace-nowrap ${className}`}
+      className={cn(
+        "pixel bg-pink px-2.5 py-1 text-xs font-bold whitespace-nowrap text-night hover:bg-sun",
+        className,
+      )}
     >
       {label}
     </button>
@@ -51,6 +62,10 @@ export function MessyData() {
   const [pos, setPos] = useState(50);
   const [confirmed, setConfirmed] = useState(false);
   const dragging = useRef(false);
+  // Phones: start with more of the clean table showing.
+  useEffect(() => {
+    if (window.innerWidth < 640) setPos(40);
+  }, []);
 
   const setFrom = useCallback((clientX: number) => {
     const r = box.current?.getBoundingClientRect();
@@ -71,36 +86,33 @@ export function MessyData() {
   };
 
   return (
-    <section className="relative overflow-hidden bg-lime py-24">
-      <div className="mx-auto max-w-7xl px-6">
+    <section className="relative overflow-hidden bg-night-2 py-24">
+      <div aria-hidden className="px-grid absolute inset-0" />
+      <div className="relative mx-auto max-w-7xl px-6">
         <div className="grid items-end gap-6 lg:grid-cols-2">
-          <div>
-            <p className="font-mono text-sm font-semibold tracking-widest uppercase">
-              {t.messy.kicker}
-            </p>
-            <h2 className="display mt-3 text-[clamp(2.4rem,5vw,4.2rem)]">{t.messy.title}</h2>
-          </div>
-          <p className="max-w-xl text-lg text-ink-2 lg:justify-self-end">{t.messy.body}</p>
+          <SectionHead kicker={t.messy.kicker} title={t.messy.title} color="text-sky" />
+          <p className="max-w-xl text-lg text-muted lg:justify-self-end">{t.messy.body}</p>
         </div>
 
         <div
           ref={box}
-          className="pop-lg relative mt-12 h-[26rem] touch-none overflow-hidden rounded-[2rem] select-none"
+          data-pop
+          className="px relative mt-12 h-[26rem] touch-none overflow-hidden select-none [--pxs:var(--color-sky)]"
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
           onPointerCancel={onUp}
         >
-          {/* After: the clean table (full width underneath) */}
-          <div className="absolute inset-0 flex flex-col items-end bg-cream p-4 sm:p-10">
-            <div className="mb-4 flex w-[46%] justify-end">
-              <span className="rounded-full border-2 border-ink bg-violet px-3 py-1 font-mono text-xs font-bold text-white">
+          {/* After: what Purza publishes */}
+          <div className="absolute inset-0 flex flex-col items-end bg-night p-4 sm:p-10">
+            <div className="mb-4 flex w-[58%] justify-end sm:w-[46%]">
+              <span className="pixel bg-sky px-2.5 py-1 text-xs font-bold text-night">
                 {t.messy.after}
               </span>
             </div>
-            <table className="w-[46%] text-left text-xs sm:text-base">
+            <table className="w-[58%] text-left text-xs text-cream sm:w-[46%] sm:text-base">
               <thead>
-                <tr className="border-b-2 border-ink font-mono text-xs uppercase">
+                <tr className="pixel border-b-4 border-night-4 text-xs text-muted uppercase">
                   <th className="py-2">Part</th>
                   <th className="hidden md:table-cell">Brand</th>
                   <th className="text-right">Qty</th>
@@ -109,15 +121,12 @@ export function MessyData() {
               </thead>
               <tbody>
                 {ROWS.map((r) => {
-                  const low = r.conf < 0.8;
+                  const low = r.conf < 0.8 && !confirmed;
                   return (
-                    <tr
-                      key={r.part}
-                      className={low && !confirmed ? "bg-orange-soft" : "border-b border-line"}
-                    >
+                    <tr key={r.part} className={low ? "bg-pink/20" : "border-b-2 border-night-3"}>
                       <td className="py-2.5 font-semibold">
                         {r.part}
-                        {low && !confirmed && (
+                        {low && (
                           <ConfirmButton
                             label={t.messy.confirm}
                             onConfirm={() => setConfirmed(true)}
@@ -126,16 +135,16 @@ export function MessyData() {
                         )}
                       </td>
                       <td className="hidden md:table-cell">{r.brand}</td>
-                      <td className="text-right tabular">{low && !confirmed ? "?" : r.qty}</td>
+                      <td className="pixel text-right tabular">{low ? "?" : r.qty}</td>
                       <td className="hidden text-right sm:table-cell">
-                        {low && !confirmed ? (
+                        {low ? (
                           <ConfirmButton
                             label={t.messy.confirm}
                             onConfirm={() => setConfirmed(true)}
                           />
                         ) : (
-                          <span className="font-mono tabular">
-                            {Math.round((confirmed && low ? 1 : r.conf) * 100)}%
+                          <span className="pixel text-mint tabular">
+                            {Math.round((r.conf < 0.8 ? 1 : r.conf) * 100)}%
                           </span>
                         )}
                       </td>
@@ -145,7 +154,12 @@ export function MessyData() {
               </tbody>
             </table>
             {confirmed && (
-              <Stamp sub="by supplier · 1 tap" rotate={-7} className="absolute right-[6%] bottom-6">
+              <Stamp
+                tone="mint"
+                sub="by supplier · 1 tap"
+                rotate={-7}
+                className="absolute right-[6%] bottom-6"
+              >
                 Confirmed
               </Stamp>
             )}
@@ -153,19 +167,19 @@ export function MessyData() {
 
           {/* Before: the paper register, clipped to the left of the handle */}
           <div
-            className="absolute inset-0 bg-[#f6ecd2] p-6 sm:p-10"
+            className="absolute inset-0 bg-paper p-6 sm:p-10"
             style={{
               clipPath: `inset(0 ${100 - pos}% 0 0)`,
-              backgroundImage: "repeating-linear-gradient(transparent 0 38px, #9cb8d8 38px 39px)",
+              backgroundImage: "repeating-linear-gradient(transparent 0 38px, #9cb8d8 38px 40px)",
               backgroundPosition: "0 22px",
             }}
             aria-hidden
           >
-            <div className="absolute top-0 bottom-0 left-12 w-0.5 bg-rose/60" />
-            <span className="inline-block -rotate-2 rounded-full border-2 border-ink bg-cream px-3 py-1 font-mono text-xs font-bold">
+            <div className="absolute top-0 bottom-0 left-12 w-1 bg-red/60" />
+            <span className="pixel inline-block -rotate-2 bg-night px-2.5 py-1 text-xs text-cream">
               {t.messy.before}
             </span>
-            <ul className="mt-5 max-w-[46%] space-y-[7px] pl-6 font-serif text-base text-[#1e3a8a] italic sm:pl-10 sm:text-3xl">
+            <ul className="mt-5 max-w-[38%] space-y-[7px] sm:max-w-[46%] pl-6 text-base text-[#1e3a8a] italic sm:pl-10 sm:text-2xl [font-family:'Bradley_Hand','Segoe_Print','Comic_Sans_MS',cursive]">
               {REGISTER.map((l, i) => (
                 <li
                   key={l}
@@ -179,10 +193,10 @@ export function MessyData() {
 
           {/* Handle */}
           <div
-            className="absolute inset-y-0 w-1 -translate-x-1/2 bg-ink"
+            className="absolute inset-y-0 w-1.5 -translate-x-1/2 bg-sun"
             style={{ left: `${pos}%` }}
           >
-            <motion.div
+            <div
               role="slider"
               tabIndex={0}
               aria-label={t.messy.drag}
@@ -190,23 +204,13 @@ export function MessyData() {
               aria-valuemax={100}
               aria-valuenow={Math.round(pos)}
               onKeyDown={onKey}
-              whileHover={{ scale: 1.1 }}
-              className="absolute top-1/2 left-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize place-items-center rounded-full border-[3px] border-ink bg-orange shadow-[3px_3px_0_var(--color-ink)]"
+              className="pixel absolute top-1/2 left-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize place-items-center bg-sun text-2xl font-bold text-night shadow-[0_0_20px_var(--color-sun)] transition-transform hover:scale-110"
             >
-              <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden>
-                <path
-                  d="M9 6 3 12l6 6M15 6l6 6-6 6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </motion.div>
+              ⇆
+            </div>
           </div>
         </div>
-        <p className="mt-4 text-center font-mono text-sm">↔ {t.messy.drag}</p>
+        <p className="pixel mt-5 text-center text-sm text-muted">⇆ {t.messy.drag}</p>
       </div>
     </section>
   );

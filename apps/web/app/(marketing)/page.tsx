@@ -1,9 +1,11 @@
+import { ScrollFx } from "@/components/motion/scroll-fx";
 import { Cost } from "@/components/landing/cost";
 import { Hero } from "@/components/landing/hero";
-import { HowItWorks } from "@/components/landing/how-it-works";
 import { FinalCta, Impact } from "@/components/landing/impact-cta";
 import { MessageTicker } from "@/components/landing/message-ticker";
 import { MessyData } from "@/components/landing/messy-data";
+import { Playground } from "@/components/landing/playground";
+import { Story } from "@/components/landing/story";
 import { Trust } from "@/components/landing/trust";
 import { Grow, Who } from "@/components/landing/who-grow";
 import { Footer } from "@/components/site/footer";
@@ -18,8 +20,9 @@ export default function Home() {
       <main>
         <Hero />
         <MessageTicker items={examples} />
+        <Playground />
+        <Story />
         <Cost />
-        <HowItWorks />
         <MessyData />
         <Trust />
         <Who />
@@ -28,6 +31,7 @@ export default function Home() {
         <FinalCta />
       </main>
       <Footer />
+      <ScrollFx />
     </>
   );
 }

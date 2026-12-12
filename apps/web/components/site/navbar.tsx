@@ -2,20 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-} from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/logo";
-import { Arrow, buttonClass } from "@/components/ui/button";
+import { PixelSprite } from "@/components/pixel/pixel-sprite";
+import { SCOOTER } from "@/components/pixel/sprites";
+import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/client/cn";
+import { gsap, MOTION_OK, PIXEL_CHARS, ScrollTrigger, useGSAP } from "@/lib/client/gsap";
 import { LOCALES, useLocale } from "@/lib/client/locale-provider";
 
-const SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
+const LINK_COLORS = ["#ff7a1a", "#ff2e93", "#2dffb3", "#4cc9ff", "#ffd60a"];
 
 function useLinks() {
   const { t } = useLocale();
@@ -28,15 +24,22 @@ function useLinks() {
   ];
 }
 
-/** EN / हिं / मरा with a thumb that slides between options. */
-export function LangSwitch({ id, className }: { id: string; className?: string }) {
+/** Scramble a label through pixel glyphs back to itself. */
+function scramble(el: Element | null) {
+  if (!el || !window.matchMedia(MOTION_OK).matches) return;
+  const text = el.getAttribute("data-label") ?? el.textContent ?? "";
+  gsap.to(el, {
+    duration: 0.45,
+    scrambleText: { text, chars: PIXEL_CHARS, speed: 0.6, revealDelay: 0.08 },
+    overwrite: true,
+  });
+}
+
+/** EN / हिं / मरा as three pixel keys. */
+export function LangSwitch({ className }: { className?: string }) {
   const { locale, setLocale } = useLocale();
   return (
-    <div
-      role="radiogroup"
-      aria-label="Language"
-      className={cn("relative flex rounded-full border-2 border-ink bg-cream p-0.5", className)}
-    >
+    <div role="radiogroup" aria-label="Language" className={cn("flex gap-1", className)}>
       {LOCALES.map((l) => {
         const on = l.id === locale;
         return (
@@ -48,18 +51,13 @@ export function LangSwitch({ id, className }: { id: string; className?: string }
             aria-label={l.label}
             onClick={() => setLocale(l.id)}
             className={cn(
-              "relative z-10 min-w-9 rounded-full px-2.5 py-1 text-xs font-bold transition-colors",
-              on ? "text-ink" : "text-ink/60 hover:text-ink",
+              "min-w-9 px-1.5 py-1 text-xs font-bold transition-colors [transition-timing-function:steps(2)]",
+              on ? "bg-sun text-night" : "bg-night-3 text-muted hover:bg-night-4 hover:text-cream",
             )}
           >
-            {on && (
-              <motion.span
-                layoutId={`lang-thumb-${id}`}
-                transition={SPRING}
-                className="absolute inset-0 -z-10 rounded-full bg-lime"
-              />
-            )}
-            <span lang={l.id}>{l.nativeLabel}</span>
+            <span lang={l.id} className={l.id === "en" ? "pixel" : undefined}>
+              {l.nativeLabel}
+            </span>
           </button>
         );
       })}
@@ -67,48 +65,104 @@ export function LangSwitch({ id, className }: { id: string; className?: string }
   );
 }
 
-function Burger({ open }: { open: boolean }) {
-  const line = "origin-center transition-transform duration-300 ease-[var(--ease-out-expo)]";
+/** A pixel grid that fills the screen square by square, then the menu scrambles in. */
+function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useLocale();
+  const links = useLinks();
+  const root = useRef<HTMLDivElement>(null);
+  const COLS = 8;
+  const ROWS = 14;
+
+  useGSAP(
+    () => {
+      const cells = gsap.utils.toArray<HTMLElement>("[data-cell]");
+      const items = gsap.utils.toArray<HTMLElement>("[data-item]");
+      const reduce = !window.matchMedia(MOTION_OK).matches;
+      if (open) {
+        gsap.set(root.current, { visibility: "visible" });
+        const tl = gsap.timeline();
+        tl.fromTo(
+          cells,
+          { scale: 0 },
+          {
+            scale: 1.02,
+            duration: reduce ? 0 : 0.18,
+            stagger: { amount: reduce ? 0 : 0.35, from: "random" },
+          },
+        ).fromTo(
+          items,
+          { autoAlpha: 0, x: -30 },
+          { autoAlpha: 1, x: 0, duration: 0.25, stagger: 0.05, ease: "steps(4)" },
+          "-=0.1",
+        );
+        items.forEach((el, i) =>
+          tl.add(() => scramble(el.querySelector("[data-label]")), 0.4 + i * 0.05),
+        );
+      } else {
+        gsap
+          .timeline()
+          .to(items, { autoAlpha: 0, duration: 0.1 })
+          .to(cells, {
+            scale: 0,
+            duration: reduce ? 0 : 0.15,
+            stagger: { amount: reduce ? 0 : 0.25, from: "random" },
+          })
+          .set(root.current, { visibility: "hidden" });
+      }
+    },
+    { dependencies: [open], scope: root },
+  );
+
   return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden>
-      <g
-        stroke="currentColor"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        style={{ transformBox: "fill-box" }}
+    <div
+      ref={root}
+      id="mobile-menu"
+      className="invisible fixed inset-0 z-40 xl:hidden"
+      aria-hidden={!open}
+      onKeyDown={(e) => e.key === "Escape" && onClose()}
+    >
+      <div
+        className="absolute inset-0 grid"
+        style={{
+          gridTemplateColumns: `repeat(${COLS}, 1fr)`,
+          gridTemplateRows: `repeat(${ROWS}, 1fr)`,
+        }}
       >
-        <line
-          x1="4"
-          y1="7"
-          x2="20"
-          y2="7"
-          className={line}
-          style={{
-            transformOrigin: "12px 12px",
-            transform: open ? "translateY(5px) rotate(45deg)" : "none",
-          }}
-        />
-        <line
-          x1="4"
-          y1="12"
-          x2="20"
-          y2="12"
-          className={cn(line, "transition-opacity")}
-          style={{ opacity: open ? 0 : 1 }}
-        />
-        <line
-          x1="4"
-          y1="17"
-          x2="20"
-          y2="17"
-          className={line}
-          style={{
-            transformOrigin: "12px 12px",
-            transform: open ? "translateY(-5px) rotate(-45deg)" : "none",
-          }}
-        />
-      </g>
-    </svg>
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <div
+            key={i}
+            data-cell
+            className={(i + Math.floor(i / COLS)) % 2 ? "bg-orange" : "bg-[#ff8a33]"}
+          />
+        ))}
+      </div>
+      <nav className="relative flex h-full flex-col justify-center gap-2 px-8 pt-24 text-night">
+        {links.map((l, i) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            onClick={onClose}
+            tabIndex={open ? 0 : -1}
+            data-item
+            className="pixel flex items-baseline gap-4 text-[clamp(1.8rem,7vw,3rem)] font-bold"
+          >
+            <span className="text-lg opacity-60">0{i + 1}</span>
+            <span data-label={l.label}>{l.label}</span>
+          </Link>
+        ))}
+        <div data-item className="mt-8 flex items-center gap-3">
+          <LangSwitch />
+          <Link
+            href="/demo"
+            onClick={onClose}
+            tabIndex={open ? 0 : -1}
+            className={buttonClass("night")}
+          >
+            {t.nav.cta}
+          </Link>
+        </div>
+      </nav>
+    </div>
   );
 }
 
@@ -116,151 +170,168 @@ export function Navbar() {
   const { t } = useLocale();
   const links = useLinks();
   const pathname = usePathname();
-  const reduce = useReducedMotion();
-  const { scrollY } = useScroll();
-  const [floating, setFloating] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const [hover, setHover] = useState<string | null>(null);
+  const root = useRef<HTMLElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const block = useRef<HTMLSpanElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
-
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    setFloating(y > 24);
-    // Hide while scrolling down past the hero; any upward scroll brings it back.
-    setHidden(!open && y > 480 && y > prev + 4);
-    if (y < prev - 4) setHidden(false);
-  });
+  const [compact, setCompact] = useState(false);
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    document.documentElement.style.overflow = open ? "hidden" : "";
   }, [open]);
 
-  const isActive = (href: string) =>
-    href.startsWith("/#") ? false : pathname === href || pathname.startsWith(`${href}/`);
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      // Scroll progress: the scooter rides the track under the bar and leaves a trail.
+      const st = ScrollTrigger.create({
+        start: 0,
+        end: "max",
+        onUpdate: (self) => {
+          setCompact(self.scroll() > 40);
+          gsap.set("[data-trail]", { scaleX: self.progress });
+          gsap.set("[data-rider]", {
+            left: `${self.progress * 100}%`,
+            xPercent: -50,
+            scaleX: self.direction < 0 ? -1 : 1,
+          });
+        },
+      });
+      // Jelly: the whole bar skews with scroll velocity and springs back.
+      mm.add(MOTION_OK, () => {
+        const proxy = { skew: 0 };
+        const setSkew = gsap.quickSetter(bar.current, "skewX", "deg");
+        const clamp = gsap.utils.clamp(-7, 7);
+        const jelly = ScrollTrigger.create({
+          onUpdate: (self) => {
+            const skew = clamp(self.getVelocity() / -350);
+            if (Math.abs(skew) > Math.abs(proxy.skew)) {
+              proxy.skew = skew;
+              gsap.to(proxy, {
+                skew: 0,
+                duration: 0.7,
+                ease: "elastic.out(1, 0.35)",
+                overwrite: true,
+                onUpdate: () => setSkew(proxy.skew),
+              });
+            }
+          },
+        });
+        // Entrance: the bar drops in from above, in steps.
+        gsap.from(bar.current, { y: -90, duration: 0.6, ease: "steps(6)" });
+        return () => jelly.kill();
+      });
+      return () => st.kill();
+    },
+    { scope: root },
+  );
+
+  /** Slide the selection block under the hovered link and recolour it. */
+  const hover = (el: HTMLElement, i: number) => {
+    const nav = navRef.current;
+    if (!nav || !block.current) return;
+    const a = el.getBoundingClientRect();
+    const b = nav.getBoundingClientRect();
+    gsap.to(block.current, {
+      x: a.left - b.left,
+      width: a.width,
+      backgroundColor: LINK_COLORS[i % LINK_COLORS.length],
+      autoAlpha: 1,
+      duration: 0.28,
+      ease: "steps(5)",
+    });
+    scramble(el.querySelector("[data-label]"));
+  };
+  const leave = () => gsap.to(block.current, { autoAlpha: 0, duration: 0.15 });
 
   return (
-    <>
-      <motion.header
-        initial={reduce ? false : { y: -90, opacity: 0 }}
-        animate={{ y: hidden ? -110 : 0, opacity: 1 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3"
-      >
-        <motion.nav
-          layout
-          transition={SPRING}
-          aria-label="Main"
-          className={cn(
-            "flex w-full items-center justify-between gap-4 rounded-full px-4 py-2 transition-[background-color,box-shadow,border-color] duration-300",
-            floating
-              ? "pop max-w-6xl bg-cream/90 backdrop-blur-md"
-              : "max-w-7xl border-2 border-transparent bg-transparent",
-          )}
-        >
-          <Logo />
-
-          <ul className="hidden items-center gap-1 lg:flex" onMouseLeave={() => setHover(null)}>
-            {links.map((l) => (
-              <li key={l.href} className="relative">
-                <Link
-                  href={l.href}
-                  onMouseEnter={() => setHover(l.href)}
-                  onFocus={() => setHover(l.href)}
-                  aria-current={isActive(l.href) ? "page" : undefined}
-                  className="relative z-10 block rounded-full px-3.5 py-2 text-[0.95rem] font-semibold"
-                >
-                  {l.label}
-                  {isActive(l.href) && (
-                    <motion.span
-                      layoutId="nav-active"
-                      transition={SPRING}
-                      className="absolute inset-x-3 -bottom-0.5 h-[3px] rounded-full bg-orange"
-                    />
-                  )}
-                </Link>
-                <AnimatePresence>
-                  {hover === l.href && (
-                    <motion.span
-                      layoutId="nav-hover"
-                      initial={{ opacity: 0, scale: 0.85 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.85 }}
-                      transition={SPRING}
-                      className="absolute inset-0 rounded-full bg-lime"
-                    />
-                  )}
-                </AnimatePresence>
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex items-center gap-2">
-            <LangSwitch id="desktop" className="hidden sm:flex" />
-            <Link href="/demo" className={cn(buttonClass("orange"), "max-md:hidden")}>
-              {t.nav.cta}
-              <Arrow />
-            </Link>
-            <button
-              type="button"
-              className="pop grid h-11 w-11 place-items-center rounded-full bg-cream lg:hidden"
-              aria-expanded={open}
-              aria-controls="mobile-menu"
-              aria-label={open ? t.nav.close : t.nav.menu}
-              onClick={() => setOpen((o) => !o)}
-            >
-              <Burger open={open} />
-            </button>
-          </div>
-        </motion.nav>
-      </motion.header>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="mobile-menu"
-            initial={{ clipPath: "circle(0% at calc(100% - 40px) 40px)" }}
-            animate={{ clipPath: "circle(150% at calc(100% - 40px) 40px)" }}
-            exit={{ clipPath: "circle(0% at calc(100% - 40px) 40px)" }}
-            transition={{ duration: 0.55, ease: [0.65, 0, 0.35, 1] }}
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-orange px-6 pt-28 pb-10 lg:hidden"
-          >
-            <ul className="space-y-1">
-              {links.map((l, i) => (
-                <motion.li
-                  key={l.href}
-                  initial={{ y: 40, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.15 + i * 0.06, ease: [0.22, 1, 0.36, 1], duration: 0.5 }}
-                >
-                  <Link
-                    href={l.href}
-                    onClick={() => setOpen(false)}
-                    className="display block py-1 text-5xl hover:text-paper sm:text-6xl"
-                  >
-                    {l.label}
-                  </Link>
-                </motion.li>
-              ))}
-            </ul>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
-              className="flex flex-wrap items-center gap-3"
-            >
-              <LangSwitch id="mobile" />
-              <Link href="/demo" className={buttonClass("ink", "lg")}>
-                {t.nav.cta}
-                <Arrow />
-              </Link>
-            </motion.div>
-          </motion.div>
+    <header ref={root} className="fixed inset-x-0 top-3 z-50 flex justify-center px-3">
+      <div
+        ref={bar}
+        className={cn(
+          "px relative flex w-full items-center gap-3 bg-night-2/90 px-3 py-2 backdrop-blur-md [--pxs:var(--color-orange)]",
+          "transition-[max-width] duration-500 [transition-timing-function:steps(8)]",
+          compact ? "max-w-6xl" : "max-w-7xl",
         )}
-      </AnimatePresence>
-    </>
+      >
+        <Logo />
+
+        <nav
+          ref={navRef}
+          aria-label="Main"
+          onMouseLeave={leave}
+          className="relative ml-auto hidden items-center xl:flex"
+        >
+          <span
+            ref={block}
+            aria-hidden
+            className="invisible absolute top-0 left-0 h-full w-0 opacity-0"
+          />
+          {links.map((l, i) => {
+            const active = l.href === pathname;
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                onMouseEnter={(e) => hover(e.currentTarget, i)}
+                onFocus={(e) => hover(e.currentTarget, i)}
+                aria-current={active ? "page" : undefined}
+                className="pixel relative px-2.5 py-2 text-sm whitespace-nowrap text-cream transition-colors hover:text-night"
+              >
+                <span data-label={l.label} className="relative">
+                  {l.label}
+                </span>
+                {active && <span className="absolute inset-x-3 -bottom-0.5 h-1 bg-orange" />}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="ml-auto flex items-center gap-3 xl:ml-0">
+          <LangSwitch className="hidden sm:flex" />
+          <Link href="/demo" className={cn(buttonClass("orange"), "max-md:hidden")}>
+            {t.nav.cta}
+            <span className="animate-blink">▌</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? t.nav.close : t.nav.menu}
+            className="grid h-11 w-11 place-items-center bg-sun text-night xl:hidden"
+          >
+            <span className="relative block h-4 w-5">
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  className={cn(
+                    "absolute left-0 h-1 w-5 bg-night transition-transform duration-200 [transition-timing-function:steps(3)]",
+                    i === 0 && (open ? "top-1.5 rotate-45" : "top-0"),
+                    i === 1 && (open ? "top-1.5 scale-x-0" : "top-1.5"),
+                    i === 2 && (open ? "top-1.5 -rotate-45" : "top-3"),
+                  )}
+                />
+              ))}
+            </span>
+          </button>
+        </div>
+
+        {/* Scroll track: dotted road, mint trail, scooter riding the progress. */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-4 -bottom-4 h-1">
+          <div className="absolute inset-0 bg-[repeating-linear-gradient(90deg,#fff4e640_0_6px,transparent_6px_12px)]" />
+          <div
+            data-trail
+            className="absolute inset-0 origin-left scale-x-0 bg-mint shadow-[0_0_10px_#2dffb3]"
+          />
+          <div data-rider className="absolute -top-[22px] left-0">
+            <PixelSprite sprite={SCOOTER} fps={6} className="h-6 w-9" />
+          </div>
+        </div>
+      </div>
+      <MobileMenu open={open} onClose={() => setOpen(false)} />
+    </header>
   );
 }

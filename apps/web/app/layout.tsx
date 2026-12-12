@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Instrument_Serif, Special_Elite } from "next/font/google";
+import { Bricolage_Grotesque, Silkscreen } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { LocaleProvider } from "@/lib/client/locale-provider";
@@ -15,21 +15,13 @@ const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
 });
 
-// Editorial accent: italic serif for a word or two per headline.
-const instrument = Instrument_Serif({
+// Pixel accent face: labels, buttons, stamps and the odd headline word. Part numbers use the mono
+// face instead, so 5 and S can never be confused.
+const silkscreen = Silkscreen({
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
+  weight: ["400", "700"],
   display: "swap",
-  variable: "--font-instrument",
-});
-
-// Typewriter face for challan serials and typed receipt lines.
-const specialElite = Special_Elite({
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-  variable: "--font-special-elite",
+  variable: "--font-silkscreen",
 });
 
 const inter = localFont({
@@ -59,15 +51,15 @@ export const metadata: Metadata = {
     "Line stopped? Send one message. Purza finds who nearby has your spare part, even if their stock is on paper, and gets it to your gate.",
 };
 
-export const viewport: Viewport = { themeColor: "#fff8ee" };
+export const viewport: Viewport = { themeColor: "#0f0b2a" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const fonts = [bricolage, instrument, specialElite, inter, jetbrains, devanagari]
+  const fonts = [bricolage, silkscreen, inter, jetbrains, devanagari]
     .map((f) => f.variable)
     .join(" ");
   return (
     <html lang="en" className={fonts}>
-      <body className="grain bg-paper text-ink antialiased">
+      <body className="bg-night text-cream antialiased">
         <MockProvider>
           <LocaleProvider>
             <QueryProvider>{children}</QueryProvider>

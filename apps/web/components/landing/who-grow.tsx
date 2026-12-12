@@ -1,99 +1,78 @@
 "use client";
 
-import { motion } from "motion/react";
-import type { ReactNode } from "react";
+import { useMemo, useRef, useState } from "react";
+import { SectionHead } from "@/components/motion/section-head";
+import { PixelSprite } from "@/components/pixel/pixel-sprite";
+import { BEACON, FACTORY, SHOP, type Sprite } from "@/components/pixel/sprites";
+import { cn } from "@/lib/client/cn";
+import { gsap, MOTION_OK, useGSAP } from "@/lib/client/gsap";
 import { useLocale } from "@/lib/client/locale-provider";
 
-function Wrench() {
-  return (
-    <svg
-      viewBox="0 0 64 64"
-      className="h-16 w-16 origin-center transition-transform duration-500 group-hover:rotate-[-25deg]"
-      aria-hidden
-    >
-      <path
-        d="M44 8a12 12 0 0 0-11 16L10 47a5 5 0 0 0 7 7l23-23a12 12 0 0 0 16-11l-7 4-6-2-2-6 7-4c-1-1-3-4-4-4Z"
-        fill="var(--color-orange)"
-        stroke="var(--color-ink)"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-function Shop() {
-  return (
-    <svg
-      viewBox="0 0 64 64"
-      className="h-16 w-16 transition-transform duration-500 group-hover:-translate-y-1"
-      aria-hidden
-    >
-      <path
-        d="M8 26h48v30H8z"
-        fill="var(--color-cream)"
-        stroke="var(--color-ink)"
-        strokeWidth="3"
-      />
-      <path
-        d="M6 26 12 10h40l6 16"
-        fill="var(--color-violet)"
-        stroke="var(--color-ink)"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M26 56V40h12v16"
-        fill="var(--color-lime)"
-        stroke="var(--color-ink)"
-        strokeWidth="3"
-      />
-    </svg>
-  );
-}
-function Factory() {
-  return (
-    <svg viewBox="0 0 64 64" className="h-16 w-16" aria-hidden>
-      <path
-        d="M6 56V30l14 8v-8l14 8v-8l14 8V12h10v44z"
-        fill="var(--color-sky)"
-        stroke="var(--color-ink)"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      <circle className="animate-float" cx="53" cy="6" r="4" fill="var(--color-ink)" opacity=".3" />
-    </svg>
-  );
-}
-
-const PERSONAS: { bg: string; tilt: string; icon: ReactNode; k: 1 | 2 | 3 }[] = [
-  { bg: "bg-orange-soft", tilt: "-rotate-2", icon: <Wrench />, k: 1 },
-  { bg: "bg-violet-soft", tilt: "rotate-1", icon: <Shop />, k: 2 },
-  { bg: "bg-sky-soft", tilt: "-rotate-1", icon: <Factory />, k: 3 },
-];
+const PERSONAS: { sprite: Sprite; fps: number; accent: string; k: 1 | 2 | 3; beacon?: boolean }[] =
+  [
+    { sprite: BEACON, fps: 0, accent: "var(--color-pink)", k: 1, beacon: true },
+    { sprite: SHOP, fps: 0, accent: "var(--color-sun)", k: 2 },
+    { sprite: FACTORY, fps: 2, accent: "var(--color-mint)", k: 3 },
+  ];
 
 export function Who() {
   const { t } = useLocale();
+  const root = useRef<HTMLElement>(null);
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(`${MOTION_OK} and (pointer: fine)`, () => {
+        const cards = gsap.utils.toArray<HTMLElement>("[data-tilt]");
+        const offs = cards.map((card) => {
+          const rx = gsap.quickTo(card, "rotationX", { duration: 0.5, ease: "power3" });
+          const ry = gsap.quickTo(card, "rotationY", { duration: 0.5, ease: "power3" });
+          const move = (e: PointerEvent) => {
+            const r = card.getBoundingClientRect();
+            ry(((e.clientX - r.left) / r.width - 0.5) * 22);
+            rx(((e.clientY - r.top) / r.height - 0.5) * -22);
+          };
+          const leave = () => {
+            rx(0);
+            ry(0);
+          };
+          card.addEventListener("pointermove", move);
+          card.addEventListener("pointerleave", leave);
+          return () => {
+            card.removeEventListener("pointermove", move);
+            card.removeEventListener("pointerleave", leave);
+          };
+        });
+        return () => offs.forEach((f) => f());
+      });
+    },
+    { scope: root },
+  );
   return (
-    <section className="bg-paper py-24">
+    <section ref={root} className="relative bg-night-2 py-24">
       <div className="mx-auto max-w-7xl px-6">
-        <p className="font-mono text-sm font-semibold tracking-widest text-orange-deep uppercase">
-          {t.who.kicker}
-        </p>
-        <h2 className="display mt-3 text-[clamp(2.4rem,5vw,4.2rem)]">{t.who.title}</h2>
-        <div className="mt-12 grid gap-8 md:grid-cols-3">
-          {PERSONAS.map((p, i) => (
-            <motion.article
+        <SectionHead kicker={t.who.kicker} title={t.who.title} color="text-sun" />
+        <div className="mt-14 grid gap-10 [perspective:1000px] md:grid-cols-3">
+          {PERSONAS.map((p) => (
+            <article
               key={p.k}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-10%" }}
-              transition={{ delay: i * 0.1, type: "spring", stiffness: 110, damping: 16 }}
-              className={`group pop-lg rounded-[2rem] p-8 transition-transform duration-300 hover:rotate-0 ${p.bg} ${p.tilt}`}
+              data-tilt
+              data-pop
+              className="px bg-night-3 p-8 [transform-style:preserve-3d]"
+              style={{ ["--pxs" as string]: p.accent }}
             >
-              {p.icon}
-              <h3 className="display mt-6 text-3xl">{t.who[`p${p.k}t` as const]}</h3>
-              <p className="mt-3 text-lg text-ink-2">{t.who[`p${p.k}b` as const]}</p>
-            </motion.article>
+              <div
+                className={cn(
+                  "h-20 w-24 [transform:translateZ(40px)]",
+                  p.beacon && "animate-beacon",
+                )}
+              >
+                <PixelSprite sprite={p.sprite} fps={p.fps} className="h-full w-auto" />
+              </div>
+              <h3 className="display mt-6 text-3xl text-cream [transform:translateZ(24px)]">
+                {t.who[`p${p.k}t` as const]}
+              </h3>
+              <p className="mt-3 text-lg text-muted">{t.who[`p${p.k}b` as const]}</p>
+            </article>
           ))}
         </div>
       </div>
@@ -101,127 +80,215 @@ export function Who() {
   );
 }
 
-/** Schematic, not a real map: three clusters around Nagpur, lit in phases. */
-const NODES = [
-  { id: "hingna", label: "Hingna MIDC", x: 150, y: 150, phase: 1 },
-  { id: "butibori", label: "Butibori MIDC", x: 330, y: 270, phase: 2 },
-  { id: "mihan", label: "MIHAN", x: 300, y: 150, phase: 2 },
-  { id: "kalmeshwar", label: "Kalmeshwar", x: 90, y: 50, phase: 3 },
-  { id: "wardha", label: "Wardha road", x: 440, y: 340, phase: 3 },
-];
-const NAGPUR = { x: 260, y: 110 };
-const PHASE_COLOR = {
-  1: "var(--color-orange)",
-  2: "var(--color-violet)",
-  3: "var(--color-teal)",
-} as const;
+/* ---------- Night map: schematic, pixel roads drawn with Bresenham lines ---------- */
+
+const W = 48;
+const H = 30;
+const NAGPUR = { x: 27, y: 11 };
+const CLUSTERS = [
+  { id: "hingna", label: "Hingna MIDC", x: 11, y: 14, phase: 1 },
+  { id: "mihan", label: "MIHAN", x: 23, y: 19, phase: 2 },
+  { id: "butibori", label: "Butibori MIDC", x: 30, y: 26, phase: 2 },
+  { id: "kalmeshwar", label: "Kalmeshwar", x: 7, y: 4, phase: 3 },
+  { id: "kamptee", label: "Kamptee road", x: 41, y: 6, phase: 3 },
+] as const;
+const PHASE_COLOR = ["", "#ff7a1a", "#ff2e93", "#2dffb3"] as const;
+
+function line(x0: number, y0: number, x1: number, y1: number) {
+  const pts: [number, number][] = [];
+  const dx = Math.abs(x1 - x0);
+  const dy = -Math.abs(y1 - y0);
+  const sx = x0 < x1 ? 1 : -1;
+  const sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  for (;;) {
+    pts.push([x0, y0]);
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) {
+      err += dy;
+      x0 += sx;
+    }
+    if (e2 <= dx) {
+      err += dx;
+      y0 += sy;
+    }
+  }
+  return pts;
+}
 
 export function Grow() {
   const { t } = useLocale();
+  const root = useRef<HTMLElement>(null);
+  const [phase, setPhase] = useState(1);
+  const [focus, setFocus] = useState<string | null>("hingna");
   const phases = [t.grow.phase1, t.grow.phase2, t.grow.phase3];
+  const roads = useMemo(
+    () => CLUSTERS.map((c) => ({ ...c, cells: line(NAGPUR.x, NAGPUR.y, c.x, c.y).slice(2, -1) })),
+    [],
+  );
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        gsap.from(`[data-road][data-on="1"] rect`, {
+          autoAlpha: 0,
+          duration: 0.05,
+          stagger: 0.025,
+          ease: "steps(1)",
+        });
+        gsap.from(`[data-node][data-on="1"]`, {
+          scale: 0,
+          transformOrigin: "50% 50%",
+          duration: 0.35,
+          ease: "steps(4)",
+          stagger: 0.1,
+          delay: 0.3,
+        });
+      });
+    },
+    { scope: root, dependencies: [phase], revertOnUpdate: true },
+  );
+
+  const active = CLUSTERS.find((c) => c.id === focus);
   return (
-    <section className="relative overflow-hidden bg-ink py-24 text-paper">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1fr_1.2fr]">
+    <section ref={root} className="relative overflow-hidden bg-night py-24">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1fr_1.25fr]">
         <div>
-          <p className="font-mono text-sm font-semibold tracking-widest text-lime uppercase">
-            {t.grow.kicker}
-          </p>
-          <h2 className="display mt-3 text-[clamp(2.4rem,5vw,4.2rem)]">{t.grow.title}</h2>
-          <ol className="mt-10 space-y-5">
+          <SectionHead kicker={t.grow.kicker} title={t.grow.title} color="text-orange" />
+          <ol className="mt-10 space-y-3">
             {phases.map((p, i) => (
-              <motion.li
-                key={p}
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.3 + i * 0.5 }}
-                className="flex items-center gap-4"
-              >
-                <span
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-paper font-mono font-bold text-ink"
-                  style={{ background: PHASE_COLOR[(i + 1) as 1 | 2 | 3] }}
+              <li key={p}>
+                <button
+                  type="button"
+                  onClick={() => setPhase(i + 1)}
+                  aria-pressed={phase === i + 1}
+                  className={cn(
+                    "pixel flex w-full items-center gap-4 px-4 py-3 text-left text-lg transition-colors [transition-timing-function:steps(2)]",
+                    phase === i + 1 ? "bg-night-3 text-cream" : "text-muted hover:bg-night-2",
+                  )}
                 >
-                  {i + 1}
-                </span>
-                <span className="text-xl font-semibold">{p}</span>
-              </motion.li>
+                  <span
+                    className="grid h-9 w-9 shrink-0 place-items-center font-bold text-night"
+                    style={{ background: PHASE_COLOR[i + 1] }}
+                  >
+                    {i + 1}
+                  </span>
+                  {p}
+                </button>
+              </li>
             ))}
           </ol>
+          <p className="pixel mt-6 text-sm text-muted">{t.grow.tap}</p>
         </div>
-        <div className="relative rounded-[2rem] border-2 border-paper/20 bg-ink-2 p-4 dot-grid">
+
+        <div data-pop className="px relative bg-night-2 p-3 [--pxs:var(--color-orange)]">
           <svg
-            viewBox="0 0 520 400"
-            className="w-full"
+            viewBox={`0 0 ${W} ${H}`}
+            className="sprite w-full"
             role="img"
             aria-label="Schematic of Nagpur's industrial clusters, not to scale"
           >
-            {NODES.map((n) => (
-              <motion.line
-                key={`l-${n.id}`}
-                x1={NAGPUR.x}
-                y1={NAGPUR.y}
-                x2={n.x}
-                y2={n.y}
-                stroke={PHASE_COLOR[n.phase as 1 | 2 | 3]}
-                strokeWidth="3"
-                strokeDasharray="8 8"
-                initial={{ pathLength: 0, opacity: 0 }}
-                whileInView={{ pathLength: 1, opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.3 + (n.phase - 1) * 0.5, duration: 0.8 }}
+            {Array.from({ length: 60 }, (_, i) => (
+              <rect
+                key={i}
+                x={(i * 37) % W}
+                y={(i * 23) % H}
+                width={1}
+                height={1}
+                fill="#fff4e6"
+                opacity={0.08 + (i % 3) * 0.05}
               />
             ))}
-            <circle cx={NAGPUR.x} cy={NAGPUR.y} r="14" fill="var(--color-paper)" />
-            <text
-              x={NAGPUR.x + 20}
-              y={NAGPUR.y - 12}
-              fill="var(--color-paper)"
-              className="font-mono text-[13px] font-bold"
-            >
-              NAGPUR
-            </text>
-            {NODES.map((n) => (
-              <motion.g
-                key={n.id}
-                initial={{ scale: 0, opacity: 0 }}
-                whileInView={{ scale: 1, opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.6 + (n.phase - 1) * 0.5, type: "spring" }}
-                style={{ transformOrigin: `${n.x}px ${n.y}px` }}
-              >
-                {n.phase === 1 && (
-                  <circle
-                    cx={n.x}
-                    cy={n.y}
-                    r="26"
-                    fill="none"
-                    stroke="var(--color-orange)"
-                    strokeWidth="3"
-                    className="animate-ping-ring"
-                    style={{ transformOrigin: `${n.x}px ${n.y}px` }}
-                  />
-                )}
-                <circle
-                  cx={n.x}
-                  cy={n.y}
-                  r={n.phase === 1 ? 18 : 12}
-                  fill={PHASE_COLOR[n.phase as 1 | 2 | 3]}
-                  stroke="var(--color-paper)"
-                  strokeWidth="3"
-                />
-                <text
-                  x={n.x}
-                  y={n.y + (n.phase === 1 ? 40 : 32)}
-                  textAnchor="middle"
-                  fill="var(--color-paper)"
-                  className="text-[14px] font-semibold"
+            {roads.map((r) => {
+              const on = r.phase <= phase;
+              return (
+                <g key={`${r.id}-${phase}`} data-road data-on={on ? "1" : "0"}>
+                  {r.cells.map(([x, y], i) => (
+                    <rect
+                      key={i}
+                      x={x}
+                      y={y}
+                      width={1}
+                      height={1}
+                      fill={on ? PHASE_COLOR[r.phase] : "#30257a"}
+                      opacity={on ? (i % 2 ? 0.95 : 0.6) : 0.7}
+                    />
+                  ))}
+                </g>
+              );
+            })}
+            <rect x={NAGPUR.x - 2} y={NAGPUR.y - 2} width={5} height={5} fill="#fff4e6" />
+            <rect x={NAGPUR.x - 1} y={NAGPUR.y - 1} width={3} height={3} fill="#ffd60a" />
+            {CLUSTERS.map((c) => {
+              const on = c.phase <= phase;
+              const col = on ? PHASE_COLOR[c.phase] : "#30257a";
+              return (
+                <g
+                  key={`${c.id}-${phase}`}
+                  data-node
+                  data-on={on ? "1" : "0"}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={c.label}
+                  onClick={() => setFocus(c.id)}
+                  onMouseEnter={() => setFocus(c.id)}
+                  onKeyDown={(e) => e.key === "Enter" && setFocus(c.id)}
+                  className="cursor-pointer outline-none"
+                  style={{ filter: on ? `drop-shadow(0 0 2px ${col})` : undefined }}
                 >
-                  {n.label}
-                </text>
-              </motion.g>
-            ))}
+                  <rect x={c.x - 1} y={c.y - 1} width={3} height={3} fill={col} />
+                  {focus === c.id && (
+                    <rect
+                      x={c.x - 2.5}
+                      y={c.y - 2.5}
+                      width={6}
+                      height={6}
+                      fill="none"
+                      stroke="#fff4e6"
+                      strokeWidth={0.5}
+                      strokeDasharray="1 1"
+                    />
+                  )}
+                </g>
+              );
+            })}
           </svg>
-          <p className="absolute right-5 bottom-4 font-mono text-[11px] text-paper/50">
+          {/* Labels as HTML for crisp text */}
+          <span
+            className="pixel pointer-events-none absolute text-xs text-sun"
+            style={{
+              left: `${((NAGPUR.x + 3) / W) * 100}%`,
+              top: `${((NAGPUR.y - 3) / H) * 100}%`,
+            }}
+          >
+            NAGPUR
+          </span>
+          {CLUSTERS.map((c) => (
+            <span
+              key={c.id}
+              className={cn(
+                "pixel pointer-events-none absolute -translate-x-1/2 text-xs whitespace-nowrap",
+                c.phase <= phase ? "text-cream" : "text-muted/50",
+              )}
+              style={{
+                left: `${((c.x + 0.5) / W) * 100}%`,
+                top: `${((c.y > 22 ? c.y - 5 : c.y + 3.6) / H) * 100}%`,
+              }}
+            >
+              {c.label}
+            </span>
+          ))}
+          {active && (
+            <div className="pixel absolute top-4 left-4 bg-night/90 px-3 py-2 text-sm">
+              <p className="text-cream">{active.label}</p>
+              <p style={{ color: PHASE_COLOR[active.phase] }}>
+                {active.phase} · {phases[active.phase - 1]}
+              </p>
+            </div>
+          )}
+          <p className="pixel absolute right-4 bottom-3 text-[0.65rem] text-muted">
             SCHEMATIC · NOT TO SCALE
           </p>
         </div>

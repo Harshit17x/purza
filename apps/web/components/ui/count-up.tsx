@@ -1,7 +1,7 @@
 "use client";
 
 import { animate, useInView, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /** Counts to `value` (tabular digits) when it scrolls into view, and between later values. */
 export function CountUp({
@@ -9,11 +9,14 @@ export function CountUp({
   format = (n) => Math.round(n).toLocaleString("en-IN"),
   className,
   duration = 0.9,
+  render,
 }: {
   value: number;
   format?: (n: number) => string;
   className?: string;
   duration?: number;
+  /** Render the formatted string yourself, e.g. as pixel digits. */
+  render?: (s: string) => ReactNode;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-10% 0px" });
@@ -40,7 +43,7 @@ export function CountUp({
 
   return (
     <span ref={ref} className={`tabular ${className ?? ""}`}>
-      {format(shown)}
+      {render ? render(format(shown)) : format(shown)}
     </span>
   );
 }

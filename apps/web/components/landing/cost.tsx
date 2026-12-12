@@ -1,12 +1,16 @@
 "use client";
 
-import { motion } from "motion/react";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { SectionHead } from "@/components/motion/section-head";
 import { CountUp } from "@/components/ui/count-up";
+import { Stamp } from "@/components/ui/stamp";
+import { cn } from "@/lib/client/cn";
+import { gsap, MOTION_OK, useGSAP } from "@/lib/client/gsap";
 import { useLocale } from "@/lib/client/locale-provider";
-import { Serial, Stamp } from "@/components/ui/stamp";
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+const COIN = 20_000;
+const MAX_COINS = 60;
 
 function Slider({
   label,
@@ -30,10 +34,10 @@ function Slider({
   return (
     <div className="space-y-3">
       <div className="flex items-baseline justify-between gap-4">
-        <label htmlFor={id} className="font-semibold">
+        <label htmlFor={id} className="font-semibold text-cream">
           {label}
         </label>
-        <output htmlFor={id} className="display text-3xl tabular">
+        <output htmlFor={id} className="code text-3xl text-sun tabular">
           {display}
         </output>
       </div>
@@ -45,11 +49,58 @@ function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-4 w-full cursor-pointer appearance-none rounded-full border-2 border-ink [&::-moz-range-thumb]:h-8 [&::-moz-range-thumb]:w-8 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[3px] [&::-moz-range-thumb]:border-ink [&::-moz-range-thumb]:bg-lime [&::-webkit-slider-thumb]:h-8 [&::-webkit-slider-thumb]:w-8 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-ink [&::-webkit-slider-thumb]:bg-lime [&::-webkit-slider-thumb]:shadow-[3px_3px_0_var(--color-ink)]"
+        className="h-4 w-full cursor-pointer appearance-none [&::-moz-range-thumb]:h-7 [&::-moz-range-thumb]:w-7 [&::-moz-range-thumb]:rounded-none [&::-moz-range-thumb]:border-4 [&::-moz-range-thumb]:border-night [&::-moz-range-thumb]:bg-sun [&::-webkit-slider-thumb]:h-7 [&::-webkit-slider-thumb]:w-7 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:border-4 [&::-webkit-slider-thumb]:border-night [&::-webkit-slider-thumb]:bg-sun [&::-webkit-slider-thumb]:shadow-[0_0_14px_var(--color-sun)]"
         style={{
-          background: `linear-gradient(90deg, var(--color-orange) ${pct}%, var(--color-cream) ${pct}%)`,
+          background: `linear-gradient(90deg, var(--color-orange) ${pct}%, var(--color-night-4) ${pct}%)`,
         }}
       />
+    </div>
+  );
+}
+
+/** One pixel coin per ₹20,000 lost, stacked in towers; new coins drop in. */
+function CoinStacks({ lost }: { lost: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const coins = Math.min(MAX_COINS, Math.max(1, Math.round(lost / COIN)));
+  const prev = useRef(coins);
+  useGSAP(
+    () => {
+      if (!window.matchMedia(MOTION_OK).matches) return;
+      const all = gsap.utils.toArray<HTMLElement>("[data-coin]", ref.current);
+      const fresh = all.slice(prev.current);
+      if (fresh.length)
+        gsap.from(fresh, {
+          y: -160,
+          autoAlpha: 0,
+          duration: 0.35,
+          ease: "steps(6)",
+          stagger: 0.02,
+        });
+      prev.current = coins;
+    },
+    { dependencies: [coins], scope: ref },
+  );
+  const towers = Array.from({ length: 6 }, (_, t) =>
+    Array.from({ length: coins }, (_, i) => i).filter((i) => i % 6 === t),
+  );
+  return (
+    <div ref={ref} aria-hidden className="flex h-48 items-end justify-center gap-2">
+      {towers.map((tower, t) => (
+        <div key={t} className="flex flex-col-reverse">
+          {tower.map((i) => (
+            <span
+              key={i}
+              data-coin
+              className={cn(
+                "pixel -mt-1 block h-4 w-10 border-2 border-night text-center text-[0.6rem] leading-3 font-bold text-night",
+                i % 2 ? "bg-sun" : "bg-orange",
+              )}
+            >
+              ₹
+            </span>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
@@ -58,32 +109,18 @@ export function Cost() {
   const { t } = useLocale();
   const [perHour, setPerHour] = useState(40_000);
   const [hours, setHours] = useState(4);
+  const lost = perHour * hours;
   return (
-    <section className="relative overflow-hidden bg-paper py-24">
-      {/* hazard tape */}
+    <section className="relative overflow-hidden bg-night py-24">
       <div
         aria-hidden
-        className="absolute inset-x-0 top-10 h-8 -rotate-2 border-y-[3px] border-ink bg-[repeating-linear-gradient(-45deg,var(--color-ink)_0_18px,var(--color-lime)_18px_36px)]"
+        className="absolute inset-x-0 top-8 h-6 -rotate-1 bg-[repeating-linear-gradient(90deg,var(--color-sun)_0_24px,var(--color-night)_24px_48px)] opacity-80"
       />
-      <div className="relative mx-auto grid max-w-7xl gap-12 px-6 pt-16 lg:grid-cols-2">
-        <div>
-          <p className="font-mono text-sm font-semibold tracking-widest text-orange-deep uppercase">
-            {t.cost.kicker}
-          </p>
-          <h2 className="display mt-3 text-[clamp(2.4rem,5.4vw,4.6rem)]">{t.cost.title}</h2>
-          <p className="mt-6 max-w-lg text-lg text-ink-2">{t.cost.body}</p>
-        </div>
-        <motion.div
-          initial={{ y: 40, rotate: 2, opacity: 0 }}
-          whileInView={{ y: 0, rotate: -1, opacity: 1 }}
-          viewport={{ once: true, margin: "-15%" }}
-          transition={{ type: "spring", stiffness: 140, damping: 18 }}
-          className="pop-lg perf rounded-[1.25rem] bg-orange-soft p-7 pt-12 sm:p-9 sm:pt-12"
-        >
-          <div className="mb-6 flex items-baseline justify-between border-b-2 border-ink/80 pb-2">
-            <span className="typed text-sm uppercase">Downtime challan</span>
-            <Serial n="0040" />
-          </div>
+      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-6 pt-12 lg:grid-cols-2">
+        <SectionHead kicker={t.cost.kicker} title={t.cost.title} color="text-sun">
+          <p className="mt-6 max-w-lg text-lg text-muted">{t.cost.body}</p>
+        </SectionHead>
+        <div data-pop className="px relative bg-night-2 p-7 [--pxs:var(--color-sun)] sm:p-9">
           <div className="space-y-8">
             <Slider
               label={t.cost.slider}
@@ -104,22 +141,23 @@ export function Cost() {
               display={`${hours} h`}
             />
           </div>
-          <div className="relative mt-9 rounded-3xl border-[3px] border-ink bg-ink p-6 text-paper">
-            <Stamp tone="red" rotate={9} className="absolute -top-7 right-3" delay={0.6}>
+          <CoinStacks lost={lost} />
+          <div className="relative bg-night p-5">
+            <Stamp tone="pink" rotate={8} className="absolute -top-8 right-2" delay={0.5}>
               Line down
             </Stamp>
-            <p className="flex items-center gap-2 text-sm font-semibold tracking-wide uppercase">
-              <span className="h-2.5 w-2.5 animate-blink rounded-full bg-rose" />
+            <p className="pixel flex items-center gap-2 text-sm tracking-widest text-pink uppercase">
+              <span className="h-2.5 w-2.5 animate-blink bg-red" />
               {t.cost.lost}
             </p>
             <CountUp
-              value={perHour * hours}
+              value={lost}
               format={inr}
-              className="display mt-2 block text-[clamp(2.8rem,7vw,5rem)] text-lime"
+              className="code glow-orange mt-2 block text-[clamp(2.6rem,6vw,4.4rem)] leading-none text-orange"
             />
-            <p className="mt-2 text-sm text-paper/65">{t.cost.note}</p>
+            <p className="mt-3 text-sm text-muted">{t.cost.note}</p>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

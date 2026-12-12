@@ -1,216 +1,255 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
-import { BearingArt } from "@/components/brand/bearing-art";
-import { Stamp } from "@/components/ui/stamp";
+import { useRef, type ReactNode } from "react";
+import { PixelSprite } from "@/components/pixel/pixel-sprite";
+import { BEACON, BEARING, FACTORY, SCOOTER, SHOP, SMOKE, STAR } from "@/components/pixel/sprites";
 import { ButtonLink } from "@/components/ui/button";
 import { HonestyPill } from "@/components/ui/honesty-pill";
+import { Stamp } from "@/components/ui/stamp";
+import { cn } from "@/lib/client/cn";
+import { gsap, MOTION_OK, useGSAP } from "@/lib/client/gsap";
 import { useLocale } from "@/lib/client/locale-provider";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-function Words({ text, delay, className }: { text: string; delay: number; className?: string }) {
-  const reduce = useReducedMotion();
-  return (
-    <span className={className}>
-      {text.split(" ").map((w, i) => (
-        <span key={`${w}-${i}`} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
-          <motion.span
-            className="inline-block"
-            initial={reduce ? false : { y: "105%", rotate: 4 }}
-            animate={{ y: 0, rotate: 0 }}
-            transition={{ duration: 0.8, delay: delay + i * 0.07, ease: EASE }}
-          >
-            {w}
-            {" "}
-          </motion.span>
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** A floating example chip around the bearing (illustration, not data). */
-function Sticker({
+function Chip({
   children,
   className,
-  delay,
-  tilt,
+  tone,
+  speed,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   className: string;
-  delay: number;
-  tilt: number;
+  tone: string;
+  speed: number;
 }) {
   return (
-    <motion.div
-      initial={{ scale: 0, rotate: tilt * 3 }}
-      animate={{ scale: 1, rotate: tilt }}
-      transition={{ type: "spring", stiffness: 260, damping: 16, delay }}
-      className={`absolute ${className}`}
-    >
+    <div data-speed={speed} data-depth={speed} className={cn("absolute z-20", className)}>
       <div
-        className="pop animate-float rounded-2xl px-3.5 py-2 font-mono text-sm font-semibold whitespace-nowrap"
-        style={{ ["--tilt" as string]: `${tilt}deg` }}
+        data-float
+        className={cn("px px-sm code px-2.5 py-1 text-sm whitespace-nowrap text-night", tone)}
       >
         {children}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
+const STARS = [
+  [8, 12],
+  [22, 6],
+  [40, 18],
+  [58, 4],
+  [70, 22],
+  [86, 10],
+  [14, 34],
+  [48, 30],
+  [92, 36],
+] as const;
+
 export function Hero() {
   const { t } = useLocale();
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const artY = useTransform(scrollYProgress, [0, 1], [0, 140]);
-  const artRotate = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const root = useRef<HTMLElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        // Headline: each line steps up, then the accent types itself in.
+        const tl = gsap.timeline({ delay: 0.2 });
+        tl.from("[data-line]", { yPercent: 105, duration: 0.5, ease: "steps(6)", stagger: 0.12 })
+          .from("[data-accent]", {
+            clipPath: "inset(0 100% 0 0)",
+            duration: 0.9,
+            ease: "steps(11)",
+          })
+          .from("[data-scribble]", { scaleX: 0, duration: 0.5, ease: "steps(8)" }, "-=0.2")
+          .from(
+            "[data-reveal]",
+            { autoAlpha: 0, y: 24, duration: 0.4, ease: "steps(4)", stagger: 0.1 },
+            "-=0.4",
+          );
+
+        // Scene: scooter loops along the road, smoke rises from the chimneys.
+        gsap.fromTo(
+          "[data-scooter]",
+          { xPercent: -120 },
+          { xPercent: 560, duration: 7, ease: "none", repeat: -1 },
+        );
+        gsap.utils.toArray<HTMLElement>("[data-smoke]").forEach((el, i) => {
+          gsap.fromTo(
+            el,
+            { y: 0, autoAlpha: 0.9, scale: 0.6 },
+            {
+              y: -70,
+              autoAlpha: 0,
+              scale: 1.6,
+              duration: 2.6,
+              ease: "steps(10)",
+              repeat: -1,
+              delay: i * 0.7,
+            },
+          );
+        });
+
+        // Mouse parallax: layers drift with the pointer by their depth.
+        const layers = gsap.utils.toArray<HTMLElement>("[data-depth]").map((el) => ({
+          d: parseFloat(el.dataset.depth ?? "1"),
+          x: gsap.quickTo(el, "x", { duration: 0.8, ease: "power3" }),
+        }));
+        const move = (e: PointerEvent) => {
+          const r = scene.current?.getBoundingClientRect();
+          if (!r) return;
+          const dx = (e.clientX - r.left - r.width / 2) / r.width;
+          layers.forEach((l) => l.x(dx * l.d * -30));
+        };
+        window.addEventListener("pointermove", move);
+
+        // Scroll: the bearing moon rises and turns as you leave the hero.
+        gsap.to("[data-moon]", {
+          rotation: 180,
+          yPercent: -35,
+          ease: "none",
+          scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: 0.5 },
+        });
+        return () => window.removeEventListener("pointermove", move);
+      });
+    },
+    { scope: root },
+  );
 
   return (
-    <section ref={ref} className="dot-grid relative overflow-hidden pt-28 pb-16 sm:pt-32 lg:pb-24">
-      {/* colour blobs */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-pink/50 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute bottom-0 -left-32 h-96 w-96 rounded-full bg-violet/25 blur-3xl"
-      />
-
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1.15fr_1fr]">
+    <section ref={root} className="stars relative overflow-hidden pt-28 pb-16 sm:pt-32">
+      <div aria-hidden className="px-grid pointer-events-none absolute inset-0" />
+      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-6 lg:grid-cols-[1.08fr_1fr]">
         <div>
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: EASE }}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border-2 border-ink bg-cream px-3 py-1 font-mono text-xs font-semibold tracking-wide uppercase"
+          <p
+            data-reveal
+            className="pixel inline-flex items-center gap-2 bg-night-3 px-3 py-1.5 text-xs tracking-[0.18em] text-muted uppercase"
           >
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inset-0 animate-ping rounded-full bg-rose" />
-              <span className="relative h-2.5 w-2.5 rounded-full bg-rose" />
-            </span>
+            <span className="h-2 w-2 animate-blink bg-red" />
             {t.hero.kicker}
-          </motion.p>
-
-          <h1 className="display text-[clamp(3.1rem,8.4vw,7.4rem)]">
-            <Words text={t.hero.line1} delay={0.05} className="block" />
-            <Words text={t.hero.line2} delay={0.25} className="block" />
-            <span className="block">
-              <Words text={t.hero.line3} delay={0.45} />
-              <span className="relative inline-block">
-                <motion.span
-                  aria-hidden
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ delay: 0.85, duration: 0.6, ease: EASE }}
-                  className="absolute inset-x-[-0.1em] top-[0.18em] bottom-[0.02em] -z-10 origin-left -rotate-1 rounded-lg bg-lime"
-                />
-                <Words
-                  text={t.hero.accent}
-                  delay={0.7}
-                  className="font-serif font-normal tracking-normal italic"
-                />
-                <svg
-                  aria-hidden
-                  viewBox="0 0 300 24"
-                  className="absolute -bottom-3 left-0 h-5 w-full overflow-visible"
-                  preserveAspectRatio="none"
-                >
-                  <motion.path
-                    d="M3 15 C 60 4, 110 22, 160 12 S 260 6, 297 14"
-                    fill="none"
-                    stroke="var(--color-violet)"
-                    strokeWidth="6"
-                    strokeLinecap="round"
-                    initial={{ pathLength: 0 }}
-                    animate={{ pathLength: 1 }}
-                    transition={{ delay: 1.1, duration: 0.9, ease: EASE }}
-                  />
-                </svg>
+          </p>
+          <h1 className="display mt-6 text-[clamp(3rem,7.6vw,6.6rem)] text-cream">
+            {[t.hero.line1, t.hero.line2, t.hero.line3].map((l) => (
+              <span key={l} className="block overflow-hidden pb-[0.06em]">
+                <span data-line className="block">
+                  {l}
+                </span>
               </span>
+            ))}
+            <span className="relative mt-2 inline-block">
+              <span
+                data-accent
+                className="pixel glow-orange block text-[0.6em] leading-tight font-bold whitespace-nowrap text-orange"
+              >
+                {t.hero.accent}
+              </span>
+              <span
+                data-scribble
+                aria-hidden
+                className="absolute -bottom-2 left-0 h-2 w-full origin-left bg-[repeating-linear-gradient(90deg,var(--color-pink)_0_10px,transparent_10px_14px)]"
+              />
             </span>
           </h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.9, duration: 0.7, ease: EASE }}
-            className="mt-8 max-w-xl text-lg text-ink-2 sm:text-xl"
-          >
+          <p data-reveal className="mt-8 max-w-xl text-lg text-muted sm:text-xl">
             {t.hero.sub}
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.05, duration: 0.7, ease: EASE }}
-            className="mt-9 flex flex-wrap items-center gap-4"
-          >
-            <ButtonLink href="/demo" tone="orange" size="lg" arrow>
+          </p>
+          <div data-reveal className="mt-9 flex flex-wrap items-center gap-4">
+            <ButtonLink href="/demo" size="lg" arrow>
               {t.hero.ctaPrimary}
             </ButtonLink>
-            <ButtonLink href="/#how" tone="paper" size="lg">
-              {t.hero.ctaSecondary}
+            <ButtonLink href="#play" tone="night" size="lg">
+              {t.play.kicker}
             </ButtonLink>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.4 }}
-            className="mt-9 inline-flex flex-wrap items-center gap-3 rounded-2xl border-2 border-dashed border-ink/40 px-4 py-2.5"
+          </div>
+          <div
+            data-reveal
+            className="mt-8 inline-flex flex-wrap items-center gap-3 bg-night-2 px-4 py-2.5"
           >
-            <span className="text-sm font-medium text-ink-2">{t.impact.ttfc}</span>
-            <span className="display text-2xl tabular">≤ 10 min</span>
+            <span className="text-sm text-muted">{t.hero.stopwatch}</span>
+            <span className="code text-2xl text-sun">≤ 10 min</span>
             <HonestyPill basis="target" />
-          </motion.div>
+          </div>
         </div>
 
-        <motion.div
-          style={{ y: artY }}
-          className="relative mx-auto aspect-square w-full max-w-[520px]"
+        {/* The night scene. */}
+        <div
+          ref={scene}
+          className="relative aspect-[1/1.02] w-full max-w-[600px] justify-self-center"
+          aria-hidden
         >
-          {[0, 0.8, 1.6].map((d) => (
-            <span
-              key={d}
-              aria-hidden
-              className="absolute inset-0 animate-ping-ring rounded-full border-[3px] border-orange/60"
-              style={{ animationDelay: `${d}s` }}
-            />
+          {STARS.map(([x, y], i) => (
+            <div
+              key={i}
+              className="absolute animate-twinkle"
+              style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.3}s` }}
+            >
+              <PixelSprite sprite={STAR} className="h-3 w-3" />
+            </div>
           ))}
-          <motion.div
-            initial={{ scale: 0.6, rotate: -40, opacity: 0 }}
-            animate={{ scale: 1, rotate: 0, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 120, damping: 14, delay: 0.2 }}
-            className="absolute inset-[6%]"
+          <div data-depth="0.5" className="absolute top-[2%] left-[18%] w-[66%]">
+            <div data-moon>
+              <PixelSprite
+                sprite={BEARING}
+                fps={10}
+                className="w-full drop-shadow-[0_0_40px_#ff7a1a88]"
+              />
+            </div>
+          </div>
+
+          {/* Skyline */}
+          <div
+            data-depth="1.2"
+            className="absolute inset-x-0 bottom-[14%] flex items-end justify-center gap-1"
           >
-            <motion.div style={{ rotate: artRotate }} className="h-full w-full">
-              <BearingArt className="h-full w-full drop-shadow-[10px_10px_0_var(--color-carbon-pink)]" />
-            </motion.div>
-          </motion.div>
+            <div className="relative w-[30%]">
+              <div className="absolute -top-[30%] left-[4%] w-[22%] animate-beacon">
+                <PixelSprite sprite={BEACON} />
+              </div>
+              <PixelSprite sprite={FACTORY} fps={2} />
+            </div>
+            <div className="w-[20%]">
+              <PixelSprite sprite={SHOP} />
+            </div>
+            <div className="relative w-[34%]">
+              {[0, 1, 2].map((i) => (
+                <div key={i} data-smoke className="absolute -top-[6%] left-[79%] w-[9%]">
+                  <PixelSprite sprite={SMOKE} />
+                </div>
+              ))}
+              <PixelSprite sprite={FACTORY} fps={1.5} />
+            </div>
+          </div>
+          {/* Road */}
+          <div className="absolute inset-x-0 bottom-[4%] h-[10%] overflow-hidden bg-night-3">
+            <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 bg-[repeating-linear-gradient(90deg,var(--color-sun)_0_14px,transparent_14px_28px)]" />
+            <div data-scooter className="absolute bottom-[8%] left-0 w-[17%]">
+              <PixelSprite sprite={SCOOTER} fps={8} />
+            </div>
+          </div>
+
+          <Chip speed={1.6} tone="bg-mint" className="top-[8%] -left-[2%]">
+            6205-2RS
+          </Chip>
+          <Chip speed={-1.2} tone="bg-sky" className="top-[30%] -right-[3%]">
+            800 m · ring 1
+          </Chip>
+          <Chip speed={2.2} tone="bg-pink" className="top-[52%] -left-[5%]">
+            ₹420 / pc
+          </Chip>
+          <Chip speed={-0.8} tone="bg-sun" className="top-[64%] right-[2%]">
+            ✓ Have it
+          </Chip>
           <Stamp
+            tone="mint"
             sub="ring 1 · 800 m"
-            rotate={-11}
-            delay={1.7}
-            className="absolute bottom-[7%] left-[22%] z-10"
+            rotate={-9}
+            delay={1.6}
+            className="absolute top-[38%] left-[28%] z-30"
           >
             Matched
           </Stamp>
-          <Sticker className="top-[4%] -left-[4%] [&>div]:bg-lime" delay={0.9} tilt={-6}>
-            6205-2RS
-          </Sticker>
-          <Sticker className="top-[14%] -right-[6%] [&>div]:bg-sky" delay={1.05} tilt={5}>
-            800 m · Ring 1
-          </Sticker>
-          <Sticker className="bottom-[16%] -left-[8%] [&>div]:bg-pink" delay={1.2} tilt={4}>
-            ₹420 / pc
-          </Sticker>
-          <Sticker className="right-[0%] bottom-[2%] [&>div]:bg-cream" delay={1.35} tilt={-4}>
-            ✓ Have it
-          </Sticker>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

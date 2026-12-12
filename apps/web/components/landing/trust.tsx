@@ -2,15 +2,17 @@
 
 import { motion } from "motion/react";
 import { useState } from "react";
-import { useLocale } from "@/lib/client/locale-provider";
+import { SectionHead } from "@/components/motion/section-head";
+import { PixelSprite } from "@/components/pixel/pixel-sprite";
+import { SHOP } from "@/components/pixel/sprites";
 import { Stamp } from "@/components/ui/stamp";
+import { useLocale } from "@/lib/client/locale-provider";
 
 /** Fictional demo supplier, shown before and after the buyer accepts. */
 function FlipCard() {
   const { t } = useLocale();
   const [flipped, setFlipped] = useState(false);
-  const face =
-    "pop-lg absolute inset-0 flex flex-col rounded-[2rem] p-7 [backface-visibility:hidden]";
+  const face = "px absolute inset-0 flex flex-col p-7 [backface-visibility:hidden]";
   return (
     <button
       type="button"
@@ -19,69 +21,61 @@ function FlipCard() {
       onClick={() => setFlipped((f) => !f)}
       onMouseEnter={() => setFlipped(true)}
       onMouseLeave={() => setFlipped(false)}
-      className="relative h-[22rem] w-full max-w-md text-left [perspective:1400px]"
+      className="relative h-[23rem] w-full max-w-md text-left [perspective:1400px]"
     >
       <motion.div
         className="relative h-full w-full [transform-style:preserve-3d]"
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={{ type: "spring", stiffness: 90, damping: 14 }}
       >
-        <div className={`${face} bg-ink text-paper`}>
-          <span className="font-mono text-xs tracking-widest text-lime uppercase">
+        <div className={`${face} bg-night-2 [--pxs:var(--color-pink)]`}>
+          <span className="pixel text-xs tracking-widest text-pink uppercase">
             {t.trust.before}
           </span>
           <div className="mt-5 flex items-center gap-4">
-            <div className="grid h-16 w-16 place-items-center rounded-2xl border-2 border-paper/40 bg-ink-2 text-3xl">
+            <div className="pixel grid h-16 w-16 place-items-center bg-night-4 text-4xl text-muted">
               ?
             </div>
             <div>
-              <p className="display text-3xl">Supplier #3</p>
-              <p className="text-paper/70">Dealer · 2.4 km · Hingna</p>
+              <p className="display text-3xl text-cream">Supplier #3</p>
+              <p className="text-muted">Dealer · 2.4 km · Hingna</p>
             </div>
           </div>
-          <div className="mt-6 space-y-2 font-mono text-sm">
+          <div className="code mt-6 space-y-2 text-cream">
             <p>6205-2RS × 2 · ₹380 each</p>
             <p>Ready in 25 min</p>
           </div>
-          <p className="mt-auto flex items-center gap-2 text-sm text-paper/70">
-            <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
-              <rect
-                x="5"
-                y="10"
-                width="14"
-                height="10"
-                rx="2"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              />
-              <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2" />
-            </svg>
+          <p className="pixel mt-auto flex items-center gap-2 text-sm text-muted">
+            <span className="animate-blink">▌</span>
             {t.trust.flip}
           </p>
         </div>
-        <div className={`${face} bg-cream [transform:rotateY(180deg)]`}>
+        <div className={`${face} bg-night-3 [--pxs:var(--color-mint)] [transform:rotateY(180deg)]`}>
           {flipped && (
-            <Stamp sub="GST ✓ · demo" rotate={-10} className="absolute top-6 right-6" delay={0.35}>
+            <Stamp
+              tone="mint"
+              sub="GST ✓ · demo"
+              rotate={-10}
+              className="absolute top-6 right-6"
+              delay={0.35}
+            >
               Verified
             </Stamp>
           )}
-          <span className="font-mono text-xs tracking-widest text-violet-deep uppercase">
-            {t.trust.after}
-          </span>
+          <span className="pixel text-xs tracking-widest text-mint uppercase">{t.trust.after}</span>
           <div className="mt-5 flex items-center gap-4">
-            <div className="grid h-16 w-16 place-items-center rounded-2xl border-2 border-ink bg-orange display text-2xl">
-              SB
+            <div className="w-16">
+              <PixelSprite sprite={SHOP} />
             </div>
             <div>
-              <p className="display text-3xl">Shree Bearings</p>
-              <p className="text-ink-2">Plot 14, Hingna MIDC (demo)</p>
+              <p className="display text-3xl text-cream">Shree Bearings</p>
+              <p className="text-muted">Plot 14, Hingna MIDC (demo)</p>
             </div>
           </div>
           <ul className="mt-6 space-y-2">
             {[t.trust.gst, t.trust.proof, t.trust.otp, t.trust.returns].map((x) => (
-              <li key={x} className="flex items-center gap-2 font-semibold">
-                <span className="grid h-6 w-6 place-items-center rounded-full border-2 border-ink bg-lime text-xs">
+              <li key={x} className="flex items-center gap-2 font-semibold text-cream">
+                <span className="pixel grid h-6 w-6 place-items-center bg-mint text-xs text-night">
                   ✓
                 </span>
                 {x}
@@ -96,54 +90,27 @@ function FlipCard() {
 
 export function Trust() {
   const { t } = useLocale();
+  const chips = [t.trust.gst, t.trust.proof, t.trust.otp, t.trust.returns];
+  const tones = ["bg-mint", "bg-sun", "bg-pink", "bg-sky"];
   return (
-    <section className="relative overflow-hidden bg-violet py-24 text-white">
-      <svg
-        className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 animate-spin-slow opacity-20"
-        viewBox="0 0 200 200"
-        aria-hidden
-      >
-        <circle
-          cx="100"
-          cy="100"
-          r="90"
-          fill="none"
-          stroke="white"
-          strokeWidth="2"
-          strokeDasharray="6 10"
-        />
-        <circle
-          cx="100"
-          cy="100"
-          r="60"
-          fill="none"
-          stroke="white"
-          strokeWidth="2"
-          strokeDasharray="2 8"
-        />
-      </svg>
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-2">
+    <section className="stars relative overflow-hidden bg-night py-24">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-2">
         <div>
-          <p className="font-mono text-sm font-semibold tracking-widest text-lime uppercase">
-            {t.trust.kicker}
-          </p>
-          <h2 className="display mt-3 text-[clamp(2.4rem,5vw,4.2rem)]">{t.trust.title}</h2>
-          <div className="mt-8 flex flex-wrap gap-3">
-            {[t.trust.gst, t.trust.proof, t.trust.otp, t.trust.returns].map((x, i) => (
-              <motion.span
-                key={x}
-                initial={{ opacity: 0, y: 20, rotate: 0 }}
-                whileInView={{ opacity: 1, y: 0, rotate: i % 2 ? 2 : -2 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08, type: "spring" }}
-                className="pop rounded-full bg-lime px-4 py-2 font-semibold text-ink"
-              >
-                {x}
-              </motion.span>
+          <SectionHead kicker={t.trust.kicker} title={t.trust.title} color="text-mint" />
+          <div className="mt-8 flex flex-wrap gap-4">
+            {chips.map((x, i) => (
+              <div key={x} data-speed={(i % 2 ? 0.6 : -0.6).toString()}>
+                <span
+                  data-float
+                  className={`px px-sm pixel inline-block px-3 py-1.5 font-semibold text-night ${tones[i]}`}
+                >
+                  {x}
+                </span>
+              </div>
             ))}
           </div>
         </div>
-        <div className="flex justify-center text-ink lg:justify-end">
+        <div className="flex justify-center lg:justify-end">
           <FlipCard />
         </div>
       </div>
