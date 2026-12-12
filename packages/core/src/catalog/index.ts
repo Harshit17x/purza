@@ -4,7 +4,14 @@ import { seals } from "./seals";
 import type { Catalog } from "./types";
 
 export * from "./types";
-export { BEARING_BASES, bearingId, boreFromCode } from "./bearings";
+export {
+  BEARING_BASES,
+  CLOSURE_LABELS,
+  CLOSURE_SUFFIXES,
+  bearingId,
+  boreFromCode,
+  type Variant,
+} from "./bearings";
 export { beltId } from "./belts";
 export { sealId } from "./seals";
 

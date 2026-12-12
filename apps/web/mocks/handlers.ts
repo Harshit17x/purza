@@ -37,7 +37,7 @@ import { mockStream } from "./stream";
  */
 
 /** Routes that have a real, DB-backed handler. */
-export const LIVE_ROUTE_KEYS = ["orgs", "requests.get"] as const;
+export const LIVE_ROUTE_KEYS = ["orgs", "requests.get", "requests.create"] as const;
 export type LiveRouteKey = (typeof LIVE_ROUTE_KEYS)[number];
 
 export function isLive(key: LiveRouteKey, env = process.env.NEXT_PUBLIC_LIVE_ROUTES): boolean {
@@ -82,8 +82,11 @@ export const handlers = [
   }),
 
   http.post("*/api/requests", async ({ request }) => {
+    const multipart = request.headers.get("content-type")?.includes("multipart/form-data");
+    // Live create covers JSON only; uploads stay mocked until media storage lands.
+    if (isLive("requests.create") && !multipart) return passthrough();
     let body: CreateRequestBody;
-    if (request.headers.get("content-type")?.includes("multipart/form-data")) {
+    if (multipart) {
       const form = await request.formData();
       let meta: unknown;
       try {
