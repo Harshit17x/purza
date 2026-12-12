@@ -3,12 +3,12 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { THEME_KEY } from "./theme-script";
 
-export type Theme = "dark" | "light";
+export type Theme = "light" | "dark";
 
-const THEME_COLOR: Record<Theme, string> = { dark: "#0f0b2a", light: "#fff4e3" };
+const THEME_COLOR: Record<Theme, string> = { light: "#fff8ee", dark: "#14110f" };
 
 function read(): Theme {
-  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
 const listeners = new Set<() => void>();
@@ -19,7 +19,7 @@ function subscribe(cb: () => void) {
 
 function apply(theme: Theme) {
   const root = document.documentElement;
-  if (theme === "light") root.dataset.theme = "light";
+  if (theme === "dark") root.dataset.theme = "dark";
   else delete root.dataset.theme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[theme]);
   try {
@@ -31,9 +31,19 @@ function apply(theme: Theme) {
 }
 
 export function useTheme() {
-  const theme = useSyncExternalStore<Theme>(subscribe, read, () => "dark");
+  const theme = useSyncExternalStore<Theme>(subscribe, read, () => "light");
 
-  const toggle = useCallback(() => apply(read() === "light" ? "dark" : "light"), []);
+  /** Switch theme; the new one grows as a circle from (x, y) where the browser allows. */
+  const toggle = useCallback((x?: number, y?: number) => {
+    const next: Theme = read() === "dark" ? "light" : "dark";
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!doc.startViewTransition || still) return apply(next);
+    const root = document.documentElement;
+    root.style.setProperty("--theme-x", `${x ?? innerWidth / 2}px`);
+    root.style.setProperty("--theme-y", `${y ?? 0}px`);
+    doc.startViewTransition(() => apply(next));
+  }, []);
 
   return { theme, toggle };
 }

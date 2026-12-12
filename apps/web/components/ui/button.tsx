@@ -1,20 +1,26 @@
 import Link from "next/link";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/client/cn";
 
-type Tone = "primary" | "secondary";
+type Tone = "orange" | "ink" | "lime" | "paper" | "violet";
 
 const TONES: Record<Tone, string> = {
-  primary: "bg-orange text-ink hover:brightness-110",
-  secondary: "border border-line text-cream hover:bg-night-3",
+  orange: "bg-orange text-ink",
+  ink: "bg-ink text-paper",
+  lime: "bg-lime text-ink",
+  paper: "bg-cream text-ink",
+  violet: "bg-violet text-white",
 };
 
-/** Rounded, flat button. Primary is the one orange action on a screen; secondary is outlined. */
-export const buttonClass = (tone: Tone = "primary", size: "md" | "lg" = "md") =>
+/** Chunky pop button: lifts on hover, presses flat on click. */
+export const buttonClass = (tone: Tone = "orange", size: "md" | "lg" = "md") =>
   cn(
-    "inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition",
+    "group/btn pop inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap",
+    "transition-[transform,box-shadow] duration-150 ease-out",
+    "hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--color-ink)]",
+    "active:translate-x-[3px] active:translate-y-[3px] active:shadow-none",
     "disabled:pointer-events-none disabled:opacity-50",
-    size === "lg" ? "h-12 px-6 text-base" : "h-10 px-4 text-sm",
+    size === "lg" ? "px-7 py-3.5 text-lg" : "px-5 py-2.5 text-[0.95rem]",
     TONES[tone],
   );
 
@@ -22,17 +28,50 @@ export function ButtonLink({
   tone,
   size,
   className,
+  children,
+  arrow = false,
   ...props
-}: ComponentProps<typeof Link> & { tone?: Tone; size?: "md" | "lg" }) {
-  return <Link className={cn(buttonClass(tone, size), className)} {...props} />;
+}: ComponentProps<typeof Link> & {
+  tone?: Tone;
+  size?: "md" | "lg";
+  arrow?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Link className={cn(buttonClass(tone, size), className)} {...props}>
+      {children}
+      {arrow && <Arrow />}
+    </Link>
+  );
 }
 
 export function Button({
   tone,
   size,
   className,
-  type = "button",
   ...props
 }: ComponentProps<"button"> & { tone?: Tone; size?: "md" | "lg" }) {
-  return <button type={type} className={cn(buttonClass(tone, size), className)} {...props} />;
+  return <button type="button" className={cn(buttonClass(tone, size), className)} {...props} />;
+}
+
+export function Arrow({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={cn(
+        "h-5 w-5 transition-transform duration-200 group-hover/btn:translate-x-1",
+        className,
+      )}
+      aria-hidden
+    >
+      <path
+        d="M4 12h15m-6-6 6 6-6 6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }

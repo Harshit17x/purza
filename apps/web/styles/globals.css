@@ -1,62 +1,118 @@
 @import "tailwindcss";
 
 /*
- * Purza — "Orange City", calm edition.
- * Nagpur is the Orange City: a deep indigo night with Nagpur orange as the one strong accent.
- * Pink, sun, mint and sky are small status colours (pills, dots, bars), never decoration.
- * Contrast rule: body text is cream or muted on night surfaces; text on a bright accent is ink,
- * which stays dark in both themes.
+ * Purza — "Vivid editorial" design system.
+ * Warm paper base, near-black ink, loud colour blocks (orange, violet, lime, pink, sky).
+ * Contrast rule: orange/lime/pink/sky are backgrounds with ink text. For coloured text on paper use
+ * the *-deep variants, which pass WCAG AA at body size.
  *
- * Light mode ("Orange City by day") swaps the surface and text tokens under html[data-theme="light"]:
- * night-* become warm paper tones, cream becomes indigo ink. Components keep using the same names.
+ * Dark mode (html[data-theme="dark"]) swaps the same tokens: paper becomes a warm near-black, ink
+ * becomes cream (so outlines and hard shadows still show), soft tints darken and deep accents
+ * lighten. Coal, coal-2 and chalk never flip: text on a bright fill (orange, lime, pink, sky, teal)
+ * is coal, and the always-dark blocks (footer, map, cost result) are coal with chalk text.
  */
 
 @theme {
-  --color-night: #0f0b2a;
-  --color-night-2: #17123f;
-  --color-night-3: #221a57;
-  --color-night-4: #30257a;
-  --color-cream: #fff4e6;
-  --color-muted: #bdb5e6;
-  --color-line: #fff4e61f;
-  --color-ink: #0f0b2a;
+  --color-paper: #fff8ee;
+  --color-paper-2: #fbecd6;
+  --color-cream: #fffdf8;
+  --color-ink: #16120f;
+  --color-ink-2: #3b332c;
+  --color-muted: #6a6058;
+  --color-line: #16120f1f;
+  --color-coal: #16120f;
+  --color-coal-2: #3b332c;
+  --color-chalk: #fff8ee;
 
-  --color-orange: #ff7a1a;
-  --color-orange-deep: #c44d00;
-  --color-pink: #ff2e93;
-  --color-sun: #ffd60a;
-  --color-mint: #2dffb3;
-  --color-sky: #4cc9ff;
-  --color-red: #ff3b3b;
+  --color-orange: #ff5a1f;
+  --color-orange-deep: #c43b07;
+  --color-orange-soft: #ffd9c8;
+  --color-violet: #6c47ff;
+  --color-violet-deep: #5131e0;
+  --color-violet-soft: #e4dcff;
+  --color-lime: #c6f135;
+  --color-lime-soft: #f0ffc4;
+  --color-pink: #ff74b8;
+  --color-pink-soft: #ffd9eb;
+  --color-sky: #38a3ff;
+  --color-sky-soft: #d6ecff;
+  --color-teal: #00a679;
+  --color-teal-deep: #007a59;
+  --color-rose: #ff2d55;
+  --color-rose-deep: #d0103a;
 
   --font-display: var(--font-bricolage), "Arial Black", system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
   --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
   --font-deva: var(--font-noto-devanagari), var(--font-inter), sans-serif;
-}
 
-html {
-  color-scheme: dark;
-}
-html[data-theme="light"] {
-  color-scheme: light;
-  --color-night: #fff8ee;
-  --color-night-2: #fff0dc;
-  --color-night-3: #ffe4c2;
-  --color-night-4: #f0c896;
-  --color-cream: #1b1340;
-  --color-muted: #574c8a;
-  --color-line: #1b13401f;
-  --color-orange: #ff6d00;
-  --color-sun: #ffc700;
-  --color-mint: #14e39b;
-  --color-sky: #2fb6f5;
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --shadow-pop: 4px 4px 0 0 var(--color-ink);
+  --shadow-pop-lg: 8px 8px 0 0 var(--color-ink);
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-spin-slow: spin 18s linear infinite;
+  --animate-spin-rev: spin-rev 12s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-wiggle: wiggle 2.4s ease-in-out infinite;
+  --animate-ping-ring: ping-ring 2.4s var(--ease-out-expo) infinite;
+  --animate-blink: blink 1.1s steps(1) infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes spin-rev {
+    to {
+      transform: rotate(-360deg);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(var(--tilt, 0deg));
+    }
+    50% {
+      transform: translateY(-10px) rotate(calc(var(--tilt, 0deg) * -1));
+    }
+  }
+  @keyframes wiggle {
+    0%,
+    100% {
+      transform: rotate(-3deg);
+    }
+    50% {
+      transform: rotate(3deg);
+    }
+  }
+  @keyframes ping-ring {
+    from {
+      transform: scale(0.2);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {
   html {
-    background: var(--color-night);
-    color: var(--color-cream);
+    background: var(--color-paper);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -67,44 +123,58 @@ html[data-theme="light"] {
     overflow-x: clip;
   }
   ::selection {
-    background: var(--color-orange);
+    background: var(--color-lime);
     color: var(--color-ink);
   }
   :focus-visible {
-    outline: 3px solid var(--color-sun);
+    outline: 3px solid var(--color-violet);
     outline-offset: 3px;
+    border-radius: 6px;
   }
   :lang(hi),
   :lang(mr) {
     font-family: var(--font-deva);
   }
-  .tabular {
-    font-variant-numeric: tabular-nums;
-  }
 }
 
 @layer components {
+  /* Paper grain: a fixed, very faint noise layer over everything. */
+  .grain::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Chunky "sticker" surface: ink outline + hard offset shadow. */
+  .pop {
+    border: 2px solid var(--color-ink);
+    box-shadow: var(--shadow-pop);
+  }
+  .pop-lg {
+    border: 2.5px solid var(--color-ink);
+    box-shadow: var(--shadow-pop-lg);
+  }
+
   .display {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+    font-variation-settings: "wdth" 85;
   }
-  /* Part numbers, sizes, prices: mono so 5/S and 0/O never blur. */
-  .code {
-    font-family: var(--font-mono);
-    font-weight: 600;
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
-  /* The one card style: flat surface, hairline border. */
-  .card {
-    border: 1px solid var(--color-line);
-    background: var(--color-night-2);
-    border-radius: 1rem;
-  }
-  .eyebrow {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--color-orange);
+
+  /* Dotted engineering-paper grid used behind sections. */
+  .dot-grid {
+    background-image: radial-gradient(var(--color-line) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
   }
 }
 
@@ -115,31 +185,93 @@ html[data-theme="light"] {
   *,
   *::before,
   *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
 }
 
-/* Devanagari needs room above the line for matras, and no negative letter-spacing. */
-:lang(hi) .display,
-:lang(mr) .display {
-  line-height: 1.25;
-  letter-spacing: 0;
+/* ---------- Dark mode ---------- */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #14110f;
+  --color-paper-2: #1d1916;
+  --color-cream: #28211c;
+  --color-ink: #fff4e6;
+  --color-ink-2: #d9cfc4;
+  --color-muted: #a99d91;
+  --color-line: #fff4e624;
+
+  --color-orange-deep: #ff8a5c;
+  --color-orange-soft: #4a2414;
+  --color-violet-deep: #a993ff;
+  --color-violet-soft: #2c2357;
+  --color-lime-soft: #2c370c;
+  --color-pink-soft: #4a1d33;
+  --color-sky-soft: #12304b;
+  --color-teal-deep: #3fd9a8;
+  --color-rose-deep: #ff6b86;
+}
+/* Bright fills keep dark text in both themes, including text inherited from the page. */
+html[data-theme="dark"]
+  :is(
+    [class~="bg-orange"],
+    [class~="bg-lime"],
+    [class~="bg-pink"],
+    [class~="bg-sky"],
+    [class~="bg-teal"]
+  ),
+html[data-theme="dark"]
+  :is(
+    [class~="bg-orange"],
+    [class~="bg-lime"],
+    [class~="bg-pink"],
+    [class~="bg-sky"],
+    [class~="bg-teal"]
+  )
+  :is(.text-ink, .text-ink-2) {
+  color: var(--color-coal);
+}
+/* ...but a paper or cream surface nested inside a fill goes back to normal page text. */
+html[data-theme="dark"]
+  :is(
+    [class~="bg-orange"],
+    [class~="bg-lime"],
+    [class~="bg-pink"],
+    [class~="bg-sky"],
+    [class~="bg-teal"]
+  )
+  :is([class~="bg-cream"], [class~="bg-paper"], [class~="bg-paper-2"]),
+html[data-theme="dark"]
+  :is(
+    [class~="bg-orange"],
+    [class~="bg-lime"],
+    [class~="bg-pink"],
+    [class~="bg-sky"],
+    [class~="bg-teal"]
+  )
+  :is([class~="bg-cream"], [class~="bg-paper"], [class~="bg-paper-2"])
+  .text-ink {
+  color: var(--color-ink);
+}
+html[data-theme="dark"] .grain::after {
+  opacity: 0.035;
 }
 
-/* Light mode: accents used as text sit on paper, so they need deeper shades to stay readable. */
-html[data-theme="light"] .text-orange,
-html[data-theme="light"] .eyebrow {
-  color: #c94a00;
+/* Theme switch: the new theme grows as a circle from the toggle (View Transitions). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
-html[data-theme="light"] .text-pink {
-  color: #d1006b;
+::view-transition-new(root) {
+  animation: theme-reveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-html[data-theme="light"] .text-sun {
-  color: #946400;
-}
-html[data-theme="light"] .text-mint {
-  color: #00845a;
-}
-html[data-theme="light"] .text-sky {
-  color: #006fa8;
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--theme-x, 50%) var(--theme-y, 0));
+  }
 }
