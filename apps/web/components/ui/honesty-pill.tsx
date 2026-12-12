@@ -5,9 +5,9 @@ import { cn } from "@/lib/client/cn";
 import { useLocale } from "@/lib/client/locale-provider";
 
 const STYLE: Record<DataBasis, string> = {
-  measured: "bg-mint text-ink",
-  simulated: "bg-sky text-ink",
-  target: "bg-transparent text-sun outline-2 outline-dashed outline-sun -outline-offset-2",
+  measured: "bg-mint/15 text-mint",
+  simulated: "bg-sky/15 text-sky",
+  target: "border border-dashed border-sun/60 text-sun",
 };
 
 /** Every number on the site says where it comes from. */
@@ -16,7 +16,7 @@ export function HonestyPill({ basis, className }: { basis: DataBasis; className?
   return (
     <span
       className={cn(
-        "pixel inline-flex items-center px-2 py-0.5 text-xs font-semibold tracking-wider",
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-wide",
         STYLE[basis],
         className,
       )}

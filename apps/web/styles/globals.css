@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 /*
- * Purza — "Orange City Night".
- * Nagpur is the Orange City. The site is the city after dark: a deep indigo night, Nagpur orange,
- * hot magenta, sodium-lamp yellow and electric mint, drawn in pixels.
- * Contrast rule: body text is cream or muted on night surfaces. Orange / sun / mint / sky / pink are
- * accents and backgrounds; text placed on them is ink, which stays dark in both themes.
+ * Purza — "Orange City", calm edition.
+ * Nagpur is the Orange City: a deep indigo night with Nagpur orange as the one strong accent.
+ * Pink, sun, mint and sky are small status colours (pills, dots, bars), never decoration.
+ * Contrast rule: body text is cream or muted on night surfaces; text on a bright accent is ink,
+ * which stays dark in both themes.
  *
  * Light mode ("Orange City by day") swaps the surface and text tokens under html[data-theme="light"]:
  * night-* become warm paper tones, cream becomes indigo ink. Components keep using the same names.
@@ -18,7 +18,7 @@
   --color-night-4: #30257a;
   --color-cream: #fff4e6;
   --color-muted: #bdb5e6;
-  --color-line: #fff4e624;
+  --color-line: #fff4e61f;
   --color-ink: #0f0b2a;
 
   --color-orange: #ff7a1a;
@@ -28,48 +28,11 @@
   --color-mint: #2dffb3;
   --color-sky: #4cc9ff;
   --color-red: #ff3b3b;
-  --color-paper: #f7ecd3;
 
   --font-display: var(--font-bricolage), "Arial Black", system-ui, sans-serif;
-  --font-pixel: var(--font-silkscreen), var(--font-jetbrains), monospace;
   --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
   --font-deva: var(--font-noto-devanagari), var(--font-inter), sans-serif;
-
-  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
-
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-twinkle: twinkle 2.6s steps(3) infinite;
-  --animate-blink: blink 1s steps(1) infinite;
-  --animate-beacon: beacon 0.9s steps(1) infinite;
-
-  @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
-  @keyframes twinkle {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.2;
-    }
-  }
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
-  }
-  @keyframes beacon {
-    50% {
-      filter: drop-shadow(0 0 10px var(--color-red)) brightness(1.4);
-    }
-  }
 }
 
 html {
@@ -77,18 +40,17 @@ html {
 }
 html[data-theme="light"] {
   color-scheme: light;
-  --color-night: #fff4e3;
-  --color-night-2: #ffe9cc;
-  --color-night-3: #ffdcb2;
-  --color-night-4: #f2c189;
+  --color-night: #fff8ee;
+  --color-night-2: #fff0dc;
+  --color-night-3: #ffe4c2;
+  --color-night-4: #f0c896;
   --color-cream: #1b1340;
   --color-muted: #574c8a;
-  --color-line: #1b134026;
+  --color-line: #1b13401f;
   --color-orange: #ff6d00;
   --color-sun: #ffc700;
   --color-mint: #14e39b;
   --color-sky: #2fb6f5;
-  --color-paper: #fffaf0;
 }
 
 @layer base {
@@ -98,171 +60,75 @@ html[data-theme="light"] {
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
   }
   body {
     min-height: 100dvh;
     overflow-x: clip;
   }
   ::selection {
-    background: var(--color-pink);
-    color: var(--color-night);
+    background: var(--color-orange);
+    color: var(--color-ink);
   }
   :focus-visible {
     outline: 3px solid var(--color-sun);
-    outline-offset: 4px;
+    outline-offset: 3px;
   }
   :lang(hi),
   :lang(mr) {
     font-family: var(--font-deva);
   }
-}
-
-@layer components {
-  /*
-   * Pixel box: a border drawn with four offset shadows, so the corners stay notched like 8-bit UI,
-   * plus a stepped drop shadow in an accent colour. --pxc is the border, --pxs the shadow.
-   */
-  .px {
-    --px: 4px;
-    --pxc: var(--color-cream);
-    --pxs: var(--color-pink);
-    margin: var(--px);
-    box-shadow:
-      0 calc(var(--px) * -1) 0 0 var(--pxc),
-      0 var(--px) 0 0 var(--pxc),
-      calc(var(--px) * -1) 0 0 0 var(--pxc),
-      var(--px) 0 0 0 var(--pxc),
-      calc(var(--px) * 2) calc(var(--px) * 3) 0 0 var(--pxs),
-      calc(var(--px) * 3) calc(var(--px) * 2) 0 0 var(--pxs);
-  }
-  .px-sm {
-    --px: 3px;
-  }
-  .px-flat {
-    box-shadow:
-      0 calc(var(--px) * -1) 0 0 var(--pxc),
-      0 var(--px) 0 0 var(--pxc),
-      calc(var(--px) * -1) 0 0 0 var(--pxc),
-      var(--px) 0 0 0 var(--pxc);
-  }
-
-  /* Pixel button: lifts on hover, presses flat into its shadow on click. */
-  .px-btn {
-    transition:
-      transform 90ms steps(2),
-      background-color 120ms;
-  }
-  .px-btn:hover {
-    transform: translate(-2px, -2px);
-  }
-  .px-btn:active {
-    transform: translate(6px, 6px);
-    box-shadow:
-      0 calc(var(--px) * -1) 0 0 var(--pxc),
-      0 var(--px) 0 0 var(--pxc),
-      calc(var(--px) * -1) 0 0 0 var(--pxc),
-      var(--px) 0 0 0 var(--pxc);
-  }
-
-  .display {
-    font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 0.92;
-    font-variation-settings: "wdth" 85;
-  }
-  .pixel {
-    font-family: var(--font-pixel);
-    letter-spacing: 0.01em;
-  }
-  /* Part numbers, prices, codes: bold mono, unambiguous. */
-  .code {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+}
 
-  /* Neon glow for pixel accents. */
-  .glow-orange {
-    text-shadow:
-      0 0 18px #ff7a1a99,
-      0 0 2px #ff7a1a;
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
   }
-  .glow-pink {
-    text-shadow:
-      0 0 18px #ff2e9399,
-      0 0 2px #ff2e93;
+  /* Part numbers, sizes, prices: mono so 5/S and 0/O never blur. */
+  .code {
+    font-family: var(--font-mono);
+    font-weight: 600;
   }
-  .glow-mint {
-    text-shadow:
-      0 0 18px #2dffb399,
-      0 0 2px #2dffb3;
+  /* The one card style: flat surface, hairline border. */
+  .card {
+    border: 1px solid var(--color-line);
+    background: var(--color-night-2);
+    border-radius: 1rem;
   }
-
-  /* Pixel starfield / dot grid behind night sections. */
-  .stars {
-    background-image:
-      radial-gradient(#fff4e655 1px, transparent 1.5px),
-      radial-gradient(#ffd60a44 1px, transparent 1.5px);
-    background-size:
-      46px 46px,
-      83px 83px;
-    background-position:
-      0 0,
-      23px 31px;
-  }
-  .px-grid {
-    background-image:
-      linear-gradient(#fff4e60d 1px, transparent 1px),
-      linear-gradient(90deg, #fff4e60d 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-  /* CRT scanlines, very faint. */
-  .scanlines::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(transparent 0 2px, #0000001f 2px 4px);
-  }
-
-  .sprite {
-    shape-rendering: crispEdges;
+  .eyebrow {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-orange);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
 }
 
-/*
- * Devanagari needs room above the headline (matras) and no letter-spacing (it breaks conjuncts).
- * Unlayered on purpose, so it wins over the tracking-* utilities.
- */
+/* Devanagari needs room above the line for matras, and no negative letter-spacing. */
 :lang(hi) .display,
 :lang(mr) .display {
-  line-height: 1.14;
+  line-height: 1.25;
   letter-spacing: 0;
 }
-:lang(hi) .pixel,
-:lang(mr) .pixel {
-  letter-spacing: 0 !important;
-}
 
-/*
- * Light mode: accents used as *text* sit on paper, so they need deeper shades to stay readable.
- * Neon glows become a printed offset shadow, and the starfield / grid turn into ink dots.
- */
-html[data-theme="light"] .text-orange {
+/* Light mode: accents used as text sit on paper, so they need deeper shades to stay readable. */
+html[data-theme="light"] .text-orange,
+html[data-theme="light"] .eyebrow {
   color: #c94a00;
 }
 html[data-theme="light"] .text-pink {
@@ -276,41 +142,4 @@ html[data-theme="light"] .text-mint {
 }
 html[data-theme="light"] .text-sky {
   color: #006fa8;
-}
-html[data-theme="light"] .glow-orange {
-  text-shadow: 3px 3px 0 #ff6d0033;
-}
-html[data-theme="light"] .glow-pink {
-  text-shadow: 3px 3px 0 #ff2e9333;
-}
-html[data-theme="light"] .glow-mint {
-  text-shadow: 3px 3px 0 #14e39b44;
-}
-html[data-theme="light"] .stars {
-  background-image:
-    radial-gradient(#1b134022 1px, transparent 1.5px),
-    radial-gradient(#ff6d0040 1px, transparent 1.5px);
-}
-html[data-theme="light"] .px-grid {
-  background-image:
-    linear-gradient(#1b13400d 1px, transparent 1px),
-    linear-gradient(90deg, #1b13400d 1px, transparent 1px);
-}
-
-/* Theme switch: the new theme opens in a stepped circle from the toggle (View Transitions). */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-::view-transition-new(root) {
-  animation: theme-reveal 0.7s steps(9) both;
-}
-@keyframes theme-reveal {
-  from {
-    clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 0));
-  }
-  to {
-    clip-path: circle(150vmax at var(--theme-x, 50%) var(--theme-y, 0));
-  }
 }

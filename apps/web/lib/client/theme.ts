@@ -33,17 +33,7 @@ function apply(theme: Theme) {
 export function useTheme() {
   const theme = useSyncExternalStore<Theme>(subscribe, read, () => "dark");
 
-  /** Switch theme; the new one opens as a stepped circle from (x, y) where the browser allows. */
-  const toggle = useCallback((x?: number, y?: number) => {
-    const next: Theme = read() === "light" ? "dark" : "light";
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!doc.startViewTransition || still) return apply(next);
-    const root = document.documentElement;
-    root.style.setProperty("--theme-x", `${x ?? innerWidth / 2}px`);
-    root.style.setProperty("--theme-y", `${y ?? 0}px`);
-    doc.startViewTransition(() => apply(next));
-  }, []);
+  const toggle = useCallback(() => apply(read() === "light" ? "dark" : "light"), []);
 
   return { theme, toggle };
 }

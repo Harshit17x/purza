@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Silkscreen } from "next/font/google";
+import { Bricolage_Grotesque } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { LocaleProvider } from "@/lib/client/locale-provider";
@@ -8,21 +8,12 @@ import { QueryProvider } from "@/lib/client/query-provider";
 import { THEME_SCRIPT } from "@/lib/client/theme-script";
 import "../styles/globals.css";
 
-// Display: expressive grotesque with a width axis (squeezed for huge headlines).
+// Display: a friendly grotesque for headings.
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   axes: ["wdth", "opsz"],
   display: "swap",
   variable: "--font-bricolage",
-});
-
-// Pixel accent face: labels, buttons, stamps and the odd headline word. Part numbers use the mono
-// face instead, so 5 and S can never be confused.
-const silkscreen = Silkscreen({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  display: "swap",
-  variable: "--font-silkscreen",
 });
 
 const inter = localFont({
@@ -55,9 +46,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#0f0b2a" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const fonts = [bricolage, silkscreen, inter, jetbrains, devanagari]
-    .map((f) => f.variable)
-    .join(" ");
+  const fonts = [bricolage, inter, jetbrains, devanagari].map((f) => f.variable).join(" ");
   return (
     // The theme script may set data-theme before React hydrates.
     <html lang="en" className={fonts} suppressHydrationWarning>

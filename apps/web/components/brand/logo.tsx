@@ -1,27 +1,21 @@
 import Link from "next/link";
-import { PixelSprite } from "@/components/pixel/pixel-sprite";
-import { BEARING_SMALL } from "@/components/pixel/sprites";
 import { cn } from "@/lib/client/cn";
 
-/** Pixel bearing mark; spins while on screen. */
+/** A bearing seen face-on: outer race, inner race. */
 export function LogoMark({ className }: { className?: string }) {
-  return <PixelSprite sprite={BEARING_SMALL} fps={8} className={cn("h-9 w-9", className)} />;
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden className={cn("h-8 w-8 text-orange", className)}>
+      <circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" strokeWidth="4" />
+      <circle cx="16" cy="16" r="4.5" fill="currentColor" />
+    </svg>
+  );
 }
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link
-      href="/"
-      aria-label="Purza home"
-      className={cn("group flex items-center gap-2.5", className)}
-    >
-      <LogoMark className="transition-transform duration-300 [transition-timing-function:steps(4)] group-hover:rotate-90" />
-      <span className="flex flex-col leading-none">
-        <span className="pixel text-2xl font-bold tracking-wide text-cream">PURZA</span>
-        <span lang="hi" className="mt-0.5 text-[0.7rem] text-orange">
-          पुर्ज़ा
-        </span>
-      </span>
+    <Link href="/" aria-label="Purza home" className={cn("flex items-center gap-2", className)}>
+      <LogoMark />
+      <span className="display text-xl text-cream">Purza</span>
     </Link>
   );
 }

@@ -8,7 +8,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["mocks/**/*.test.ts", "lib/client/**/*.test.ts", "components/**/*.test.ts"],
+    include: ["mocks/**/*.test.ts", "lib/client/**/*.test.ts"],
     environment: "node",
   },
 });

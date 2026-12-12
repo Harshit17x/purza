@@ -9,12 +9,10 @@ import {
   type IntakeDeps,
   type IntakeResult,
 } from "@purza/core";
-import { useEffect, useRef, useState } from "react";
-import { SectionHead } from "@/components/motion/section-head";
+import { useEffect, useState } from "react";
 import { HonestyPill } from "@/components/ui/honesty-pill";
-import { Stamp } from "@/components/ui/stamp";
+import { SectionHead } from "@/components/ui/section-head";
 import { cn } from "@/lib/client/cn";
-import { gsap, MOTION_OK, PIXEL_CHARS, useGSAP } from "@/lib/client/gsap";
 import { useLocale } from "@/lib/client/locale-provider";
 
 /** The real engine, built once in the browser: same rules as the golden-set tests. */
@@ -64,50 +62,24 @@ function formatDims(dims?: Record<string, number>) {
   return parts.join("×") + (mm ? " mm" : "");
 }
 
-/** A readout value that scrambles through pixel glyphs whenever it changes. */
-function Val({ value, className }: { value: string; className?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useGSAP(
-    () => {
-      if (!window.matchMedia(MOTION_OK).matches) return;
-      gsap.from(ref.current, {
-        duration: 0.5,
-        scrambleText: { text: value, chars: PIXEL_CHARS, speed: 0.8 },
-      });
-    },
-    { dependencies: [value] },
-  );
-  // key: React remounts the node on change, so it never fights GSAP over the text.
-  return (
-    <span key={value} ref={ref} className={cn("code text-lg text-cream sm:text-xl", className)}>
-      {value}
-    </span>
-  );
-}
-
 function ConfidenceBar({ value }: { value: number }) {
-  const n = Math.round(value * 10);
+  const pct = Math.round(value * 100);
   const color = value >= 0.8 ? "bg-mint" : value >= 0.5 ? "bg-sun" : "bg-pink";
   return (
     <div className="flex items-center gap-3">
       <div
-        className="flex gap-1"
+        className="h-2 flex-1 overflow-hidden rounded-full bg-night-3"
         role="meter"
-        aria-valuenow={Math.round(value * 100)}
+        aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        {Array.from({ length: 10 }, (_, i) => (
-          <span
-            key={i}
-            className={cn(
-              "h-4 w-3 transition-colors duration-300 [transition-timing-function:steps(2)]",
-              i < n ? color : "bg-night-4",
-            )}
-          />
-        ))}
+        <div
+          className={cn("h-full rounded-full transition-all", color)}
+          style={{ width: `${pct}%` }}
+        />
       </div>
-      <span className="code text-cream tabular">{Math.round(value * 100)}%</span>
+      <span className="code w-12 text-right text-sm text-cream tabular">{pct}%</span>
     </div>
   );
 }
@@ -117,7 +89,6 @@ export function Playground() {
   const [text, setText] = useState(PRESETS[1]!);
   const [result, setResult] = useState<IntakeResult | null>(null);
   const [answer, setAnswer] = useState<{ choice: string; result: IntakeResult } | null>(null);
-  const typing = useRef<gsap.core.Tween | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -131,19 +102,6 @@ export function Playground() {
       window.clearTimeout(id);
     };
   }, [text]);
-
-  /** Type a preset into the box, character by character. */
-  const play = (preset: string) => {
-    typing.current?.kill();
-    if (!window.matchMedia(MOTION_OK).matches) return setText(preset);
-    const state = { n: 0 };
-    typing.current = gsap.to(state, {
-      n: preset.length,
-      duration: Math.min(1.4, preset.length * 0.035),
-      ease: "none",
-      onUpdate: () => setText(preset.slice(0, Math.round(state.n))),
-    });
-  };
 
   const choose = async (choice: string) => {
     if (!result?.question) return;
@@ -171,126 +129,107 @@ export function Playground() {
   ];
 
   return (
-    <section id="play" className="relative scroll-mt-24 overflow-hidden bg-night-2 py-24">
-      <div aria-hidden className="px-grid absolute inset-0" />
-      <div className="relative mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-[0.85fr_1.15fr]">
+    <section id="play" className="scroll-mt-20 border-y border-line bg-night-2/50 py-20">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 lg:grid-cols-[0.8fr_1.2fr]">
         <div>
-          <SectionHead kicker={t.play.kicker} title={t.play.title} color="text-mint" />
-          <p className="mt-6 max-w-lg text-lg text-muted">{t.play.body}</p>
-          <p className="pixel mt-8 text-sm tracking-widest text-muted uppercase">
-            {t.play.presets}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-3">
+          <SectionHead kicker={t.play.kicker} title={t.play.title} body={t.play.body} />
+          <p className="mt-8 text-sm font-semibold text-muted">{t.play.presets}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
             {PRESETS.map((p) => (
               <button
                 key={p}
                 type="button"
-                onClick={() => play(p)}
+                onClick={() => setText(p)}
                 lang={isDeva(p) ? "mr" : undefined}
+                aria-pressed={text === p}
                 className={cn(
-                  "px px-sm px-btn px-3 py-1.5 text-left text-sm [--pxc:var(--color-night-4)] [--pxs:var(--color-mint)]",
-                  text === p ? "bg-mint text-ink" : "bg-night-3 text-cream hover:bg-night-4",
+                  "rounded-full border px-3 py-1.5 text-left text-sm transition-colors",
+                  text === p
+                    ? "border-orange bg-orange/10 text-cream"
+                    : "border-line text-muted hover:text-cream",
                 )}
               >
                 {p}
               </button>
             ))}
           </div>
-          <div className="mt-8 flex items-center gap-3">
+          <p className="mt-8 flex items-center gap-2 text-sm text-muted">
             <HonestyPill basis="measured" />
-            <span className="text-sm text-muted">{t.play.honest}</span>
-          </div>
+            {t.play.honest}
+          </p>
         </div>
 
-        {/* The console */}
-        <div className="px relative bg-night [--pxc:var(--color-cream)] [--pxs:var(--color-mint)]">
-          <div className="flex items-center gap-2 border-b-4 border-night-3 px-4 py-2.5">
-            <span className="h-3 w-3 bg-pink" />
-            <span className="h-3 w-3 bg-sun" />
-            <span className="h-3 w-3 bg-mint" />
-            <span className="pixel ml-3 text-sm text-muted">purza://parse</span>
+        <div className="card p-5 sm:p-6">
+          <label className="flex items-center gap-3 rounded-xl border border-line bg-night px-4 py-3 focus-within:border-orange">
+            <input
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={t.play.placeholder}
+              aria-label={t.play.placeholder}
+              lang={isDeva(text) ? "mr" : undefined}
+              className="w-full bg-transparent text-lg text-cream outline-none placeholder:text-muted/60"
+            />
+            {text && (
+              <button
+                type="button"
+                onClick={() => setText("")}
+                className="text-sm whitespace-nowrap text-muted hover:text-cream"
+              >
+                {t.play.reset}
+              </button>
+            )}
+          </label>
+
+          <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+            {rows.map(([k, v]) => (
+              <div key={k}>
+                <dt className="text-sm text-muted">{k}</dt>
+                <dd className={cn("code mt-1 text-lg", v === "—" ? "text-muted/50" : "text-cream")}>
+                  {v}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-6">
+            <p className="mb-2 text-sm text-muted">{t.play.confidence}</p>
+            <ConfidenceBar value={shown?.confidence ?? 0} />
           </div>
-          <div className="p-5 sm:p-7">
-            <label className="flex items-center gap-3 bg-night-3 px-4 py-3">
-              <span className="pixel animate-blink text-xl text-mint" aria-hidden>
-                ›
-              </span>
-              <input
-                value={text}
-                onChange={(e) => {
-                  typing.current?.kill();
-                  setText(e.target.value);
-                }}
-                placeholder={t.play.placeholder}
-                aria-label={t.play.placeholder}
-                lang={isDeva(text) ? "mr" : undefined}
-                className="w-full bg-transparent text-lg text-cream outline-none placeholder:text-muted/60"
-              />
-              {text && (
-                <button
-                  type="button"
-                  onClick={() => setText("")}
-                  className="pixel text-xs text-muted hover:text-pink"
-                >
-                  {t.play.reset}
-                </button>
-              )}
-            </label>
 
-            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
-              {rows.map(([k, v]) => (
-                <div key={k} className="border-l-4 border-night-4 pl-3">
-                  <dt className="pixel text-xs tracking-widest text-muted uppercase">{k}</dt>
-                  <dd className="mt-1">
-                    <Val value={v} className={v === "—" ? "text-muted/60" : undefined} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-6">
-              <p className="pixel mb-2 text-xs tracking-widest text-muted uppercase">
-                {t.play.confidence}
-              </p>
-              <ConfidenceBar value={shown?.confidence ?? 0} />
-            </div>
-
-            {/* Purza's reply */}
-            <div className="relative mt-7 min-h-[8.5rem] bg-night-2 p-4" aria-live="polite">
-              {!shown || (!parsed?.canonicalPartId && !shown.question) ? (
-                <p className="text-muted">{t.play.nothing}</p>
-              ) : shown.question ? (
-                <div>
-                  <p className="pixel text-xs tracking-widest text-sun uppercase">{t.play.asks}</p>
-                  <p className="mt-2 text-lg text-cream">{shown.question.text}</p>
-                  {shown.question.choices && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {shown.question.choices.map((c) => (
-                        <button
-                          key={c}
-                          type="button"
-                          onClick={() => void choose(c)}
-                          className="bg-sun px-3 py-1 text-sm font-semibold text-ink hover:bg-orange"
-                        >
-                          {c}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    {answer && <p className="pixel text-sm text-muted">› {answer.choice}</p>}
-                    <p className="mt-1 text-lg text-cream">{part?.label}</p>
+          <div className="mt-6 rounded-xl bg-night-3/60 p-4" aria-live="polite">
+            {!shown || (!parsed?.canonicalPartId && !shown.question) ? (
+              <p className="text-muted">{t.play.nothing}</p>
+            ) : shown.question ? (
+              <div>
+                <p className="text-sm font-semibold text-sun">{t.play.asks}</p>
+                <p className="mt-1 text-cream">{shown.question.text}</p>
+                {shown.question.choices && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {shown.question.choices.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => void choose(c)}
+                        className="rounded-full border border-line bg-night px-3 py-1 text-sm text-cream hover:border-orange"
+                      >
+                        {c}
+                      </button>
+                    ))}
                   </div>
-                  {matched && (
-                    <Stamp key={part?.id} tone="mint" sub={part?.designation} rotate={-6}>
-                      {t.play.matched}
-                    </Stamp>
-                  )}
+                )}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  {answer && <p className="text-sm text-muted">{answer.choice}</p>}
+                  <p className="text-cream">{part?.label}</p>
                 </div>
-              )}
-            </div>
+                {matched && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-mint/15 px-3 py-1 text-sm font-semibold text-mint">
+                    ✓ {t.play.matched}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
