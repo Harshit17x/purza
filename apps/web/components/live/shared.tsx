@@ -49,7 +49,7 @@ export function StatusChip({ status, className }: { status: RequestStatus; class
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-ink px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
         STATUS_STYLE[status],
         className,
       )}
@@ -73,7 +73,7 @@ export function TierPill({ tier }: { tier: EquivTier }) {
   return (
     <span
       className={cn(
-        "rounded-full border-2 border-ink px-2 py-0.5 text-[0.7rem] font-semibold whitespace-nowrap",
+        "rounded-full border-[1.5px] border-ink px-2 py-0.5 text-[0.7rem] font-semibold whitespace-nowrap",
         TIER_STYLE[tier],
       )}
     >
@@ -104,8 +104,8 @@ export function OfferCard({
       animate={{ opacity: released ? 0.45 : 1, y: 0, scale: 1 }}
       transition={{ type: "spring", stiffness: 260, damping: 24 }}
       className={cn(
-        "relative rounded-2xl border-2 border-ink p-4",
-        accepted ? "bg-lime-soft shadow-[4px_4px_0_0_var(--color-ink)]" : "bg-cream",
+        "relative rounded-2xl border-[1.5px] border-ink p-4",
+        accepted ? "bg-lime-soft shadow-[var(--shadow-pop)]" : "bg-cream",
       )}
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -193,7 +193,7 @@ export function CandidateRow({ c }: { c: Candidate }) {
       layout
       initial={{ opacity: 0, x: -12 }}
       animate={{ opacity: 1, x: 0 }}
-      className="rounded-2xl border-2 border-ink bg-cream p-3"
+      className="rounded-2xl border-[1.5px] border-ink bg-cream p-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-semibold">
@@ -202,7 +202,7 @@ export function CandidateRow({ c }: { c: Candidate }) {
         </p>
         <span
           className={cn(
-            "rounded-full border-2 border-ink px-2 py-0.5 text-[0.7rem] font-semibold",
+            "rounded-full border-[1.5px] border-ink px-2 py-0.5 text-[0.7rem] font-semibold",
             c.reply ? REPLY_STYLE[c.reply] : "bg-sky-soft",
           )}
         >
@@ -210,7 +210,7 @@ export function CandidateRow({ c }: { c: Candidate }) {
         </span>
       </div>
       <div className="mt-2 flex items-center gap-2" title={t.live.chance}>
-        <div className="h-2.5 flex-1 overflow-hidden rounded-full border-2 border-ink bg-paper">
+        <div className="h-2.5 flex-1 overflow-hidden rounded-full border-[1.5px] border-ink bg-paper">
           <div className="h-full bg-violet" style={{ width: `${pct}%` }} />
         </div>
         <span className="w-9 text-right font-mono text-xs font-semibold tabular">{pct}%</span>

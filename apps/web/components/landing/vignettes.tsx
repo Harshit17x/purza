@@ -26,7 +26,7 @@ function useLoop(ms: number) {
 
 const Chip = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
   <span
-    className={`inline-flex items-center rounded-lg border-2 border-ink px-2.5 py-1 font-mono text-sm font-semibold whitespace-nowrap ${className}`}
+    className={`inline-flex items-center rounded-lg border-[1.5px] border-ink px-2.5 py-1 font-mono text-sm font-semibold whitespace-nowrap ${className}`}
   >
     {children}
   </span>
@@ -41,7 +41,7 @@ export function MessageVignette() {
         initial={{ x: -30, opacity: 0 }}
         animate={inView ? { x: 0, opacity: 1 } : {}}
         transition={SPRING}
-        className="max-w-[85%] self-start rounded-2xl rounded-bl-sm border-2 border-ink bg-cream px-4 py-2.5 font-medium"
+        className="max-w-[85%] self-start rounded-2xl rounded-bl-sm border-[1.5px] border-ink bg-cream px-4 py-2.5 font-medium"
       >
         SKF 6205 2rs bearing 2 pcs, line band hai 🙏
       </motion.div>
@@ -49,7 +49,7 @@ export function MessageVignette() {
         initial={{ x: 30, opacity: 0 }}
         animate={inView ? { x: 0, opacity: 1 } : {}}
         transition={{ ...SPRING, delay: 0.25 }}
-        className="flex items-center gap-1 self-end rounded-2xl rounded-br-sm border-2 border-ink bg-violet px-4 py-3"
+        className="flex items-center gap-1 self-end rounded-2xl rounded-br-sm border-[1.5px] border-ink bg-violet px-4 py-3"
       >
         <span className="mr-1 text-white">▶</span>
         {bars.map((h, i) => (
@@ -186,7 +186,7 @@ export function FindVignette() {
           transition={{ ...SPRING, delay: 0.7 + i * 0.2 }}
         >
           <span
-            className="rounded-full border-2 border-ink px-2 py-0.5 font-mono text-xs font-bold text-ink"
+            className="rounded-full border-[1.5px] border-ink px-2 py-0.5 font-mono text-xs font-bold text-ink"
             style={{ background: p.c }}
           >
             {p.p}
@@ -286,7 +286,7 @@ export function RankVignette() {
             layout
             key={k}
             transition={{ type: "spring", stiffness: 260, damping: 26 }}
-            className={`flex items-center justify-between rounded-xl border-2 border-ink px-3 py-2 ${o.c}`}
+            className={`flex items-center justify-between rounded-xl border-[1.5px] border-ink px-3 py-2 ${o.c}`}
           >
             <span className="font-mono text-sm font-bold">{o.label}</span>
             <span className="text-xs text-ink-2">{o.meta}</span>
@@ -347,7 +347,7 @@ export function DeliverVignette() {
         initial={{ rotateX: 90, opacity: 0 }}
         animate={{ rotateX: 0, opacity: 1 }}
         transition={{ delay: 2.5, ...SPRING }}
-        className="absolute right-2 bottom-2 rounded-xl border-2 border-ink bg-teal px-3 py-1.5 font-mono text-sm font-bold"
+        className="absolute right-2 bottom-2 rounded-xl border-[1.5px] border-ink bg-teal px-3 py-1.5 font-mono text-sm font-bold"
       >
         OTP ✓ Delivered
       </motion.div>

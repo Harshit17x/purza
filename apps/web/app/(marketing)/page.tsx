@@ -1,9 +1,11 @@
+import { BearingStage } from "@/components/bearing/bearing-stage";
 import { Cost } from "@/components/landing/cost";
-import { Hero } from "@/components/landing/hero";
 import { HowItWorks } from "@/components/landing/how-it-works";
-import { FinalCta, Impact } from "@/components/landing/impact-cta";
+import { Impact } from "@/components/landing/impact-cta";
 import { MessageTicker } from "@/components/landing/message-ticker";
+import { Outro } from "@/components/landing/outro";
 import { Playground } from "@/components/landing/playground";
+import { Story } from "@/components/landing/story";
 import { MessyData } from "@/components/landing/messy-data";
 import { Trust } from "@/components/landing/trust";
 import { Grow, Who } from "@/components/landing/who-grow";
@@ -15,9 +17,10 @@ export default function Home() {
   const examples = parsedExamples();
   return (
     <>
+      <BearingStage />
       <Navbar />
       <main>
-        <Hero />
+        <Story />
         <MessageTicker items={examples} />
         <Playground />
         <Cost />
@@ -27,9 +30,9 @@ export default function Home() {
         <Who />
         <Grow />
         <Impact />
-        <FinalCta />
+        <Outro />
       </main>
-      <Footer />
+      <Footer compact />
     </>
   );
 }

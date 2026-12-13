@@ -255,5 +255,28 @@
     "days": "days",
     "error": "Couldn't load the control room.",
     "retry": "Try again"
+  },
+  "story": {
+    "readKicker": "Step 1 · Understand",
+    "readTitle": "Reads a part number like a fitter does.",
+    "readBody": "“6205 2rs” means a 25 mm bore, 52 mm outside, 15 mm wide, sealed on both sides. Typed in Hinglish, Marathi or shorthand, Purza gets it.",
+    "partsKicker": "Step 2 · Match",
+    "partsTitle": "Knows what else fits.",
+    "partsBody": "SKF, FAG, NBC or a local make: if the size and seals match, it can end your downtime. Purza says how close each match is.",
+    "label": {
+      "outer": "Outer ring · Ø 52 mm",
+      "inner": "Bore · Ø 25 mm",
+      "balls": "9 steel balls",
+      "cage": "Brass cage",
+      "seal": "2RS · rubber seals"
+    },
+    "scroll": "Scroll"
+  },
+  "intro": {
+    "loading": "Fitting the parts",
+    "skip": "Skip"
+  },
+  "outro": {
+    "kicker": "Ready when your line stops"
   }
 }

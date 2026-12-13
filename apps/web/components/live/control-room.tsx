@@ -178,7 +178,7 @@ function RequestItem({
         className={cn(
           "w-full rounded-2xl border-2 p-3 text-left transition-colors",
           active
-            ? "border-ink bg-orange-soft shadow-[3px_3px_0_0_var(--color-ink)]"
+            ? "border-ink bg-orange-soft shadow-[var(--shadow-pop)]"
             : "border-transparent hover:border-ink hover:bg-paper",
         )}
       >
@@ -380,7 +380,7 @@ function KpiCard({
       : null;
 
   return (
-    <div className={cn("rounded-2xl border-2 border-ink p-4", tone)}>
+    <div className={cn("rounded-2xl border-[1.5px] border-ink p-4", tone)}>
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm leading-tight font-semibold">{label}</p>
         {metric && <HonestyPill basis={metric.basis} className="shrink-0" />}

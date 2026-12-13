@@ -64,7 +64,7 @@ function FlipCard() {
             {t.trust.after}
           </span>
           <div className="mt-5 flex items-center gap-4">
-            <div className="grid h-16 w-16 place-items-center rounded-2xl border-2 border-ink bg-orange display text-2xl">
+            <div className="grid h-16 w-16 place-items-center rounded-2xl border-[1.5px] border-ink bg-orange display text-2xl">
               SB
             </div>
             <div>
@@ -75,7 +75,7 @@ function FlipCard() {
           <ul className="mt-6 space-y-2">
             {[t.trust.gst, t.trust.proof, t.trust.otp, t.trust.returns].map((x) => (
               <li key={x} className="flex items-center gap-2 font-semibold">
-                <span className="grid h-6 w-6 place-items-center rounded-full border-2 border-ink bg-lime text-xs">
+                <span className="grid h-6 w-6 place-items-center rounded-full border-[1.5px] border-ink bg-lime text-xs">
                   ✓
                 </span>
                 {x}

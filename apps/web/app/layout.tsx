@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     "Line stopped? Send one message. Purza finds who nearby has your spare part, even if their stock is on paper, and gets it to your gate.",
 };
 
-export const viewport: Viewport = { themeColor: "#fff8ee" };
+export const viewport: Viewport = { themeColor: "#f4ecdb" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const fonts = [bricolage, instrument, inter, jetbrains, devanagari]

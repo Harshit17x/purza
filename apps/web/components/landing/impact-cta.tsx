@@ -3,9 +3,7 @@
 import { motion } from "motion/react";
 import type { DataBasis } from "@purza/shared";
 import { CountUp } from "@/components/ui/count-up";
-import { ButtonLink } from "@/components/ui/button";
 import { HonestyPill } from "@/components/ui/honesty-pill";
-import { BearingArt } from "@/components/brand/bearing-art";
 import { useLocale } from "@/lib/client/locale-provider";
 
 type Stat = {
@@ -85,28 +83,6 @@ export function Impact() {
             </motion.div>
           ))}
         </div>
-      </div>
-    </section>
-  );
-}
-
-export function FinalCta() {
-  const { t } = useLocale();
-  return (
-    <section className="relative overflow-hidden bg-orange py-28">
-      <div className="pointer-events-none absolute -right-28 -bottom-28 w-[28rem] opacity-90 sm:-right-16">
-        <BearingArt />
-      </div>
-      <div className="relative mx-auto max-w-7xl px-6">
-        <h2 className="display max-w-4xl text-[clamp(3rem,8vw,7.5rem)] leading-[0.9]">
-          {t.cta.title}
-          <br />
-          <span className="font-serif font-normal italic">{t.cta.accent}</span>
-        </h2>
-        <p className="mt-8 max-w-xl text-xl">{t.cta.body}</p>
-        <ButtonLink href="/demo" tone="ink" size="lg" arrow className="mt-10">
-          {t.cta.button}
-        </ButtonLink>
       </div>
     </section>
   );

@@ -35,7 +35,10 @@ export function LangSwitch({ id, className }: { id: string; className?: string }
     <div
       role="radiogroup"
       aria-label="Language"
-      className={cn("relative flex rounded-full border-2 border-ink bg-cream p-0.5", className)}
+      className={cn(
+        "relative flex rounded-full border-[1.5px] border-ink bg-cream p-0.5",
+        className,
+      )}
     >
       {LOCALES.map((l) => {
         const on = l.id === locale;

@@ -73,7 +73,7 @@ function formatDims(dims?: Record<string, number>) {
 function Cell({ label, value }: { label: string; value: string }) {
   const empty = value === "—";
   return (
-    <div className="rounded-2xl border-2 border-ink bg-paper px-3.5 py-2.5">
+    <div className="rounded-2xl border-[1.5px] border-ink bg-paper px-3.5 py-2.5">
       <dt className="font-mono text-[0.68rem] font-semibold tracking-widest text-ink-2 uppercase">
         {label}
       </dt>
@@ -110,7 +110,7 @@ function ConfidenceBar({ value, label }: { value: number; label: string }) {
         <span className="font-mono text-sm font-bold tabular">{pct}%</span>
       </div>
       <div
-        className="mt-1.5 h-5 overflow-hidden rounded-full border-2 border-ink bg-paper"
+        className="mt-1.5 h-5 overflow-hidden rounded-full border-[1.5px] border-ink bg-paper"
         role="meter"
         aria-label={label}
         aria-valuenow={pct}
@@ -249,14 +249,14 @@ export function Playground() {
           className="pop-lg relative rounded-[2rem] bg-cream"
         >
           <div className="flex items-center gap-2 border-b-2 border-ink px-5 py-3">
-            <span className="h-3.5 w-3.5 rounded-full border-2 border-ink bg-rose" />
-            <span className="h-3.5 w-3.5 rounded-full border-2 border-ink bg-lime" />
-            <span className="h-3.5 w-3.5 rounded-full border-2 border-ink bg-sky" />
+            <span className="h-3.5 w-3.5 rounded-full border-[1.5px] border-ink bg-rose" />
+            <span className="h-3.5 w-3.5 rounded-full border-[1.5px] border-ink bg-lime" />
+            <span className="h-3.5 w-3.5 rounded-full border-[1.5px] border-ink bg-sky" />
             <span className="ml-2 font-mono text-xs font-semibold text-ink-2">purza://parse</span>
           </div>
 
           <div className="p-5 sm:p-7">
-            <label className="flex items-center gap-3 rounded-2xl border-2 border-ink bg-paper px-4 py-3 focus-within:shadow-[4px_4px_0_0_var(--color-violet)]">
+            <label className="flex items-center gap-3 rounded-2xl border-[1.5px] border-ink bg-paper px-4 py-3 focus-within:shadow-[var(--shadow-pop)]">
               <span className="font-mono text-xl font-bold text-violet" aria-hidden>
                 ›
               </span>
@@ -278,7 +278,7 @@ export function Playground() {
                     stopTyping();
                     setText("");
                   }}
-                  className="rounded-full border-2 border-ink bg-cream px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap hover:bg-pink-soft"
+                  className="rounded-full border-[1.5px] border-ink bg-cream px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap hover:bg-pink-soft"
                 >
                   {t.play.reset}
                 </button>
@@ -297,7 +297,7 @@ export function Playground() {
 
             {/* Purza's reply */}
             <div
-              className="relative mt-6 min-h-[8.5rem] rounded-2xl border-2 border-ink bg-violet-soft p-4"
+              className="relative mt-6 min-h-[8.5rem] rounded-2xl border-[1.5px] border-ink bg-violet-soft p-4"
               aria-live="polite"
             >
               {!shown || (!parsed?.canonicalPartId && !shown.question) ? (
@@ -315,7 +315,7 @@ export function Playground() {
                           key={c}
                           type="button"
                           onClick={() => void choose(c)}
-                          className="rounded-full border-2 border-ink bg-cream px-3 py-1 text-sm font-semibold transition-colors hover:bg-lime"
+                          className="rounded-full border-[1.5px] border-ink bg-cream px-3 py-1 text-sm font-semibold transition-colors hover:bg-lime"
                         >
                           {c}
                         </button>

@@ -33,7 +33,7 @@ export function MessageTicker({ items }: { items: ParsedExample[] }) {
               />
             </svg>
             <span
-              className={`rounded-lg border-2 border-ink px-2.5 py-1.5 font-mono text-sm font-semibold whitespace-nowrap ${m.kind === "match" ? "bg-lime" : "bg-orange-soft"}`}
+              className={`rounded-lg border-[1.5px] border-ink px-2.5 py-1.5 font-mono text-sm font-semibold whitespace-nowrap ${m.kind === "match" ? "bg-lime" : "bg-orange-soft"}`}
             >
               {m.result}
             </span>

@@ -167,7 +167,7 @@ function Demo() {
               >
                 <div
                   className={cn(
-                    "h-2.5 rounded-full border-2 border-ink transition-colors duration-500",
+                    "h-2.5 rounded-full border-[1.5px] border-ink transition-colors duration-500",
                     state === "done"
                       ? "bg-lime"
                       : state === "now"
@@ -203,7 +203,10 @@ function Demo() {
       </div>
 
       {failed && (
-        <p role="alert" className="mt-6 rounded-2xl border-2 border-ink bg-rose-soft px-4 py-3">
+        <p
+          role="alert"
+          className="mt-6 rounded-2xl border-[1.5px] border-ink bg-rose-soft px-4 py-3"
+        >
           {t.demo.error}
         </p>
       )}
@@ -331,7 +334,7 @@ function Empty({
     <div className="grid flex-1 place-items-center rounded-2xl border-2 border-dashed border-ink/40 p-6 text-center">
       <div>
         {searching && (
-          <span className="mx-auto mb-3 block h-8 w-8 animate-spin rounded-full border-[3px] border-ink border-t-transparent" />
+          <span className="mx-auto mb-3 block h-8 w-8 animate-spin rounded-full border-[1.5px] border-ink border-t-transparent" />
         )}
         {title && <p className="display text-2xl">{title}</p>}
         <p className="mt-1 text-sm text-ink-2">{body}</p>
@@ -417,11 +420,11 @@ function Phone({
   return (
     <section
       aria-label={t.demo.phoneTitle}
-      className="mx-auto flex h-[34rem] w-full max-w-[22rem] flex-col overflow-hidden rounded-[2.5rem] border-[3px] border-ink bg-ink p-2 shadow-[6px_6px_0_0_var(--color-orange)] lg:h-full"
+      className="mx-auto flex h-[34rem] w-full max-w-[22rem] flex-col overflow-hidden rounded-[2.5rem] border-[1.5px] border-ink bg-ink p-2 shadow-[var(--shadow-pop)] lg:h-full"
     >
       <div className="flex flex-1 flex-col overflow-hidden rounded-[2rem] bg-paper">
         <header className="flex items-center gap-3 border-b-2 border-ink bg-teal px-4 py-3">
-          <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-ink bg-lime font-bold">
+          <span className="grid h-9 w-9 place-items-center rounded-full border-[1.5px] border-ink bg-lime font-bold">
             P
           </span>
           <div className="min-w-0">
@@ -441,7 +444,7 @@ function Phone({
                 initial={reduce ? false : { opacity: 0, y: 10, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 className={cn(
-                  "max-w-[85%] rounded-2xl border-2 border-ink px-3 py-2 text-sm",
+                  "max-w-[85%] rounded-2xl border-[1.5px] border-ink px-3 py-2 text-sm",
                   l.from === "me"
                     ? "ml-auto rounded-br-md bg-lime-soft"
                     : "mr-auto rounded-bl-md bg-cream",
@@ -456,7 +459,7 @@ function Phone({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="mr-auto flex w-16 justify-center gap-1 rounded-2xl rounded-bl-md border-2 border-ink bg-cream px-3 py-3"
+                className="mr-auto flex w-16 justify-center gap-1 rounded-2xl rounded-bl-md border-[1.5px] border-ink bg-cream px-3 py-3"
                 aria-label={t.demo.typing}
               >
                 {[0, 1, 2].map((i) => (
@@ -474,7 +477,7 @@ function Phone({
         <footer className="flex items-center gap-2 border-t-2 border-ink bg-cream p-2">
           <p
             className={cn(
-              "min-w-0 flex-1 truncate rounded-full border-2 border-ink bg-paper px-3 py-2 text-sm",
+              "min-w-0 flex-1 truncate rounded-full border-[1.5px] border-ink bg-paper px-3 py-2 text-sm",
               state && "text-muted",
             )}
           >
@@ -487,7 +490,7 @@ function Phone({
             aria-label={t.demo.tapSend}
             title={t.demo.tapSend}
             className={cn(
-              "relative grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-ink bg-orange font-bold",
+              "relative grid h-10 w-10 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-orange font-bold",
               "transition-transform hover:scale-105 disabled:opacity-40",
             )}
           >

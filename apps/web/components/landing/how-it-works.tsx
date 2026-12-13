@@ -50,7 +50,7 @@ function Step({ index, onActive }: { index: number; onActive: (i: number) => voi
           <p className="mt-3 text-lg text-ink-2">{body}</p>
         </div>
       </div>
-      <div className="h-56 rounded-2xl border-2 border-ink bg-cream/70 p-4">
+      <div className="h-56 rounded-2xl border-[1.5px] border-ink bg-cream/70 p-4">
         <s.Art />
       </div>
     </motion.li>
@@ -83,7 +83,7 @@ export function HowItWorks() {
               <li key={s.n} className="relative flex items-center gap-4 py-1.5">
                 <span
                   className={cn(
-                    "grid h-8 w-8 place-items-center rounded-full border-2 border-ink font-mono text-sm font-bold transition-colors duration-300",
+                    "grid h-8 w-8 place-items-center rounded-full border-[1.5px] border-ink font-mono text-sm font-bold transition-colors duration-300",
                     i <= active ? "bg-orange" : "bg-cream",
                   )}
                 >
