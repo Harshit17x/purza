@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { ControlRoomScreen } from "@/components/live/control-room";
 import { Footer } from "@/components/site/footer";
@@ -8,12 +9,15 @@ export const metadata: Metadata = {
   description: "Every open breakdown request: who Purza asked, what they said, and the offers.",
 };
 
-export default function ControlRoomPage() {
+export default async function ControlRoomPage() {
+  await connection();
   return (
     <>
       <Navbar />
-      <main className="bg-paper pt-28 pb-16">
-        <ControlRoomScreen />
+      <main className="live-ui bg-paper pt-10 pb-16">
+        <ControlRoomScreen
+          simulation={process.env.SIM_MODE === "1" || process.env.NEXT_PUBLIC_USE_MOCKS === "1"}
+        />
       </main>
       <Footer />
     </>

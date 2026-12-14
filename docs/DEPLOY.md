@@ -1,7 +1,8 @@
-# Deploying Purza for free
+# Deploying the Purza demo
 
-Everything below runs on free tiers: **Vercel Hobby** (the app), **Supabase Free** (Postgres with
-PostGIS), **Telegram Bot API** and, optionally, the **Google Gemini API free tier**. No card needed.
+The example deployment uses Vercel for the app and Supabase for Postgres with PostGIS. Telegram and Gemini are optional integrations. Check provider limits and pricing before deploying.
+
+See the [submission walkthrough](./SUBMISSION.md) for the two modes. Apply the migration `20261214000500_demo_delivery.sql` before using the database-backed build. Use a dedicated demo database containing fictional organisations.
 
 ## 1. Database (Supabase)
 
@@ -23,27 +24,27 @@ PostGIS), **Telegram Bot API** and, optionally, the **Google Gemini API free tie
    workspace).
 2. Environment variables (Vercel accepts a pasted `.env` block):
 
-   | Name                      | Value                                                            |
-   | ------------------------- | ---------------------------------------------------------------- |
-   | `SUPABASE_DB_URL`         | the **pooler** URL (port 6543)                                   |
-   | `PHONE_HASH_SALT`         | `openssl rand -hex 32`                                           |
-   | `SIM_MODE`                | `1` for the demo (simulated shops, `/api/sim/run`); `0` for live |
-   | `NEXT_PUBLIC_USE_MOCKS`   | `0`                                                              |
-   | `TELEGRAM_BOT_TOKEN`      | from @BotFather                                                  |
-   | `TELEGRAM_WEBHOOK_SECRET` | `openssl rand -hex 24`                                           |
-   | `CRON_SECRET`             | `openssl rand -hex 24`                                           |
-   | `GEMINI_API_KEY`          | optional: photos, voice notes, register photos                   |
+   | Name                        | Value                                                                              |
+   | --------------------------- | ---------------------------------------------------------------------------------- |
+   | `SUPABASE_DB_URL`           | the **pooler** URL (port 6543)                                                     |
+   | `PHONE_HASH_SALT`           | `openssl rand -hex 32`                                                             |
+   | `SIM_MODE`                  | `1` for the demo (simulated shops, `/api/sim/run`); `0` for live                   |
+   | `NEXT_PUBLIC_USE_MOCKS`     | `0`                                                                                |
+   | `NEXT_PUBLIC_MAP_TILES_KEY` | Optional [MapTiler browser key](GUIDE.md#enable-street-maps). Set before building. |
+   | `TELEGRAM_BOT_TOKEN`        | from @BotFather                                                                    |
+   | `TELEGRAM_WEBHOOK_SECRET`   | `openssl rand -hex 24`                                                             |
+   | `CRON_SECRET`               | `openssl rand -hex 24`                                                             |
+   | `GEMINI_API_KEY`            | optional: photos, voice notes, register photos                                     |
 
-3. Deploy, then point Telegram at it:
+3. Deploy. If you are using a bot, configure its webhook.
 
    ```bash
    pnpm telegram webhook https://<your-app>.vercel.app
    ```
 
-## 3. The clock (every minute, free)
+## 3. The clock (every minute)
 
-Escalation to ring 2/3, time-outs and simulated replies move on `GET /api/cron/tick`. Vercel Hobby
-crons run only daily, so let the database call it. In the Supabase SQL editor:
+Call `GET /api/cron/tick` every minute for escalation, time-outs, message retries and simulated replies. For a database scheduler, enable pg_cron and run the following in the Supabase SQL editor.
 
 ```sql
 create extension if not exists pg_net;

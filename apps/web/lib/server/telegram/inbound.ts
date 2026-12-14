@@ -1,8 +1,10 @@
+import { shortRef } from "@purza/core";
+import { flushMessages } from "../channels";
 import type { RawInput } from "@purza/shared";
 import type { Sql } from "@/lib/db/client";
 import { createRequest } from "@/lib/db/create-request";
 import { intakeDeps } from "../engine";
-import { acceptOffer, answerQuestion, recordReply, startRequest } from "../loop";
+import { acceptOffer, answerQuestion, recordReply, requestPrice, startRequest } from "../loop";
 import type { IngestPreview } from "@purza/shared";
 import {
   commitChoice,
@@ -54,8 +56,9 @@ export async function handleUpdate(sql: Sql, u: TgUpdate, now = new Date()): Pro
   const fresh = await sql`
     insert into telegram_updates (update_id) values (${u.update_id}) on conflict do nothing returning update_id`;
   if (!fresh.length) return;
-  if (u.callback_query) return onButton(sql, u.callback_query, now);
-  if (u.message) return onMessage(sql, u.message, now);
+  if (u.callback_query) await onButton(sql, u.callback_query, now);
+  else if (u.message) await onMessage(sql, u.message, now);
+  await flushMessages(sql);
 }
 
 async function onMessage(sql: Sql, m: NonNullable<TgUpdate["message"]>, now: Date) {
@@ -132,7 +135,7 @@ async function buyerMessage(
   if (!media && text) {
     const [open] = await sql`
       select id, missing_questions from requests
-      where buyer_org_id = ${orgId} and status = 'needs_info' and created_at > ${new Date(now.getTime() - 86_400_000)}
+      where buyer_org_id = ${orgId} and buyer_chat_id=${chatId} and status = 'needs_info' and created_at > ${new Date(now.getTime() - 86_400_000)}
       order by created_at desc limit 1`;
     const q = open?.missing_questions?.[0];
     if (open && q && !text.startsWith("/new")) {
@@ -165,6 +168,7 @@ async function buyerMessage(
     await sendText(chatId, "Sorry, I couldn't start that request. Please try again.");
     return;
   }
+  await sql`update requests set buyer_chat_id=${chatId} where id=${created.id}`;
   await startRequest(sql, created.id, created.status, now);
 }
 
@@ -177,7 +181,8 @@ async function supplierMessage(sql: Sql, chatId: string, orgId: string, text: st
   if (/^\d{6}$/.test(text)) {
     const [f] = await sql`
       select f.request_id from fulfilments f join offers o on o.id = f.offer_id
-      where o.org_id = ${orgId} and f.status <> 'delivered' order by f.created_at desc limit 1`;
+      where o.org_id = ${orgId} and f.status <> 'delivered'
+          and exists(select 1 from messages m where m.request_id=f.request_id and m.org_id=o.org_id and m.channel='telegram') order by f.created_at desc limit 1`;
     if (f) {
       const res = await recordReply(sql, f.request_id, orgId, text, now);
       if (!res.ok)
@@ -190,12 +195,24 @@ async function supplierMessage(sql: Sql, chatId: string, orgId: string, text: st
       return;
     }
   }
-  // Otherwise the reply is about the latest request this supplier was asked about and hasn't answered.
-  const [c] = await sql`
+  const open = await sql`
     select c.request_id from request_candidates c join requests r on r.id = c.request_id
-    where c.org_id = ${orgId} and c.pinged_at is not null and r.status in ('searching', 'offers')
-      and not exists (select 1 from offers f where f.request_id = c.request_id and f.org_id = c.org_id)
-    order by (c.reply is null) desc, c.pinged_at desc limit 1`;
+    where c.org_id = ${orgId} and c.pinged_at is not null and r.status in ('searching', 'offers') and r.sim_scenario is null
+    and exists(select 1 from messages m where m.request_id=r.id and m.org_id=c.org_id and m.direction='out' and m.channel='telegram')
+    order by c.pinged_at desc`;
+  const named = open.find((row) => text.toUpperCase().startsWith(shortRef(row.request_id) + " "));
+  if (!named && open.length > 1) {
+    await sendText(
+      chatId,
+      "Which request? Send its reference before your reply, e.g. " +
+        shortRef(open[0]!.request_id) +
+        " 420. Open requests · " +
+        open.map((row) => shortRef(row.request_id)).join(", "),
+    );
+    return;
+  }
+  const c = named ?? open[0];
+  if (named) text = text.slice(5).trim();
   if (!c) {
     // Not about a request: maybe a stock list typed without /stock.
     const p = await previewText(sql, orgId, text);
@@ -302,19 +319,44 @@ async function onButton(sql: Sql, q: NonNullable<TgUpdate["callback_query"]>, no
     await recordReply(sql, a, link.orgId, b, now);
     return;
   }
-  if (kind === "acc" && a && link.role === "buyer") {
+  if (kind === "ask" && a && link.role === "buyer") {
+    const result = await requestPrice(sql, a, chatId, now);
+    await sendText(
+      chatId,
+      result.ok ? "Price requested. The revised offer will appear here." : result.message,
+    );
+    return;
+  }
+  if (kind === "rev" && a && link.role === "buyer") {
+    const [offer] =
+      await sql`select f.part_label,f.condition,f.price_paise from offers f join requests r on r.id=f.request_id where f.id=${a} and f.status='open' and r.buyer_chat_id=${chatId}`;
+    if (!offer || Number(offer.price_paise) !== Number(b)) {
+      await sendText(chatId, "That offer has changed. Check the latest quote.");
+      return;
+    }
+    await sendText(
+      chatId,
+      `Alternative brand · ${offer.part_label} · ${offer.condition}. Confirm that it suits your machine.`,
+      [[{ label: "Accept this alternative", data: `alt:${a}:${b}` }]],
+    );
+    return;
+  }
+  if ((kind === "acc" || kind === "alt") && a && link.role === "buyer") {
     const [own] = await sql`
       select 1 from offers f join requests r on r.id = f.request_id
-      where f.id = ${a} and r.buyer_org_id = ${link.orgId}`;
+      where f.id = ${a} and r.buyer_org_id = ${link.orgId} and r.buyer_chat_id=${chatId}`;
     if (!own) return;
-    const res = await acceptOffer(sql, a, "pickup", now);
+    const res = await acceptOffer(sql, a, "pickup", now, {
+      expectedPricePaise: Number(b),
+      reviewed: kind === "alt",
+    });
     if (!res.ok) await sendText(chatId, "That offer is no longer available.");
     return;
   }
   if (kind === "ans" && a && link.role === "buyer") {
     const [open] = await sql`
       select id, missing_questions from requests
-      where buyer_org_id = ${link.orgId} and status = 'needs_info' order by created_at desc limit 1`;
+      where buyer_org_id = ${link.orgId} and buyer_chat_id=${chatId} and status = 'needs_info' order by created_at desc limit 1`;
     const question = open?.missing_questions?.[0];
     if (!open || !question) return;
     await answerQuestion(sql, open.id, question.id, a, intakeDeps(sql), now);

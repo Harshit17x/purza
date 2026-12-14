@@ -49,7 +49,7 @@ export function StatusChip({ status, className }: { status: RequestStatus; class
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-ink px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
+        "status-pill inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-ink px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
         STATUS_STYLE[status],
         className,
       )}
@@ -73,7 +73,7 @@ export function TierPill({ tier }: { tier: EquivTier }) {
   return (
     <span
       className={cn(
-        "rounded-full border-[1.5px] border-ink px-2 py-0.5 text-[0.7rem] font-semibold whitespace-nowrap",
+        "rounded-full border-[1.5px] border-ink px-2 py-0.5 text-[0.7rem] font-semibold",
         TIER_STYLE[tier],
       )}
     >
@@ -121,9 +121,9 @@ export function OfferCard({
         {released && <span className="ml-auto text-sm text-ink-2">{t.live.released}</span>}
       </div>
 
-      <div className="mt-3 flex items-end justify-between gap-3">
+      <div className="offer-price mt-3 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate font-semibold">{offer.partLabel}</p>
+          <p className="font-semibold">{offer.partLabel}</p>
           <p className="text-sm text-ink-2">
             {t.live.condition[offer.condition]} · × {offer.qty}
           </p>
@@ -133,6 +133,9 @@ export function OfferCard({
             <>
               <span className="display text-2xl tabular">{formatPaise(offer.pricePaise)}</span>
               <span className="ml-1 text-xs text-ink-2">{t.live.perPc}</span>
+              <span className="block text-sm font-bold text-teal-deep">
+                × {offer.qty} = {formatPaise(offer.pricePaise * offer.qty)}
+              </span>
             </>
           ) : (
             <span className="text-sm text-ink-2">{t.live.priceOnAsk}</span>
@@ -206,14 +209,25 @@ export function CandidateRow({ c }: { c: Candidate }) {
             c.reply ? REPLY_STYLE[c.reply] : "bg-sky-soft",
           )}
         >
-          {c.reply ? t.live.reply[c.reply] : t.live.reply.waiting}
+          {!c.pingedAt
+            ? "Shortlisted"
+            : c.repliedAt && !c.reply
+              ? "Partial · confirming quantity"
+              : c.reply
+                ? t.live.reply[c.reply]
+                : t.live.reply.waiting}
         </span>
       </div>
-      <div className="mt-2 flex items-center gap-2" title={t.live.chance}>
+      <div
+        className="mt-2 flex items-center gap-2"
+        title="Relative lead strength from inventory and history"
+      >
         <div className="h-2.5 flex-1 overflow-hidden rounded-full border-[1.5px] border-ink bg-paper">
           <div className="h-full bg-violet" style={{ width: `${pct}%` }} />
         </div>
-        <span className="w-9 text-right font-mono text-xs font-semibold tabular">{pct}%</span>
+        <span className="text-right text-xs font-semibold tabular">
+          {pct >= 80 ? "Strong lead" : pct >= 40 ? "Possible lead" : "Weak lead"}
+        </span>
       </div>
       <ul className="mt-2 flex flex-wrap gap-1.5">
         {c.reasons.map((r) => (

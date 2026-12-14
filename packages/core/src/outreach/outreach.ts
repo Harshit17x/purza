@@ -86,7 +86,7 @@ export function pingText(p: PingInput): string {
     `Buyer near: ${p.areaLabel}`,
     "",
     "Reply 1 = Have it · 2 = Don't have",
-    "Or send your price, e.g. 450",
+    "Or confirm brand, quantity and unit price, e.g. SKF 2 pcs ₹450",
     "हाँ = 1 · नहीं = 2",
   ].join("\n");
 }

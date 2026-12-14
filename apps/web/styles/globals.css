@@ -1,46 +1,43 @@
 @import "tailwindcss";
 
-/*
- * Purza — "Paper & bearing" design system (retro print).
- * Cream paper with grain, deep brown ink, burnt orange, mustard and faded blue.
- * Token names are kept from the earlier system so every screen re-themes from here:
- *   lime = mustard (good / has it), violet = maroon brown, sky = faded blue,
- *   pink = peach, teal = bottle green, rose = brick red.
- * Contrast rule: accents are backgrounds with ink text; for coloured text on paper use *-deep.
- */
+@import "./product.css";
+@import "./workspace.css";
+@import "./replay.css";
+@import "./motion.css";
+@import "./network.css";
+@import "./responsive.css";
 
 @theme {
-  --color-paper: #f4ecdb;
-  --color-paper-2: #eadcc0;
-  --color-cream: #fbf6eb;
-  --color-ink: #26150d;
-  --color-ink-2: #4d3628;
-  --color-muted: #7a6352;
-  --color-line: #26150d24;
-
-  --color-brown: #3b1a10;
-  --color-brown-2: #52261a;
-  --color-amber: #c98f3a;
-
-  --color-orange: #d9541e;
-  --color-orange-deep: #a63c0f;
-  --color-orange-soft: #f5d2bb;
-  --color-violet: #6b2d1d;
-  --color-violet-deep: #8a3418;
-  --color-violet-soft: #ecd5c6;
-  --color-lime: #e4a93c;
-  --color-lime-soft: #f6e5b9;
-  --color-pink: #e99c80;
-  --color-pink-soft: #f6dccf;
-  --color-sky: #5d8cb8;
-  --color-sky-soft: #d9e4ea;
-  --color-teal: #3f7a5a;
-  --color-teal-deep: #2c5d42;
-  --color-rose: #c0392b;
-  --color-rose-deep: #9b2a1e;
-
-  --font-display: var(--font-instrument), "Times New Roman", Georgia, serif;
-  --font-serif: var(--font-instrument), Georgia, serif;
+  --color-paper: #fffbf3;
+  --color-paper-2: #ede7fc;
+  --color-cream: #fff;
+  --color-ink: #16131c;
+  --color-ink-2: #423a54;
+  --color-muted: #605979;
+  --color-line: #ded9e5;
+  --color-brown: #0b2034;
+  --color-brown-2: #193954;
+  --color-amber: #ffba5f;
+  --color-orange: #ffdd38;
+  --color-orange-deep: #3918ad;
+  --color-orange-soft: #ffefad;
+  --color-violet: #5420f0;
+  --color-violet-deep: #4c1dc9;
+  --color-violet-soft: #e9e0ff;
+  --color-lime: #bcf95b;
+  --color-lime-soft: #e8ffbb;
+  --color-pink: #ff80bd;
+  --color-pink-soft: #ffdfef;
+  --color-sky: #a88aff;
+  --color-sky-soft: #e6deff;
+  --color-teal: #bcff6b;
+  --color-teal-deep: #3819a5;
+  --color-rose: #cc414d;
+  --color-rose-deep: #902939;
+  --color-rose-soft: #ffebea;
+  --font-poster: "Archivo Variable", var(--font-noto-devanagari), sans-serif;
+  --font-display: "Space Grotesk Variable", var(--font-noto-devanagari), sans-serif;
+  --font-serif: var(--font-display);
   --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
   --font-deva: var(--font-noto-devanagari), var(--font-inter), sans-serif;
@@ -48,10 +45,8 @@
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Printed card: a hairline edge and a soft paper shadow instead of hard stickers. */
-  --shadow-pop: 0 1px 0 0 #26150d33, 0 10px 24px -14px #26150d73;
-  --shadow-pop-lg: 0 1px 0 0 #26150d33, 0 26px 50px -28px #26150d8c;
-
+  --shadow-pop: 0 2px 5px #112e4908;
+  --shadow-pop-lg: 0 14px 40px -16px #112e4928;
   --animate-marquee: marquee 38s linear infinite;
   --animate-spin-slow: spin 18s linear infinite;
   --animate-spin-rev: spin-rev 12s linear infinite;
@@ -126,7 +121,7 @@
     color: var(--color-ink);
   }
   :focus-visible {
-    outline: 3px solid var(--color-orange);
+    outline: 3px solid #7045ed;
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -137,33 +132,20 @@
 }
 
 @layer components {
-  /* Paper grain: a fixed, very faint noise layer over everything. */
-  .grain::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 60;
-    opacity: 0.09;
-    mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  /* Chunky "sticker" surface: ink outline + hard offset shadow. */
   .pop {
-    border: 1.5px solid var(--color-ink);
+    border: 1px solid var(--color-line);
     box-shadow: var(--shadow-pop);
   }
   .pop-lg {
-    border: 1.5px solid var(--color-ink);
+    border: 1px solid var(--color-line);
     box-shadow: var(--shadow-pop-lg);
   }
 
   .display {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.02em;
-    line-height: 0.95;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1.06;
   }
 
   .tabular {

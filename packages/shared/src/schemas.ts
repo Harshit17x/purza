@@ -6,7 +6,7 @@ import { ClusterId, Id, IsoDateTime, Lat, Lon, Metres, Paise, Unit01 } from "./p
  * Any change: update docs/CONTRACT.md and bump CONTRACT_VERSION (semver: additive optional = minor,
  * anything that can break a consumer = major).
  */
-export const CONTRACT_VERSION = "1.0.0";
+export const CONTRACT_VERSION = "1.1.0";
 
 // ─── Enums ──────────────────────────────────────────────────────────────────
 

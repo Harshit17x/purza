@@ -1,11 +1,12 @@
 # Purza — Breakdown SOS for Nagpur's factories
 
-When a machine stops for a ₹300 bearing, the part is usually somewhere within 10 km: on a dealer's
-shelf, in another factory's stores, in a repair shop's drawer. Nobody can find it fast, because stock
-lives in paper registers, messy spreadsheets and people's heads.
+A missing bearing can stop an entire conveyor. Purza helps a factory find a nearby spare even when suppliers track stock in paper registers, spreadsheets or messages.
 
-Purza finds it. A maintenance engineer sends one message (text, photo or voice note, in Hindi,
-Marathi or English) and Purza:
+![Purza home page with the interactive 6205-2RS gear assembly](docs/screenshots/home.png)
+
+[Page guide and map setup](docs/GUIDE.md) · [Two-minute walkthrough](docs/SUBMISSION.md) · [Mobile preview](docs/screenshots/mobile.png) · [Exploded view](docs/screenshots/exploded.png)
+
+A maintenance engineer sends a part number in Hindi, Marathi or English. Here is how the sourcing engine handles it.
 
 1. **Understands** the part: rules and alias tables first (golden set: 121/121), an optional AI reader
    for photos and voice, and one clear question when it isn't sure.
@@ -19,6 +20,10 @@ Marathi or English) and Purza:
 6. **Learns**: every "have it" or "don't have" updates the stock table, and shops can import stock from
    a list, a spreadsheet or a photo of their register.
 
+## Present the demo
+
+Open the [two-minute walkthrough](docs/SUBMISSION.md). Start at `/supplier` to publish the sample register and switch to `/buyer` to complete the order. The interactive workshop uses fictional stock and never contacts a business. The separate `/demo` route plays a deterministic replay in the browser. With Postgres configured, `/live` runs the outreach engine and `/control-room` follows the requests.
+
 ## Try it
 
 - **Telegram:** message the bot and send `/start` (in demo mode you become the Hingna factory buyer),
@@ -28,19 +33,31 @@ Marathi or English) and Purza:
 
 ## Run locally
 
-Needs Node 22+, pnpm and Docker.
+Use Node 22.12+ and pnpm. For the browser-only demo, start here.
+
+```bash
+pnpm install --frozen-lockfile
+NEXT_PUBLIC_USE_MOCKS=1 SIM_MODE=1 pnpm --filter @purza/web exec next dev --port 3100
+```
+
+Open [the supplier desk](http://localhost:3100/supplier). Set the first quantity to 4 and publish. Use the same browser to continue as buyer.
+
+### Database mode
+
+Docker is required for the local Supabase database. On an existing local installation, run `pnpm db:migrate` after starting it and before seeding. Use a dedicated demo database.
 
 ```bash
 pnpm install
 pnpm db:start && pnpm db:seed
-cp .env.example apps/web/.env.local     # fill in what you need; everything is optional
+test -e apps/web/.env.local || cp .env.example apps/web/.env.local
+# Set NEXT_PUBLIC_USE_MOCKS=0 to use the local database.
 pnpm --filter @purza/web exec next dev --port 3100
 pnpm telegram poll                      # optional: the Telegram bot, no public URL needed
 ```
 
 Checks: `pnpm test`, `pnpm test:db` (local DB), `pnpm test:golden`, `pnpm lint`, `pnpm typecheck`.
 
-Deploying for free (Vercel + Supabase): [docs/DEPLOY.md](docs/DEPLOY.md).
+See the [deployment guide](docs/DEPLOY.md) for Vercel and Supabase.
 
 ## How it is built
 
@@ -64,6 +81,8 @@ anything involving demo organisations counts as simulated.
 | GET    | `/api/requests` · `/api/requests/:id` | List · full state (also moves the clock)        |
 | POST   | `/api/requests/:id/answer`         | Answer the one open question                       |
 | GET    | `/api/requests/:id/events`         | Contract events after a cursor                     |
+| POST   | `/api/workshop`                     | Load or update one fictional workspace in database demo mode |
+| POST   | `/api/offers/:id/price`              | Follow up on an unpriced offer                      |
 | POST   | `/api/offers/:id/accept`           | Accept an offer; reveals the shop, issues the code |
 | POST   | `/api/requests/:id/handover`       | Enter the 6-digit code                             |
 | GET    | `/api/kpis?window=24h`             | KPIs with their basis and targets                  |
@@ -74,10 +93,4 @@ anything involving demo organisations counts as simulated.
 
 ## Privacy and trust
 
-Phone numbers are stored only as salted hashes. A shop's name and address are revealed only on the
-accepted offer. Low-confidence stock is never shown to buyers until a person confirms it. Handover
-codes are stored hashed and lock after five wrong tries.
-
-## Costs
-
-Zero. Vercel Hobby, Supabase Free, Telegram Bot API, and optionally the Gemini API free tier.
+The workshop shares one fictional order, including its handover code, between both roles. The live feed masks handover codes and phone numbers. The Telegram path retains chat identifiers and messages for routing. Use fictional data for demonstrations. Before a real pilot, add role-based access for operators, review retention and obtain participant consent.

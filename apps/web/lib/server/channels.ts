@@ -44,16 +44,40 @@ async function channelFor(db: Db, msg: OutMessage): Promise<ChannelName> {
 }
 
 export async function send(db: Db, msg: OutMessage, now = new Date()) {
-  const ch = await channelFor(db, msg);
+  const [request] = await db`select sim_scenario from requests where id=${msg.requestId}`;
+  const ch = request?.sim_scenario ? "sim" : await channelFor(db, msg);
+
   await db`
-    insert into messages (request_id, org_id, direction, channel, body, created_at)
-    values (${msg.requestId}, ${msg.orgId}, 'out', ${ch}, ${msg.text}, ${now})`;
-  try {
-    await adapters.get(ch)!.deliver(db, msg);
-  } catch (err) {
-    // A failed delivery never breaks the loop; the message stays logged and escalation moves on.
-    console.error(`channel ${ch} failed`, err);
-  }
+    insert into messages (request_id, org_id, direction, channel, body, buttons, retry_at, created_at)
+    values (${msg.requestId}, ${msg.orgId}, 'out', ${ch}, ${msg.text}, ${msg.buttons ? db.json(msg.buttons) : null}, case when ${ch}='telegram' then now() else null end, ${now})`;
+}
+
+/** A short lease prevents two pollers sending the same job. Only committed rows are visible. */
+export async function flushMessages(db: Db) {
+  if (!telegramEnabled()) return;
+  const jobs = await db`
+    update messages set retry_at=now()+interval '90 seconds', attempts=attempts+1 where id in (
+      select id from messages where retry_at<=now() and attempts<5 order by id limit 16 for update skip locked
+    ) returning id,channel,request_id,org_id,body,buttons,attempts`;
+  jobs.sort((a, b) => Number(a.id) - Number(b.id));
+  const worker = async () => {
+    for (let job = jobs.shift(); job; job = jobs.shift()) {
+      try {
+        const adapter = adapters.get(job.channel);
+        if (!adapter) throw new Error("Unknown delivery channel");
+        await adapter.deliver(db, {
+          requestId: job.request_id,
+          orgId: job.org_id,
+          text: job.body,
+          buttons: job.buttons ?? undefined,
+        });
+        await db`update messages set sent_at=now(),retry_at=null where id=${job.id}`;
+      } catch {
+        await db`update messages set retry_at=case when attempts>=5 then null else now()+make_interval(secs=>power(2,attempts)) end where id=${job.id}`;
+      }
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
 }
 
 export async function logInbound(

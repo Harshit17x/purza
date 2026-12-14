@@ -176,18 +176,26 @@ export function parseTable(
     const text = [b >= 0 ? r[b] : "", d >= 0 ? r[d] : r.join(" ")].filter(Boolean).join(" ").trim();
     if (!text) continue;
     const qtyCell = q >= 0 ? r[q]?.trim() : undefined;
-    const qtyNum =
-      qtyCell && /\d/.test(qtyCell) ? Math.round(Number(qtyCell.replace(/[^\d.]/g, ""))) : null;
+    const number =
+      /^(\d{1,6})(?:\.0+)?\s*(?:pcs?|pieces?|nos?\.?|sets?|pairs?|mtrs?|m|metres?|meters?|nag|नग)?$/i.exec(
+        preprocess(qtyCell ?? ""),
+      );
+    const qtyNum = number ? Number(number[1]) : null;
     const unitCell = u >= 0 ? r[u] : qtyCell?.replace(/[\d.\s]/g, "");
     const unit = UNIT_OF.find(([re]) => unitCell && re.test(unitCell))?.[1] ?? "pcs";
-    out.push(
-      parseStockLine(
-        { text, qty: Number.isFinite(qtyNum) ? qtyNum : null, unit },
-        n,
-        `r${out.length + 1}`,
-        q >= 0 ? 1 : 0.9,
-      ),
+    const row = parseStockLine(
+      { text, qty: qtyNum, unit },
+      n,
+      `r${out.length + 1}`,
+      q >= 0 ? 1 : 0.9,
     );
+    if (q >= 0 && !number) {
+      row.rawText += " · Qty " + (qtyCell || "—");
+      row.qty = null;
+      row.confidence = Math.min(0.55, row.confidence);
+      row.needsReview = true;
+    }
+    out.push(row);
   }
   return { mapping, rows: out };
 }

@@ -30,6 +30,10 @@ export interface LiveMessage {
 }
 
 export interface LiveFeed {
+  speed?: number;
+  scenario?: string | null;
+  failure?: string | null;
+  firstConfirm?: string | null;
   state: RequestState | null;
   messages: LiveMessage[];
   shops: LiveShop[];
@@ -65,16 +69,18 @@ export async function liveFeed(
 
   const id = requestId ?? recent[0]?.id ?? null;
   if (!id) return { state: null, messages: [], shops: [], recent };
-  const [own] = await sql`select is_demo from requests where id = ${id}`;
+  const [own] = await sql`select is_demo,clock_speed,sim_scenario from requests where id = ${id}`;
   if (!own?.is_demo) return { state: null, messages: [], shops: [], recent };
 
   await tick(sql, now, id);
+  const [timing] =
+    await sql`select fail_reason,(select ts from kpi_events where request_id=${id} and kind='first_confirm') as confirmed from requests where id=${id}`;
   const [state, msgRows, candRows] = await Promise.all([
     getRequestState(sql, id),
     sql`select id, org_id, direction, body, created_at from messages where request_id = ${id} order by id`,
     sql`select org_id, distance_m, ring, pinged_at, replied_at, reply::text as reply
         from request_candidates where request_id = ${id} and pinged_at is not null
-        order by pinged_at, distance_m`,
+        order by pinged_at, distance_m, org_id`,
   ]);
   const labels = new Map<string, string>();
   const shops: LiveShop[] = candRows.map((c, i) => {
@@ -114,5 +120,14 @@ export async function liveFeed(
       });
     }
   }
-  return { state, messages, shops, recent };
+  return {
+    state,
+    messages,
+    shops,
+    recent,
+    speed: own.clock_speed,
+    scenario: own.sim_scenario,
+    failure: timing?.fail_reason,
+    firstConfirm: timing?.confirmed?.toISOString() ?? null,
+  };
 }

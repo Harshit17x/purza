@@ -15,6 +15,12 @@ export function useRequestStream(requestId: string | null | undefined) {
     queryKey: ["request", requestId ?? ""],
     queryFn: () => fetchRequestState(requestId!),
     enabled: Boolean(requestId),
+    refetchInterval: (q) =>
+      process.env.NEXT_PUBLIC_USE_MOCKS === "1" ||
+      ["done", "failed", "cancelled"].includes(q.state.data?.request.status ?? "")
+        ? false
+        : 2000,
+    retry: 1,
   });
 
   useEffect(() => {
@@ -35,7 +41,7 @@ export function useRequestStream(requestId: string | null | undefined) {
 
   const currentRing: Ring | null = useMemo(() => {
     if (escalatedRing) return escalatedRing;
-    const candidates = query.data?.candidates ?? [];
+    const candidates = query.data?.candidates.filter((c) => c.pingedAt) ?? [];
     if (candidates.length === 0) return null;
     return candidates.reduce<Ring>((max, c) => (c.ring > max ? c.ring : max), 1);
   }, [escalatedRing, query.data?.candidates]);
@@ -48,6 +54,7 @@ export function useRequestStream(requestId: string | null | undefined) {
     fulfilment: query.data?.fulfilment ?? null,
     currentRing,
     lastEvent,
+    updatedAt: query.dataUpdatedAt,
     isLoading: query.isLoading,
     isError: query.isError,
     error: query.error ?? null,

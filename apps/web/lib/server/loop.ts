@@ -14,6 +14,7 @@ import {
   type LoopCandidate,
 } from "@purza/core";
 import type {
+  AcceptOfferBody,
   CandidateReply,
   FulfilmentMode,
   MissingQuestion,
@@ -23,7 +24,8 @@ import type {
 } from "@purza/shared";
 import type { Db, Sql } from "@/lib/db/client";
 import { insertCandidates } from "@/lib/db/create-request";
-import { logInbound, send } from "./channels";
+import { getNormaliser } from "./engine";
+import { flushMessages, logInbound, send } from "./channels";
 import { emit, type EventSpec } from "./events";
 
 /**
@@ -107,7 +109,8 @@ const scenarioNow = (r: ReqRow, now: Date) =>
 const partLabelOf = (r: ReqRow) =>
   r.part_label ?? r.parsed?.designation ?? r.parsed?.family.replace(/_/g, " ") ?? "part";
 
-const rupees = (paise: number) => `₹${Math.round(paise / 100).toLocaleString("en-IN")}`;
+const rupees = (paise: number) =>
+  `₹${(paise / 100).toLocaleString("en-IN", { minimumFractionDigits: paise % 100 ? 2 : 0 })}`;
 
 // ─── Outreach ───────────────────────────────────────────────────────────────
 
@@ -130,7 +133,7 @@ export async function startRequest(sql: Sql, id: string, status: string, now = n
 async function greetBuyer(sql: Sql, id: string, now: Date) {
   const [r] = await sql`
     select r.status::text as status, r.parsed, r.missing_questions, p.label,
-           (select count(*)::int from request_candidates c where c.request_id = r.id) as n
+           (select count(*)::int from request_candidates c where c.request_id = r.id and c.ring=1) as n
     from requests r left join parts p on p.id = r.canonical_part_id where r.id = ${id}`;
   if (!r) return;
   const ref = shortRef(id);
@@ -147,9 +150,12 @@ async function greetBuyer(sql: Sql, id: string, now: Date) {
 }
 
 /** Inline buttons. Callback data stays under Telegram's 64-byte limit. */
-const pingButtons = (requestId: string) => [
+const pingButtons = (requestId: string, r: ReqRow) => [
   [
-    { label: "✅ Have it", data: `rep:${requestId}:1` },
+    {
+      label: `✅ Have ${r.parsed?.qty ?? 1} × ${r.parsed?.brandPref ?? ""} ${r.parsed?.designation ?? "requested part"}`,
+      data: `rep:${requestId}:1`,
+    },
     { label: "❌ Don't have", data: `rep:${requestId}:2` },
   ],
 ];
@@ -179,6 +185,9 @@ export async function advance(sql: Sql, requestId: string, now = new Date()): Pr
       { n: number },
     ];
 
+    const primary = rows
+      .filter((row) => row.ring === 1)
+      .sort((a, b) => b.p_has - a.p_has || String(a.org_id).localeCompare(b.org_id))[0]?.org_id;
     const specs: EventSpec[] = [];
     let ring = r.current_ring;
     const ref = shortRef(requestId);
@@ -231,7 +240,13 @@ export async function advance(sql: Sql, requestId: string, now = new Date()): Pr
           specs.push({ type: "ring.escalated", ring, candidatesAdded: action.orgIds.length });
       }
       const text = pingText({
-        partLabel: partLabelOf(r),
+        partLabel: [
+          r.parsed?.brandPref,
+          partLabelOf(r),
+          r.parsed?.acceptsUsed ? "· used OK" : "· new only",
+        ]
+          .filter(Boolean)
+          .join(" "),
         qty: r.parsed?.qty ?? 1,
         areaLabel: r.buyer_area,
         urgency: r.urgency,
@@ -239,14 +254,23 @@ export async function advance(sql: Sql, requestId: string, now = new Date()): Pr
         ref,
       });
       for (const orgId of action.orgIds) {
-        await send(tx, { requestId, orgId, text, buttons: pingButtons(requestId) }, now);
+        await send(tx, { requestId, orgId, text, buttons: pingButtons(requestId, r) }, now);
         specs.push({ type: "candidate.pinged", orgId });
         const c = info.get(orgId)!;
-        if (c.contact_via === "sim") {
-          const plan = planSimReply(
-            { requestId, orgId, type: c.type, pHas: c.p_has, ring: c.ring },
-            r.sim_scenario ?? "hingna-bearing",
-          );
+        if (r.sim_scenario || c.contact_via === "sim") {
+          const plan =
+            r.sim_scenario && r.sim_scenario !== "no-reply-escalation" && orgId === primary
+              ? {
+                  delaySec: 25,
+                  text:
+                    r.sim_scenario === "equivalent-only"
+                      ? "NBC 12 pcs hai ₹365"
+                      : "SKF 12 pcs hai ₹420",
+                }
+              : planSimReply(
+                  { requestId, orgId, type: c.type, pHas: c.p_has, ring: c.ring },
+                  r.sim_scenario ?? "hingna-bearing",
+                );
           if (plan) {
             const due = new Date(now.getTime() + (plan.delaySec * 1000) / r.clock_speed);
             await tx`
@@ -263,7 +287,7 @@ export async function advance(sql: Sql, requestId: string, now = new Date()): Pr
 
 // ─── Supplier replies ───────────────────────────────────────────────────────
 
-export type ReplyOutcome = "offer" | "declined" | "unreadable" | "handover" | "ignored";
+export type ReplyOutcome = "offer" | "partial" | "declined" | "unreadable" | "handover" | "ignored";
 
 /** A supplier's message about a request: a stock answer, a price, or the handover code. */
 export async function recordReply(
@@ -289,7 +313,7 @@ export async function recordReply(
     const r = await lockRequest(tx, requestId);
     if (!r) return fail("not_found", `No request ${requestId}`);
     const [c] = await tx`
-      select c.pinged_at, c.reply::text as reply, c.distance_m, o.trust_score
+      select c.pinged_at, c.replied_at,c.reply::text as reply, c.distance_m, o.trust_score
       from request_candidates c join orgs o on o.id = c.org_id
       where c.request_id = ${requestId} and c.org_id = ${orgId}`;
     if (!c?.pinged_at) return fail("not_found", `${orgId} was not asked about ${requestId}`);
@@ -301,17 +325,43 @@ export async function recordReply(
       return { ok: true, outcome: "ignored" };
     }
     const [existing] = await tx`
-      select id from offers where request_id = ${requestId} and org_id = ${orgId}`;
-    if (existing) return { ok: true, outcome: "ignored" };
+      select id, part_label, part_tier, condition, price_paise from offers where request_id = ${requestId} and org_id = ${orgId} and status='open'`;
 
     const reply = parseSupplierReply(text, { designation: r.parsed?.designation });
-    if (!reply) {
+    const parsed = r.parsed;
+    const wantQty = parsed?.qty ?? 1;
+    const marking = getNormaliser().parse(text);
+    const wrongPart =
+      marking.kind === "match" &&
+      parsed?.canonicalPartId &&
+      marking.partId !== parsed.canonicalPartId;
+    // A first reply containing just a number does not confirm the requested brand.
+    const priceOnly =
+      !existing &&
+      !c.replied_at &&
+      parsed?.brandPref &&
+      reply?.kind === "price" &&
+      !reply.brand &&
+      !reply.qty &&
+      !/(?:\b(?:yes|have|hai|haan|available|stock)\b|हाँ|है|आहे)/i.test(text);
+    const condition = reply?.condition ?? existing?.condition ?? "new";
+    const tier = reply?.brand
+      ? tierFor(reply.brand, parsed?.brandPref)
+      : (existing?.part_tier ?? "exact");
+    if (
+      !reply ||
+      priceOnly ||
+      (reply.kind !== "dont_have" &&
+        (wrongPart ||
+          (!parsed?.acceptsEquivalent && tier !== "exact") ||
+          (!parsed?.acceptsUsed && condition !== "new")))
+    ) {
       await send(
         tx,
         {
           requestId,
           orgId,
-          text: `Sorry, I couldn't read that for ${ref}. Reply 1 = have it, 2 = don't have, or your price, e.g. 450.`,
+          text: `Please confirm ${wantQty} × ${parsed?.brandPref ?? ""} ${partLabelOf(r)} ${parsed?.acceptsUsed ? "" : "(new only)"} for ${ref}. Reply 1 for this exact request or 2 to decline.`,
         },
         now,
       );
@@ -319,14 +369,40 @@ export async function recordReply(
     }
 
     const specs: EventSpec[] = [];
+    const [current] =
+      await tx`select qty from inventory where org_id=${orgId} and part_id=${parsed?.canonicalPartId ?? null} and published and qty>0 order by confirmed_at desc limit 1`;
+    const available = reply.qty ?? current?.qty;
+    // A partial reply retains its timestamp and no confirmation. Price alone cannot resolve it.
+    const needsQuantity =
+      !!c.replied_at && !c.reply && reply.qty === undefined && reply.kind === "price";
+    const partial =
+      reply.kind !== "dont_have" && (needsQuantity || (available != null && available < wantQty));
     await tx`
-      update request_candidates set reply = ${reply.kind}, replied_at = ${now}
+      update request_candidates set reply = ${partial ? null : reply.kind}, replied_at = coalesce(replied_at,${now})
       where request_id = ${requestId} and org_id = ${orgId}`;
     specs.push({ type: "candidate.replied", orgId });
     await kpi(tx, requestId, "first_reply", now, basisOf(r));
 
-    // Every reply teaches the stock table: "have" confirms stock now, "don't have" empties it.
-    await learnStock(tx, orgId, r.parsed?.canonicalPartId, reply, text, now);
+    if (existing && (partial || reply.kind === "dont_have")) {
+      await tx`update offers set status='released' where id=${existing.id}`;
+      await tx`update requests set status='searching', updated_at=${now} where id=${requestId} and not exists(select 1 from offers where request_id=${requestId} and status='open')`;
+      specs.push({ type: "offer.released", offerId: existing.id }, { type: "request.updated" });
+    }
+    if (partial) {
+      await send(
+        tx,
+        {
+          requestId,
+          orgId,
+          text: `${needsQuantity ? "Quantity still missing" : `Only ${available} of ${wantQty}`} for ${ref}. Can you supply the full quantity? Reply with the quantity in pcs or 2 to decline.`,
+        },
+        now,
+      );
+      await emit(tx, requestId, specs, now);
+      return { ok: true, outcome: "partial" };
+    }
+    if (!existing || reply.kind === "dont_have" || reply.qty !== undefined)
+      await learnStock(tx, orgId, parsed?.canonicalPartId, reply, text, now);
 
     if (reply.kind === "dont_have") {
       await send(tx, { requestId, orgId, text: `Thanks for letting us know (${ref}).` }, now);
@@ -334,16 +410,20 @@ export async function recordReply(
       return { ok: true, outcome: "declined" };
     }
 
-    const wantQty = r.parsed?.qty ?? 1;
-    const label = reply.brand ? `${reply.brand} ${partLabelOf(r)}` : partLabelOf(r);
-    const offerId = `off_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`;
+    const label = reply.brand
+      ? `${reply.brand} ${partLabelOf(r)}`
+      : (existing?.part_label ?? [parsed?.brandPref, partLabelOf(r)].filter(Boolean).join(" "));
+    const quote = reply.pricePaise ?? (existing?.price_paise ? Number(existing.price_paise) : null);
+    const offerId = existing?.id ?? `off_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`;
     const etaMin = etaMinFor(c.distance_m);
     await tx`
       insert into offers (id, request_id, org_id, part_id, part_tier, part_label, qty, price_paise,
                           condition, eta_min, score, status, created_at)
       values (${offerId}, ${requestId}, ${orgId}, ${r.parsed?.canonicalPartId ?? null},
-              ${tierFor(reply.brand, r.parsed?.brandPref)}, ${label}, ${Math.min(wantQty, reply.qty ?? wantQty)},
-              ${reply.pricePaise ?? null}, ${reply.condition ?? "new"}, ${etaMin}, 0, 'open', ${now})`;
+              ${tier}, ${label}, ${wantQty},
+              ${quote}, ${condition}, ${etaMin}, 0, 'open', ${now})
+      on conflict(id) do update set price_paise=excluded.price_paise, condition=excluded.condition,
+        part_tier=excluded.part_tier, part_label=excluded.part_label`;
 
     // Re-score every open offer: price fit is relative to the cheapest.
     const open = await tx`
@@ -371,10 +451,16 @@ export async function recordReply(
     specs.push({ type: "offer.created", offerId });
     await kpi(tx, requestId, "first_confirm", now, basisOf(r));
 
-    const price = reply.pricePaise ? `${rupees(reply.pricePaise)} each` : "price on request";
+    const price = quote
+      ? `${rupees(quote)} each · ${rupees(quote * wantQty)} total`
+      : "price on request";
     await send(
       tx,
-      { requestId, orgId, text: `Got it — your offer for ${ref} is with the buyer.` },
+      {
+        requestId,
+        orgId,
+        text: `Got it — your offer for ${ref} is with the buyer. Send a new unit price to update it.`,
+      },
       now,
     );
     await send(
@@ -382,8 +468,17 @@ export async function recordReply(
       {
         requestId,
         orgId: null,
-        buttons: [[{ label: `✅ Accept ${label} · ${price}`, data: `acc:${offerId}` }]],
-        text: `New offer for ${ref}: ${label}, ${price}, about ${etaMin} min away (${c.distance_m >= 1000 ? `${(c.distance_m / 1000).toFixed(1)} km` : `${c.distance_m} m`}).`,
+        buttons: [
+          [
+            quote
+              ? {
+                  label: `${tier === "exact" ? "✅ Accept" : "Review alternative"} ${label} · ${price}`,
+                  data: `${tier === "exact" ? "acc" : "rev"}:${offerId}:${quote}`,
+                }
+              : { label: "Ask for price", data: `ask:${offerId}` },
+          ],
+        ],
+        text: `${existing ? "Updated" : "New"} offer for ${ref}: ${wantQty} × ${label} (${condition}, ${tier}), ${price}, about ${etaMin} min away (${c.distance_m >= 1000 ? `${(c.distance_m / 1000).toFixed(1)} km` : `${c.distance_m} m`}).`,
       },
       now,
     );
@@ -406,10 +501,42 @@ async function learnStock(
              where org_id = ${orgId} and part_id = ${partId} and published`;
     return;
   }
+  if (reply.qty === undefined) {
+    const known =
+      await db`update inventory set confirmed_at=${now} where org_id=${orgId} and part_id=${partId} and published and qty>0 returning qty`;
+    if (known.length) return;
+  }
   await db`update inventory set published = false where org_id = ${orgId} and part_id = ${partId} and published`;
   await db`
     insert into inventory (org_id, part_id, raw_text, qty, source, confidence, confirmed_at, published, created_at)
     values (${orgId}, ${partId}, ${text}, ${reply.qty ?? null}, 'confirmed_reply', 0.95, ${now}, true, ${now})`;
+}
+
+/** Confirmed availability without a price. The next supplier reply updates the same offer. */
+export async function requestPrice(
+  sql: Sql,
+  offerId: string,
+  chat?: string,
+  now = new Date(),
+): Promise<LoopResult> {
+  return sql.begin(async (tx): Promise<LoopResult> => {
+    const [offer] =
+      await tx`select f.org_id,f.request_id,r.buyer_chat_id,r.is_demo,r.sim_scenario,r.clock_speed
+    from offers f join requests r on r.id=f.request_id
+    where f.id=${offerId} and f.status='open' and f.price_paise is null and r.status='offers' for update of r`;
+    if (!offer || (chat ? offer.buyer_chat_id !== chat : !offer.is_demo || !offer.sim_scenario))
+      return fail("conflict", "This quote has changed.");
+    const requestId = offer.request_id,
+      orgId = offer.org_id;
+    const text = `Please send your price per piece for ${shortRef(requestId)}.`;
+    const [recent] =
+      await tx`select id from messages where request_id=${requestId} and org_id=${orgId} and body=${text} and created_at>${new Date(+now - 60000)}`;
+    if (recent) return { ok: true };
+    await send(tx, { requestId, orgId, text }, now);
+    if (offer.sim_scenario)
+      await tx`insert into sim_inbox(request_id,org_id,body,due_at) values(${requestId},${orgId},'₹410',${new Date(+now + 30000 / offer.clock_speed)})`;
+    return { ok: true };
+  });
 }
 
 // ─── Buyer decisions ────────────────────────────────────────────────────────
@@ -420,6 +547,7 @@ export async function acceptOffer(
   offerId: string,
   mode: FulfilmentMode,
   now = new Date(),
+  terms: Omit<AcceptOfferBody, "mode"> = {},
 ): Promise<LoopResult<{ requestId: string }>> {
   return sql.begin(async (tx): Promise<LoopResult<{ requestId: string }>> => {
     const [o] = await tx`select request_id from offers where id = ${offerId}`;
@@ -427,7 +555,7 @@ export async function acceptOffer(
     const requestId = o.request_id as string;
     const r = await lockRequest(tx, requestId);
     const [offer] = await tx`
-      select f.status::text as status, f.org_id, f.part_label, f.price_paise::float8 as price,
+      select f.status::text as status, f.org_id, f.part_label, f.part_id, f.qty, f.condition, f.part_tier, f.price_paise::float8 as price,
              c.distance_m, org.name, org.address_label, org.contact_via::text as contact_via
       from offers f
       join request_candidates c on c.request_id = f.request_id and c.org_id = f.org_id
@@ -438,6 +566,29 @@ export async function acceptOffer(
       return fail("conflict", `Offer ${offerId} is ${offer.status}; request is ${r.status}`);
     }
 
+    if (!(offer.price > 0)) return fail("conflict", "Ask the supplier for a unit price first.");
+    if (terms.expectedPricePaise !== undefined && terms.expectedPricePaise !== offer.price)
+      return fail("conflict", "The price has changed. Review the latest quote.");
+    if (offer.part_tier !== "exact" && !terms.reviewed)
+      return fail("conflict", "Review the alternative brand before accepting.");
+
+    if (
+      offer.qty !== (r.parsed?.qty ?? 1) ||
+      offer.part_id !== (r.parsed?.canonicalPartId ?? null) ||
+      (!r.parsed?.acceptsUsed && offer.condition !== "new") ||
+      (!r.parsed?.acceptsEquivalent && offer.part_tier !== "exact")
+    )
+      return fail("conflict", "Offer no longer matches your request");
+    // Lock the current stock before counting outstanding reservations across requests.
+    const [stock] =
+      await tx`select qty from inventory where org_id=${offer.org_id} and part_id=${offer.part_id} and published order by confirmed_at desc limit 1 for update`;
+    if (stock?.qty != null) {
+      const [held] =
+        await tx`select coalesce(sum(o.qty),0)::int as qty from offers o join requests r on r.id=o.request_id
+        where o.org_id=${offer.org_id} and o.part_id=${offer.part_id} and o.status='accepted' and r.status='fulfilling'`;
+      if (stock.qty - held!.qty < offer.qty)
+        return fail("conflict", "Stock changed. Choose a different offer.");
+    }
     await tx`update offers set status = 'accepted', accepted_at = ${now} where id = ${offerId}`;
     const released = await tx`
       update offers set status = 'released'
@@ -478,7 +629,7 @@ export async function acceptOffer(
     );
     // Simulated shops have no phone: they "arrive" and type the code themselves. In a scripted run
     // that takes the real ETA on the scenario clock; on a live chat, 90 s so a demo doesn't stall.
-    if (offer.contact_via === "sim") {
+    if (r.sim_scenario || offer.contact_via === "sim") {
       const due = new Date(
         now.getTime() + (r.sim_scenario ? (etaMin * MIN) / r.clock_speed : SIM_HANDOVER_MS),
       );
@@ -521,7 +672,7 @@ export async function confirmHandover(
   return sql.begin(async (tx): Promise<LoopResult> => {
     const r = await lockRequest(tx, requestId);
     const [f] = await tx`
-      select f.offer_id, f.status::text as status, f.otp_hash, f.otp_attempts, o.org_id
+      select f.offer_id, f.status::text as status, f.otp_hash, f.otp_attempts, o.org_id, o.part_id,o.qty
       from fulfilments f join offers o on o.id = f.offer_id
       where f.request_id = ${requestId} for update of f`;
     if (!r || !f) return fail("not_found", `No handover pending for ${requestId}`);
@@ -535,6 +686,8 @@ export async function confirmHandover(
     await tx`
       update fulfilments set status = 'delivered', delivered_at = ${now}, updated_at = ${now}
       where offer_id = ${f.offer_id}`;
+    await tx`update inventory set qty=greatest(0,qty-${f.qty}), confirmed_at=${now}
+        where org_id=${f.org_id} and part_id=${f.part_id} and published and qty is not null`;
     await tx`update requests set status = 'done', updated_at = ${now} where id = ${requestId}`;
     await tx`
       update orgs set fills = fills + 1, trust_score = least(1, trust_score + 0.02), updated_at = ${now}
@@ -625,15 +778,18 @@ export async function deliverSimReplies(
   requestId?: string,
 ): Promise<number> {
   const due = await sql`
-    update sim_inbox set delivered_at = ${now}
+    update sim_inbox set due_at = ${new Date(now.getTime() + 60000)}
     where id in (
       select id from sim_inbox
       where delivered_at is null and due_at <= ${now}
         ${requestId ? sql`and request_id = ${requestId}` : sql``}
       order by due_at, id
       for update skip locked)
-    returning request_id, org_id, body`;
-  for (const m of due) await recordReply(sql, m.request_id, m.org_id, m.body, now);
+    returning id,request_id, org_id, body`;
+  for (const m of due) {
+    const result = await recordReply(sql, m.request_id, m.org_id, m.body, now);
+    if (result.ok) await sql`update sim_inbox set delivered_at=${now} where id=${m.id}`;
+  }
   return due.length;
 }
 
@@ -648,5 +804,6 @@ export async function tick(sql: Sql, now = new Date(), requestId?: string) {
     where status in ('searching', 'offers') ${requestId ? sql`and id = ${requestId}` : sql``}
     order by created_at limit 200`;
   for (const r of open) await advance(sql, r.id, now);
+  await flushMessages(sql);
   return { replies, advanced: open.length };
 }

@@ -36,8 +36,24 @@ export function LocaleProvider({
   children: ReactNode;
   initialLocale?: Locale;
 }) {
-  const [locale, setLocale] = useState<Locale>(initialLocale);
+  const [locale, update] = useState<Locale>(initialLocale);
 
+  const setLocale = (next: Locale) => {
+    update(next);
+    try {
+      localStorage.setItem("purza-language", next);
+    } catch {
+      /* Storage disabled. Keep the current choice in memory. */
+    }
+  };
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("purza-language");
+      if (saved === "en" || saved === "hi" || saved === "mr") update(saved);
+    } catch {
+      /* Keep the initial locale. */
+    }
+  }, []);
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);

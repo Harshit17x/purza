@@ -39,6 +39,21 @@ export function parseSupplierReply(
 ): SupplierReply | null {
   let t = text.toLowerCase().normalize("NFC").trim();
   if (!t) return null;
+  if (
+    NO.some((re) => re.test(t)) ||
+    /\b(?:unavailable|sold out|don't have|dont have|not in stock)\b/.test(t)
+  )
+    return { kind: "dont_have" };
+  // Reject an explicitly different marking before extracting a price or inferring stock.
+  const clean = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[ ×*-]/g, (x) => (x === "×" || x === "*" ? "x" : ""))
+      .replace(/2z$/, "zz");
+  const marking = t.match(
+    /\b(?:\d{4,5}[ -]?(?:2rs1?|zz|2z|rs|open)|[abc][ -]?\d{2,3}|\d{1,3}(?:\s*[x×*]\s*\d{1,3}){2})\b/g,
+  );
+  if (opts.designation && marking?.some((m) => clean(m) !== clean(opts.designation!))) return null;
   // The part number itself is not a price: drop it and anything that looks like a dimension.
   if (opts.designation) {
     const digits = opts.designation.replace(/[^0-9]/g, "");
@@ -47,7 +62,7 @@ export function parseSupplierReply(
   t = t.replace(/\b\d+\s*[x×*]\s*\d+(\s*[x×*]\s*\d+)?\b/g, " ");
 
   const out: Partial<SupplierReply> = {};
-  const qtyM = /(\d{1,4})\s*(?:pcs?|nos?\.?|pieces?|qty|piece)\b/.exec(t);
+  const qtyM = /(?:only\s+)?(\d{1,4})\s*(?:pcs?|nos?\.?|pieces?|qty|piece|available|nag)\b/.exec(t);
   if (qtyM) {
     out.qty = Number(qtyM[1]);
     t = t.replace(qtyM[0], " ");
@@ -68,12 +83,13 @@ export function parseSupplierReply(
   }
   // A bare number on its own (other than the 1/2 menu answers) is a price.
   if (price === undefined) {
-    const bare = /^\s*(\d{2,6})(?:\.\d{1,2})?\s*$/.exec(t) ?? /\bhai\s+(\d{2,6})\b/.exec(t);
+    const bare =
+      /^\s*(\d{2,6}(?:\.\d{1,2})?)\s*$/.exec(t) ?? /\bhai\s+(\d{2,6}(?:\.\d{1,2})?)\b/.exec(t);
     if (bare) price = Number(bare[1]);
   }
 
   const says = (res: RegExp[]) => res.some((re) => re.test(t));
-  if (says(NO) && price === undefined) return { kind: "dont_have" };
+  if (out.qty === 0) return { kind: "dont_have" };
   if (price !== undefined && price > 0) {
     return { ...out, kind: "price", pricePaise: Math.round(price * 100) } as SupplierReply;
   }

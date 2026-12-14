@@ -46,7 +46,7 @@ describe("kpis", () => {
     KpiSnapshot.parse(snap);
     const m = snap.metrics;
     expect(m.ttfc).toMatchObject({ value: 450, n: 2, basis: "measured", target: 600 }); // 5 and 10 min
-    expect(m.partInHand).toMatchObject({ value: 30, n: 1 });
+    expect(m.partInHand).toMatchObject({ value: 40, n: 1 });
     expect(m.matchRate).toMatchObject({ value: 0.667, n: 3 });
     expect(m.responseRate).toMatchObject({ value: 0.5, n: 4 });
     expect(m.medianReply).toMatchObject({ value: 180, n: 2 }); // 2 and 4 min

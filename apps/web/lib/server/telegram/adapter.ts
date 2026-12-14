@@ -6,13 +6,19 @@ import { chatsOf } from "./links";
 export const telegramAdapter: ChannelAdapter = {
   name: "telegram",
   async deliver(db, msg) {
-    let orgId = msg.orgId;
-    const role = orgId ? "supplier" : "buyer";
+    const orgId = msg.orgId;
     if (!orgId) {
-      const [r] = await db`select buyer_org_id from requests where id = ${msg.requestId}`;
-      orgId = (r?.buyer_org_id as string | undefined) ?? null;
+      const [r] =
+        await db`select buyer_org_id,buyer_chat_id from requests where id = ${msg.requestId}`;
+      if (r?.buyer_chat_id) {
+        if ((await chatsOf(db, r.buyer_org_id, "buyer")).includes(r.buyer_chat_id))
+          await sendText(r.buyer_chat_id, msg.text, msg.buttons);
+        return;
+      }
+      // Web-started requests have no originating chat.
+      return;
     }
-    if (!orgId) return;
-    for (const chat of await chatsOf(db, orgId, role)) await sendText(chat, msg.text, msg.buttons);
+    for (const chat of await chatsOf(db, orgId, "supplier"))
+      await sendText(chat, msg.text, msg.buttons);
   },
 };

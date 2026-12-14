@@ -259,6 +259,15 @@ async function fromExtraction(
 }
 
 export async function parseText(text: string, deps: IntakeDeps): Promise<IntakeResult> {
+  const parts = text
+    .split(/\s+(?:and|aur|&|\+|और|आणि)\s+|[,;\n]/i)
+    .map((s) => s.trim())
+    .filter((s) => deps.normaliser.parse(s).kind === "match");
+  if (parts.length > 1)
+    return {
+      ...unidentified(text),
+      question: { id: "q_part", text: "Which part should we search for first?", choices: parts },
+    };
   const ruled = fromDesignation(deps.normaliser.parse(text), text, deps, "rules");
   if (ruled) return ruled;
   if (deps.text) {
@@ -364,6 +373,7 @@ export async function resolveAnswer(
   deps: IntakeDeps,
 ): Promise<IntakeResult> {
   const choice = pickChoice(q, answer);
+  if (q.id === "q_part") return parseText(choice ?? answer, deps);
   const [, kind = "", base = ""] = /^q_([a-z]+)_?(.*)$/.exec(q.id) ?? [];
   const attempt = async (designationText: string): Promise<IntakeResult> => {
     const r = fromDesignation(deps.normaliser.parse(designationText), originalText, deps, "rules");

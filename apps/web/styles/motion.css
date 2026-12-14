@@ -1,0 +1,391 @@
+@layer components {
+  @keyframes wipe-in {
+    0% {
+      clip-path: inset(0 82% 0 0);
+    }
+    100% {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes surface {
+    from {
+      opacity: 0;
+      transform: translateY(22px) scale(0.99);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes unfold {
+    0% {
+      opacity: 0;
+      transform: scale(0.97) translateY(13px);
+    }
+    65% {
+      opacity: 1;
+      transform: scale(1.004) translateY(0);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  .route-enter > main:not(:has(.hero)) {
+    animation: surface 0.38s var(--ease-out-expo);
+  }
+  .route-enter > main:not(:has(.hero)):before {
+    content: "";
+    display: block;
+    position: fixed;
+    top: 0;
+    inset-inline: 0;
+    z-index: 40;
+    pointer-events: none;
+    height: 4px;
+    background: linear-gradient(
+      90deg,
+      var(--flame) 0% 25%,
+      var(--lemon) 25% 50%,
+      var(--violet) 50% 75%,
+      var(--acid) 75%
+    );
+    animation:
+      wipe-in 0.45s 0.05s both,
+      fade-strip 0.35s 0.48s forwards;
+  }
+  @keyframes fade-strip {
+    to {
+      opacity: 0;
+    }
+  }
+  .view-step,
+  .work .notice,
+  .replay .notice,
+  .finder .prompt,
+  .work details[open] > .stack,
+  .quote {
+    animation: unfold 0.48s var(--ease-out-expo) both;
+  }
+  .quote + .quote {
+    animation-delay: 0.07s;
+  }
+  .panel,
+  .quote {
+    transition:
+      border-color 0.23s,
+      box-shadow 0.23s;
+  }
+  .panel:focus-within,
+  .quote:hover {
+    border-color: var(--violet);
+  }
+  .work .work-head h1,
+  .live-ui h1 {
+    font: 820 clamp(38px, 4.8vw, 72px)/1.02 var(--font-poster);
+    letter-spacing: -0.045em;
+  }
+  .live-ui h1 {
+    font-size: clamp(34px, 3.8vw, 58px);
+  }
+  .display > .glyph {
+    display: inline-block;
+    width: 0.85em;
+    margin-left: 0.2em;
+    vertical-align: baseline;
+    animation: pop-spin 0.75s 0.15s var(--bounce) both;
+    color: var(--flame);
+  }
+  .work[data-role="buyer"] .display > .glyph {
+    color: var(--violet);
+  }
+  @keyframes pop-spin {
+    from {
+      transform: scale(0.5) rotate(-100deg);
+    }
+    to {
+      transform: rotate(9deg);
+    }
+  }
+  .work .role-switch {
+    background: var(--lilac);
+    border-radius: 30px;
+    padding: 5px;
+    gap: 0;
+  }
+  .work .role-switch a {
+    border-radius: 30px;
+    transition: 0.28s;
+  }
+  .work .role-switch a[aria-current] {
+    background: var(--black);
+    color: white;
+  }
+  .work .flow-track li[data-on="true"] span {
+    animation: sticker 0.55s var(--bounce) both;
+  }
+  .work .flow-track li[data-on="true"]:not(:last-child):after {
+    background: var(--violet);
+    animation: wipe-in 0.4s ease-out both;
+  }
+  .work .inventory {
+    background: var(--lemon);
+    border: none;
+    box-shadow: none;
+  }
+  .work .inventory small,
+  .work .inventory p,
+  .work .inventory .text-link,
+  .work .inventory h3 svg {
+    color: var(--black);
+  }
+  .inventory .shelf {
+    border-color: #1c1a2340;
+  }
+  .work .fineprint {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--lilac);
+    border: none;
+  }
+  .fineprint .ribbon {
+    position: absolute;
+    z-index: -1;
+    width: min(38%, 175px);
+    height: auto;
+    bottom: 10px;
+    right: 16px;
+    color: var(--violet);
+    transform: rotate(-32deg);
+    opacity: 0.35;
+  }
+  .work .fineprint p,
+  .work .fineprint small,
+  .work .fineprint .eyebrow {
+    color: var(--black);
+  }
+  .work .inventory .go {
+    background: var(--black);
+  }
+  .quote:has(input[type="checkbox"]) {
+    background: #fff2cf;
+    border-color: #f9d897;
+  }
+  .quote:first-of-type:not(:has(input)) {
+    background: #f2ffe3;
+    border-color: #b0d591;
+  }
+  .work .otp {
+    font-family: var(--font-poster);
+    font-weight: 800;
+    background: var(--acid);
+    color: var(--black);
+    border: 0;
+  }
+  .work .text-link:hover {
+    text-decoration: none;
+  }
+  .work summary,
+  .demo-panels summary {
+    border-radius: 10px;
+    background: #f4efff;
+    padding: 12px;
+    color: var(--purple);
+  }
+  .parser-grid .panel {
+    box-shadow: 7px 7px 0 var(--black);
+    border: 2px solid var(--black);
+    transform: rotate(1deg);
+    transition: 0.5s var(--bounce);
+  }
+  .parser-grid .panel:focus-within,
+  .parser-grid .panel:hover {
+    transform: rotate(0) translateY(-4px);
+    box-shadow: 7px 9px 0 var(--violet);
+  }
+  .parser-section {
+    background: var(--milk);
+    border-bottom: 1px solid #2d1d3533;
+  }
+  .parser-grid .eyebrow {
+    color: var(--black);
+    padding: 5px 10px;
+    background: var(--acid);
+    width: fit-content;
+    transform: rotate(-3deg);
+    margin: 0 0 22px;
+  }
+  .parser-grid .glyph {
+    color: var(--flame);
+    vertical-align: middle;
+    width: 0.92em;
+  }
+  .recap {
+    border-radius: 20px;
+    background: var(--pink);
+    color: var(--black);
+    padding: 20px 25px;
+    isolation: isolate;
+    overflow: hidden;
+    transition: background 0.35s;
+    animation: unfold 0.65s var(--ease-out-expo);
+  }
+  .replay .recap {
+    margin-bottom: 14px;
+  }
+  .recap[data-frame="1"] {
+    background: var(--acid);
+  }
+  .recap[data-frame="2"] {
+    background: var(--lemon);
+  }
+  .recap nav,
+  .recap-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .recap nav button {
+    flex: 1;
+    height: 22px;
+    position: relative;
+  }
+  .recap nav button:before {
+    content: "";
+    position: absolute;
+    inset: 9px 0;
+    background: #14121733;
+    border-radius: 4px;
+  }
+  .recap nav button[aria-pressed="true"]:before {
+    background: var(--black);
+    animation: wipe-in 0.41s ease-out both;
+  }
+  .recap-page {
+    display: grid;
+    position: relative;
+    align-content: center;
+    min-height: 181px;
+  }
+  .recap-page b {
+    text-transform: uppercase;
+    font: 600 12px/1.4 var(--font-mono);
+    letter-spacing: 1px;
+  }
+  .recap-page strong {
+    font: 870 clamp(54px, 6.2vw, 97px)/1.15 var(--font-poster);
+    letter-spacing: -0.075em;
+    overflow-wrap: anywhere;
+  }
+  .recap-page > span {
+    font: 650 20px var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  .recap-controls {
+    justify-content: flex-end;
+    font: 600 12px var(--font-mono);
+  }
+  .recap-controls button {
+    border: 1px solid var(--black);
+    border-radius: 100%;
+    padding: 7px;
+    transition: 0.2s;
+  }
+  .recap-controls button:hover {
+    background: var(--black);
+    color: white;
+  }
+  .recap-art {
+    position: absolute;
+    inset: 8% 4% 6% auto;
+    width: 31%;
+    pointer-events: none;
+    z-index: -1;
+    animation: pop-spin 0.8s var(--bounce) both;
+  }
+  .recap-art svg {
+    height: 100%;
+    width: 100%;
+    color: var(--violet);
+    animation: drift 3.5s ease-in-out infinite alternate;
+  }
+  .recap-art .burst {
+    color: var(--lemon);
+  }
+  .live-ui .operator-filter select {
+    background: white;
+    color: var(--black);
+    border-radius: 22px;
+    font-weight: 600;
+    padding-inline: 16px;
+  }
+  .live-ui .pop-lg {
+    box-shadow: 0 5px 15px #47268f0a;
+  }
+  .live-ui .pop-lg header {
+    background: #ece5ff;
+  }
+  .live-ui .pop.bg-ink {
+    background: var(--lilac);
+  }
+  .live-ui .pop.bg-ink > div:nth-child(3) {
+    background: var(--acid);
+  }
+  .live-ui .pop.bg-ink > div:nth-child(4) {
+    background: var(--lemon);
+  }
+  .demo-panels .panel:nth-child(2) {
+    background: #eee6ff;
+  }
+  .demo-panels .panel:nth-child(3) {
+    background: #fff3c4;
+  }
+  .demo-panels .panel:nth-child(1) {
+    background: white;
+  }
+  .demo-panels .panel:nth-child(3) .stack > div {
+    animation: rise 0.36s ease-out both;
+  }
+  @media (max-width: 740px) {
+    .work .work-head h1 {
+      font-size: clamp(34px, 9vw, 48px);
+    }
+    .parser-grid .panel {
+      transform: none;
+      box-shadow: 4px 5px var(--black);
+    }
+    .recap {
+      padding: 12px 15px;
+    }
+    .recap-page {
+      min-height: 153px;
+    }
+    .recap-page strong {
+      font-size: clamp(36px, 10vw, 55px);
+    }
+    .recap-art {
+      right: 0;
+      width: 27%;
+    }
+    .recap-page > span {
+      font-size: 15px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-art,
+    .features > div {
+      transform: none !important;
+      opacity: 1 !important;
+    }
+    .kinetic *,
+    .drawing *,
+    .recap-art svg,
+    .beacon i {
+      animation: none !important;
+    }
+    .route-enter > main:before {
+      display: none !important;
+    }
+  }
+}

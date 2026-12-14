@@ -78,7 +78,11 @@ export type AnswerBody = z.infer<typeof AnswerBody>;
 // ─── Offers ─────────────────────────────────────────────────────────────────
 
 /** POST /api/offers/:id/accept — returns RequestState with the accepted offer's orgRevealed set. */
-export const AcceptOfferBody = z.object({ mode: FulfilmentMode.default("pickup") });
+export const AcceptOfferBody = z.object({
+  mode: FulfilmentMode.default("pickup"),
+  expectedPricePaise: Paise.optional(),
+  reviewed: z.boolean().optional(),
+});
 export type AcceptOfferBody = z.infer<typeof AcceptOfferBody>;
 
 // ─── Directory & KPIs ───────────────────────────────────────────────────────

@@ -1,28 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Instrument_Serif } from "next/font/google";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/archivo";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { LocaleProvider } from "@/lib/client/locale-provider";
 import { MockProvider } from "@/lib/client/mock-provider";
 import { QueryProvider } from "@/lib/client/query-provider";
 import "../styles/globals.css";
-
-// Display: expressive grotesque with a width axis (squeezed for huge headlines).
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  axes: ["wdth", "opsz"],
-  display: "swap",
-  variable: "--font-bricolage",
-});
-
-// Editorial accent: italic serif for a word or two per headline.
-const instrument = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  display: "swap",
-  variable: "--font-instrument",
-});
 
 const inter = localFont({
   src: "./fonts/inter-latin.woff2",
@@ -48,18 +32,16 @@ const devanagari = localFont({
 export const metadata: Metadata = {
   title: "Purza — the breakdown SOS for Nagpur's factories",
   description:
-    "Line stopped? Send one message. Purza finds who nearby has your spare part, even if their stock is on paper, and gets it to your gate.",
+    "Try the Nagpur spare-parts demo. Publish a stock register, find a supplier, compare quotes and confirm handover. Includes a Telegram workflow.",
 };
 
-export const viewport: Viewport = { themeColor: "#f4ecdb" };
+export const viewport: Viewport = { themeColor: "#c8b5ff" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const fonts = [bricolage, instrument, inter, jetbrains, devanagari]
-    .map((f) => f.variable)
-    .join(" ");
+  const fonts = [inter, jetbrains, devanagari].map((f) => f.variable).join(" ");
   return (
-    <html lang="en" className={fonts}>
-      <body className="grain bg-paper text-ink antialiased">
+    <html lang="en" data-scroll-behavior="smooth" className={fonts}>
+      <body className="bg-paper text-ink antialiased">
         <MockProvider>
           <LocaleProvider>
             <QueryProvider>{children}</QueryProvider>

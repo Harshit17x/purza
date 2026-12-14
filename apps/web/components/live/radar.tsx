@@ -1,262 +1,339 @@
 "use client";
 
 import type { Candidate, Fulfilment, Offer, OrgDirectoryEntry, PartRequest } from "@purza/shared";
-import { motion, useReducedMotion } from "motion/react";
-import { useMemo } from "react";
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, List, Map as MapIcon, Radar as RadarIcon } from "lucide-react";
 import { useLocale } from "@/lib/client/locale-provider";
+import { formatDistance } from "@/lib/client/format";
+import type { MapPoint } from "./street-map";
+import { StreetMap, useStreetMap, streetEnabled } from "./locations";
 
-const SIZE = 400;
-const C = SIZE / 2;
-const R = 172;
-const MAX_KM = 12;
-const INNER_KM = 3;
-
-interface LatLon {
-  lat: number;
-  lon: number;
-}
-
-/** Schematic projection: real bearing, square-root distance so nearby shops don't pile up. */
-function project(origin: LatLon, p: LatLon): { x: number; y: number } {
-  const dx = (p.lon - origin.lon) * Math.cos((origin.lat * Math.PI) / 180) * 111.32;
-  const dy = (p.lat - origin.lat) * 110.57;
-  const km = Math.hypot(dx, dy);
-  if (km < 0.01) return { x: C, y: C };
-  const r = Math.max(0.14, Math.sqrt(Math.min(km, MAX_KM) / MAX_KM)) * R;
-  return { x: C + (dx / km) * r, y: C - (dy / km) * r };
-}
-
-const RING_IN = Math.sqrt(INNER_KM / MAX_KM) * R;
-
-type DotKind = "asked" | "yes" | "no" | "chosen";
-
-const DOT_FILL: Record<DotKind, string> = {
-  asked: "var(--color-sky)",
-  yes: "var(--color-lime)",
-  no: "var(--color-paper-2)",
-  chosen: "var(--color-orange)",
-};
-
-/**
- * Who Purza asked, around the buyer. Lines draw as each shop is pinged; dots turn lime when a
- * shop has the part, and the rider walks the track home after an offer is accepted.
- */
-export function Radar({
-  request,
-  candidates,
-  offers,
-  fulfilment,
-  orgs,
-}: {
+type Position = { lat: number; lon: number };
+type Props = {
   request: PartRequest | null;
   candidates: Candidate[];
   offers: Offer[];
   fulfilment: Fulfilment | null;
   orgs: OrgDirectoryEntry[];
-}) {
-  const { t } = useLocale();
-  const reduce = useReducedMotion();
-  const origin = request?.location ?? null;
+  shops?: { orgId: string; label: string }[];
+  replay?: boolean;
+};
 
-  const dots = useMemo(() => {
-    if (!origin) return [];
-    const byId = new Map(orgs.map((o) => [o.id, o]));
-    const chosen = offers.find((o) => o.status === "accepted")?.orgId;
-    const offered = new Set(offers.map((o) => o.orgId));
-    // Once an offer is taken, shops that never answered stop pulsing.
-    const closed = request
-      ? !["parsing", "needs_info", "searching", "offers"].includes(request.status)
-      : false;
-    return candidates.flatMap((c) => {
-      const org = byId.get(c.orgId);
-      if (!org) return [];
-      const kind: DotKind =
-        c.orgId === chosen
-          ? "chosen"
-          : offered.has(c.orgId) || c.reply === "have" || c.reply === "price"
-            ? "yes"
-            : c.reply || closed
-              ? "no"
-              : "asked";
-      return [
-        { id: c.orgId, kind, ...project(origin, { lat: org.approxLat, lon: org.approxLon }) },
-      ];
-    });
-  }, [origin, orgs, candidates, offers, request]);
+const colors = {
+  asked: "var(--lilac)",
+  yes: "var(--acid)",
+  no: "#fffaf7",
+  chosen: "var(--lemon)",
+  buyer: "#ff8ebf",
+};
 
-  const track = useMemo(
-    () => (origin && fulfilment?.track ? fulfilment.track.map((p) => project(origin, p)) : []),
-    [origin, fulfilment?.track],
-  );
-  const rider = track.at(-1);
-  const delivered = fulfilment?.status === "delivered";
-
-  return (
-    <figure className="flex h-full flex-col">
-      <figcaption className="sr-only">{t.live.mapTitle}</figcaption>
-      <div className="relative min-h-0 flex-1">
-        <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="absolute inset-0 h-full w-full" role="img">
-          <title>{t.live.mapTitle}</title>
-          {/* rings */}
-          <circle
-            cx={C}
-            cy={C}
-            r={R}
-            fill="var(--color-cream)"
-            stroke="var(--color-ink)"
-            strokeWidth={2}
-          />
-          <circle
-            cx={C}
-            cy={C}
-            r={RING_IN}
-            fill="var(--color-paper)"
-            stroke="var(--color-ink)"
-            strokeWidth={1.5}
-            strokeDasharray="4 6"
-          />
-          <line x1={C - R} y1={C} x2={C + R} y2={C} stroke="var(--color-line)" strokeWidth={1} />
-          <line x1={C} y1={C - R} x2={C} y2={C + R} stroke="var(--color-line)" strokeWidth={1} />
-          <text
-            x={C + 6}
-            y={C - RING_IN - 6}
-            className="fill-[var(--color-muted)] font-mono text-[11px]"
-          >
-            {t.live.ring1}
-          </text>
-          <text x={C + 6} y={C - R - 6} className="fill-[var(--color-muted)] font-mono text-[11px]">
-            {t.live.ring2}
-          </text>
-
-          {/* ping lines */}
-          {dots.map((d) => (
-            <motion.line
-              key={`l-${d.id}`}
-              x1={C}
-              y1={C}
-              x2={d.x}
-              y2={d.y}
-              stroke={d.kind === "no" ? "var(--color-line)" : "var(--color-ink)"}
-              strokeWidth={d.kind === "chosen" ? 2.5 : 1.25}
-              strokeDasharray={d.kind === "chosen" ? undefined : "3 5"}
-              initial={reduce ? false : { pathLength: 0, opacity: 0 }}
-              animate={{ pathLength: 1, opacity: d.kind === "no" ? 0.5 : 0.8 }}
-              transition={{ duration: 0.7, ease: "easeOut" }}
-            />
-          ))}
-
-          {/* rider path */}
-          {track.length > 1 && (
-            <polyline
-              points={track.map((p) => `${p.x},${p.y}`).join(" ")}
-              fill="none"
-              stroke="var(--color-orange-deep)"
-              strokeWidth={3}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          )}
-
-          {/* shops */}
-          {dots.map((d) => (
-            <g key={d.id}>
-              {d.kind === "asked" && !reduce && (
-                <circle cx={d.x} cy={d.y} r={9} fill="var(--color-sky)" opacity={0.35}>
-                  <animate attributeName="r" values="8;16;8" dur="1.8s" repeatCount="indefinite" />
-                  <animate
-                    attributeName="opacity"
-                    values="0.4;0;0.4"
-                    dur="1.8s"
-                    repeatCount="indefinite"
-                  />
-                </circle>
-              )}
-              <motion.circle
-                cx={d.x}
-                cy={d.y}
-                fill={DOT_FILL[d.kind]}
-                stroke="var(--color-ink)"
-                strokeWidth={2}
-                initial={reduce ? false : { r: 0 }}
-                animate={{ r: d.kind === "chosen" ? 10 : 7 }}
-                transition={{ type: "spring", stiffness: 320, damping: 18 }}
-              />
-            </g>
-          ))}
-
-          {/* rider */}
-          {rider && !delivered && (
-            <motion.g
-              animate={{ x: rider.x, y: rider.y }}
-              transition={{ duration: 0.9, ease: "linear" }}
-            >
-              <circle r={11} fill="var(--color-orange)" stroke="var(--color-ink)" strokeWidth={2} />
-              <text textAnchor="middle" dy={4} className="text-[11px]">
-                🛵
-              </text>
-            </motion.g>
-          )}
-
-          {/* buyer */}
-          {origin && (
-            <g>
-              {!reduce && !delivered && (
-                <circle cx={C} cy={C} r={14} fill="var(--color-rose)" opacity={0.3}>
-                  <animate
-                    attributeName="r"
-                    values="12;24;12"
-                    dur="2.2s"
-                    repeatCount="indefinite"
-                  />
-                  <animate
-                    attributeName="opacity"
-                    values="0.35;0;0.35"
-                    dur="2.2s"
-                    repeatCount="indefinite"
-                  />
-                </circle>
-              )}
-              <circle
-                cx={C}
-                cy={C}
-                r={12}
-                fill={delivered ? "var(--color-teal)" : "var(--color-rose)"}
-                stroke="var(--color-ink)"
-                strokeWidth={2.5}
-              />
-              <text
-                x={C}
-                y={C + 30}
-                textAnchor="middle"
-                className="fill-[var(--color-ink)] text-[12px] font-semibold"
-              >
-                {t.live.you}
-              </text>
-            </g>
-          )}
-        </svg>
-      </div>
-
-      <ul className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-ink-2">
-        <Legend color="var(--color-sky)" label={t.live.legendAsked} />
-        <Legend color="var(--color-lime)" label={t.live.legendYes} />
-        <Legend color="var(--color-paper-2)" label={t.live.legendNo} />
-        <Legend color="var(--color-orange)" label={t.live.legendRider} />
-      </ul>
-      <p className="mt-1 text-center text-[0.7rem] text-muted">{t.live.demoData}</p>
-    </figure>
+function bearing(origin: Position, p: Position) {
+  return Math.atan2(
+    origin.lat - p.lat,
+    (p.lon - origin.lon) * Math.cos((origin.lat * Math.PI) / 180),
   );
 }
 
-function Legend({ color, label }: { color: string; label: string }) {
+// The diagram uses the engine's ring, with separated labels even for co-located shops.
+function layout(pins: Array<{ angle: number; ring: number; distance: number }>) {
+  const placed: { x: number; y: number }[] = [];
+  for (const { angle, ring, distance } of pins) {
+    const near = ring === 1;
+    const radius = near
+      ? 55 + 32 * Math.min(distance / 5000, 1)
+      : ring === 2
+        ? 125 + 24 * Math.min(distance / 25000, 1)
+        : 180;
+    let best = { x: 0, y: 0 },
+      space = -1;
+    for (let n = 0; n < 64; n++) {
+      const a = angle + (Math.ceil(n / 2) * (n % 2 ? -1 : 1) * Math.PI) / 16;
+      const r = n < 32 ? radius : near ? 88 : 150;
+      const x = 200 + r * Math.cos(a),
+        y = 200 + r * Math.sin(a);
+      const gap = Math.min(...placed.map((p) => Math.hypot(x - p.x, y - p.y)));
+      if (gap > space) {
+        best = { x, y };
+        space = gap;
+      }
+      if (gap >= 38) break;
+    }
+    placed.push(best);
+  }
+  return placed;
+}
+
+export function Radar(props: Props) {
+  return <ContactMap key={props.request?.id ?? "idle"} {...props} />;
+}
+
+function ContactMap({ request, candidates, offers, fulfilment, orgs, shops, replay }: Props) {
+  const { t } = useLocale();
+  const street = useStreetMap();
+  const [mode, view] = useState<"diagram" | "street" | "list">(
+    streetEnabled && !replay ? "street" : "diagram",
+  );
+  const [selection, pick] = useState<string | null>(null);
+  const origin = request?.location;
+  const closed = request && ["done", "accepted", "fulfilling", "failed"].includes(request.status);
+  const chosen = offers.find((o) => o.status === "accepted")?.orgId;
+  const byId = new Map(orgs.map((o) => [o.id, o]));
+  const names = new Map(shops?.map((s) => [s.orgId, s.label]));
+  const rows = candidates
+    .filter((c) => c.pingedAt)
+    .sort(
+      (a, b) =>
+        a.pingedAt!.localeCompare(b.pingedAt!) ||
+        a.orgMasked.distanceM - b.orgMasked.distanceM ||
+        a.orgId.localeCompare(b.orgId),
+    )
+    .map((c, i) => {
+      const org = byId.get(c.orgId);
+      const symbol =
+        names.get(c.orgId)?.split(" ").pop() ??
+        (i < 26 ? String.fromCharCode(65 + i) : String(i + 1));
+      const label = t.geo.shop + " " + symbol;
+      const offer = offers.find((o) => o.orgId === c.orgId);
+      const kind =
+        chosen === c.orgId
+          ? "chosen"
+          : offer && offer.status !== "released"
+            ? "yes"
+            : closed || c.reply === "dont_have" || c.reply === "no_reply"
+              ? "no"
+              : "asked";
+      const detail =
+        kind === "chosen"
+          ? t.geo.chosen
+          : offer?.status === "released"
+            ? t.live.released
+            : c.reply
+              ? t.live.reply[c.reply]
+              : c.repliedAt
+                ? t.geo.partial
+                : closed
+                  ? t.live.reply.no_reply
+                  : t.live.reply.waiting;
+      const distance = c.orgMasked.distanceM;
+      return {
+        id: c.orgId,
+        org,
+        symbol,
+        label,
+        kind,
+        detail,
+        color: colors[kind],
+        ring: c.ring,
+        distance,
+        text: t.live.orgType[c.orgMasked.type] + " · " + c.orgMasked.areaLabel,
+      };
+    });
+  const pins = rows.flatMap((row) =>
+    row.org && origin
+      ? [
+          {
+            ...row,
+            lat: row.org.approxLat,
+            lon: row.org.approxLon,
+            angle: bearing(origin, { lat: row.org.approxLat, lon: row.org.approxLon }),
+          },
+        ]
+      : [],
+  );
+  const xy = layout(pins);
+  const points: MapPoint[] = origin
+    ? [
+        {
+          id: "buyer",
+          lat: +origin.lat.toFixed(3),
+          lon: +origin.lon.toFixed(3),
+          symbol: "★",
+          label: t.geo.buyer,
+          color: colors.buyer,
+        },
+        ...pins.map((p) => ({ ...p, label: p.label + " · " + p.text + " · " + p.detail })),
+      ]
+    : [];
+  const selected = rows.find((p) => p.id === selection);
+  const active = mode === "street" && (!street.enabled || !points.length) ? "diagram" : mode;
+  const current = selected ?? rows.find((p) => p.id === chosen);
+  const tabs = [
+    { id: "diagram", label: t.geo.diagram, icon: RadarIcon },
+    { id: "street", label: t.geo.street, icon: MapIcon },
+    { id: "list", label: t.geo.list + " (" + rows.length + ")", icon: List },
+  ] as const;
+  const rider = fulfilment?.track?.at(-1);
+  const spoke = pins.findIndex((p) => p.id === chosen);
+  const supplier = xy[spoke];
+  const source = pins[spoke];
+  const remaining =
+    origin && supplier && source && rider && fulfilment?.status !== "delivered"
+      ? Math.min(
+          1,
+          Math.hypot(rider.lon - origin.lon, rider.lat - origin.lat) /
+            Math.max(1e-6, Math.hypot(source.lon - origin.lon, source.lat - origin.lat)),
+        )
+      : null;
   return (
-    <li className="flex items-center gap-1.5">
-      <span
-        className="h-3 w-3 rounded-full border-[1.5px] border-ink"
-        style={{ background: color }}
-        aria-hidden
-      />
-      {label}
-    </li>
+    <figure className="contact-map">
+      <figcaption className="sr-only">{t.live.mapTitle}</figcaption>
+      <div className="geo-switch">
+        {tabs
+          .filter((tab) => tab.id !== "street" || (street.enabled && points.length))
+          .map(({ id, label, icon: Icon }) => (
+            <button key={id} aria-pressed={active === id} onClick={() => view(id)}>
+              <Icon size={15} />
+              {label}
+            </button>
+          ))}
+      </div>
+      {street.notice}
+      {active === "list" ? (
+        <ul className="contact-list">
+          {rows.length === 0 && <li>{t.pitch.noShops}</li>}
+          {rows.map((row) => (
+            <li key={row.id}>
+              <button
+                disabled={!row.org}
+                onClick={() => {
+                  pick(row.id);
+                  view(street.enabled && !replay ? "street" : "diagram");
+                }}
+              >
+                <i style={{ background: row.color }}>{row.symbol}</i>
+                <span>
+                  <b>
+                    {row.label} · {formatDistance(row.distance)}
+                  </b>
+                  <small>{row.text}</small>
+                  <small>{row.detail}</small>
+                </span>
+                <ArrowUpRight size={16} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <>
+          {active === "street" ? (
+            <StreetMap
+              points={points}
+              selected={selection}
+              onPick={pick}
+              onError={street.onError}
+            />
+          ) : (
+            <div className="diagram">
+              <svg viewBox="0 0 400 400" aria-hidden="true">
+                <circle
+                  cx="200"
+                  cy="200"
+                  r="166"
+                  fill="#eee9ff"
+                  stroke="#8876c5"
+                  strokeWidth="1.5"
+                />
+                <circle
+                  cx="200"
+                  cy="200"
+                  r="106"
+                  fill="#dfd3ff"
+                  stroke="#9173e2"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 6"
+                />
+                <path d="M34 200H366 M200 34V366" stroke="#5d418c26" />
+                <text x="200" y="24" textAnchor="middle">
+                  {t.live.ring2}
+                </text>
+                <text x="200" y="86" textAnchor="middle">
+                  {t.live.ring1}
+                </text>
+                {pins.map((p, i) => (
+                  <line
+                    key={p.id}
+                    x1={200}
+                    y1={200}
+                    x2={xy[i]!.x}
+                    y2={xy[i]!.y}
+                    stroke={p.kind === "chosen" ? "#5823ee" : "#827597"}
+                    strokeDasharray={p.kind === "chosen" ? "" : "5 5"}
+                    strokeWidth={p.kind === "chosen" ? 4 : 1.5}
+                  />
+                ))}
+                {supplier && remaining !== null && (
+                  <circle
+                    cx={200 + (supplier.x - 200) * remaining}
+                    cy={200 + (supplier.y - 200) * remaining}
+                    r="8"
+                    fill="#5823ee"
+                    stroke="white"
+                    strokeWidth="3"
+                  />
+                )}
+              </svg>
+              <div className="pin-grid">
+                <span className="origin">★</span>
+                {pins.map((p, i) => (
+                  <button
+                    key={p.id}
+                    className="diagram-pin"
+                    aria-pressed={current?.id === p.id}
+                    aria-label={p.label + " · " + p.text + " · " + p.detail}
+                    onClick={() => pick(p.id)}
+                    style={{
+                      left: xy[i]!.x / 4 + "%",
+                      top: xy[i]!.y / 4 + "%",
+                      background: p.color,
+                    }}
+                  >
+                    {p.symbol}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="map-key">
+            <span>★ {t.geo.buyer}</span>
+            {(["asked", "yes", "no", "chosen"] as const)
+              .filter((k) => rows.some((r) => r.kind === k))
+              .map((k) => (
+                <span key={k}>
+                  <i style={{ background: colors[k] }} />
+                  {
+                    {
+                      asked: t.live.legendAsked,
+                      yes: t.live.legendYes,
+                      no: t.live.legendNo,
+                      chosen: t.geo.chosen,
+                    }[k]
+                  }
+                </span>
+              ))}
+          </div>
+          <div className="pin-info" aria-live="polite">
+            {selection === "buyer" ? (
+              t.geo.buyer + " · " + (request?.location.clusterId ?? "")
+            ) : current ? (
+              <>
+                <strong>
+                  {current.label} · {formatDistance(current.distance)} · {current.detail}
+                </strong>
+                <small>{current.text}</small>
+              </>
+            ) : rows.length ? (
+              t.geo.select
+            ) : (
+              t.pitch.noShops
+            )}
+          </div>
+        </>
+      )}
+      <div className="map-note">
+        <span>{active === "diagram" ? t.live.demoData : t.geo.approx}</span>
+        <Link href="/network">{t.geo.directory} ↗</Link>
+      </div>
+    </figure>
   );
 }

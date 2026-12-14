@@ -10,6 +10,7 @@ import {
   answerQuestion,
   confirmHandover,
   recordReply,
+  requestPrice,
   startRequest,
   tick,
 } from "../loop";
@@ -71,9 +72,9 @@ describe("live loop (DB)", () => {
     s = (await getRequestState(sql, id))!;
     expect(s.candidates.filter((c) => c.ring === 3).every((c) => !c.pingedAt)).toBe(true);
 
-    const best = s.offers[0]!;
+    const best = s.offers.find((o) => o.pricePaise && o.partTier === "exact")!;
     const acc = await acceptOffer(sql, best.id, "pickup", at(13));
-    expect(acc.ok).toBe(true);
+    expect(acc).toMatchObject({ ok: true });
     expect((await acceptOffer(sql, best.id, "pickup", at(13))).ok).toBe(false); // already taken
     s = (await getRequestState(sql, id))!;
     expect(s.request.status).toBe("fulfilling");
@@ -168,10 +169,48 @@ describe("live loop (DB)", () => {
       pricePaise: 36000,
       qty: 2,
     });
+    expect((await acceptOffer(sql, after.offers[0]!.id, "pickup", at(2))).ok).toBe(false);
     const notAsked = after.candidates.find((c) => !c.pingedAt);
     if (notAsked) expect((await recordReply(sql, id, notAsked.orgId, "1", at(2))).ok).toBe(false);
   });
 
+  it("keeps searching on partial supply, updates one offer and releases it on decline", async () => {
+    const id = await start("only SKF 6205 2RS 2 pcs");
+    const shop = (await getRequestState(sql, id))!.candidates.find((c) => c.pingedAt)!.orgId;
+    for (const msg of ["₹420", "SKF 6205 ZZ hai ₹310", "NBC hai 360 rs", "2 pcs used 300 rs"])
+      expect(await recordReply(sql, id, shop, msg, at(1))).toMatchObject({ outcome: "unreadable" });
+    expect(await recordReply(sql, id, shop, "1 pc hai ₹350", at(2))).toMatchObject({
+      outcome: "partial",
+    });
+    expect((await getRequestState(sql, id))!.request.status).toBe("searching");
+    expect(await recordReply(sql, id, shop, "₹425", at(2))).toMatchObject({ outcome: "partial" });
+    await recordReply(sql, id, shop, "3 pcs hai ₹420", at(3));
+    await recordReply(sql, id, shop, "450.50", at(4));
+    const updated = (await getRequestState(sql, id))!;
+    expect(updated.offers).toHaveLength(1);
+    expect(updated.offers[0]?.pricePaise).toBe(45050);
+    await recordReply(sql, id, shop, "no stock ₹420", at(5));
+    expect((await acceptOffer(sql, updated.offers[0]!.id, "pickup", at(6))).ok).toBe(false);
+  });
+  it("queues one follow-up and reprices the original simulated offer", async () => {
+    const id = await start("SKF 6205 2RS 2 pcs", "hingna-bearing");
+    await sql`delete from sim_inbox where request_id=${id}`;
+    const shop = (await getRequestState(sql, id))!.candidates.find((c) => c.pingedAt)!.orgId;
+    await recordReply(sql, id, shop, "4 pcs hai", at(1));
+    const offer = (await getRequestState(sql, id))!.offers[0]!;
+    expect(offer.pricePaise).toBeUndefined();
+    expect((await acceptOffer(sql, offer.id, "pickup", at(1))).ok).toBe(false);
+    for (let retry = 0; retry < 2; retry++)
+      expect(await requestPrice(sql, offer.id, undefined, at(1))).toMatchObject({ ok: true });
+    expect(await sql`select id from sim_inbox where request_id=${id}`).toHaveLength(1);
+    await tick(sql, at(2), id);
+    expect((await getRequestState(sql, id))!.offers).toMatchObject([
+      { id: offer.id, pricePaise: 41000 },
+    ]);
+    expect(
+      (await acceptOffer(sql, offer.id, "pickup", at(2), { expectedPricePaise: 39000 })).ok,
+    ).toBe(false);
+  });
   it("asks one question, takes the answer, then searches", async () => {
     const id = await start("6205 bearing chahiye");
     let s = (await getRequestState(sql, id))!;

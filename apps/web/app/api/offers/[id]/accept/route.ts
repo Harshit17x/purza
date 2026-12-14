@@ -11,7 +11,7 @@ export const POST = handle(
     const body = AcceptOfferBody.safeParse((await readJson(request)) ?? {});
     if (!body.success) return invalid(body.error);
     const sql = getSql();
-    const res = await acceptOffer(sql, id, body.data.mode);
+    const res = await acceptOffer(sql, id, body.data.mode, new Date(), body.data);
     if (!res.ok) return loopError(res);
     return json(await getRequestState(sql, res.requestId));
   },

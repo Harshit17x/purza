@@ -1,4 +1,4 @@
-# Purza contract — v1.0.0
+# Purza contract — v1.1.0
 
 Source of truth: [`packages/shared/src`](../packages/shared/src). This document mirrors it for humans.
 The UI imports from `@purza/shared` and never redefines these types. If a field is missing, open an issue or note
@@ -259,21 +259,30 @@ an explicit `accept: true` at commit.
 ## HTTP endpoints
 
 All bodies are JSON and validated with the named schema. Errors are always `ApiError` with the matching HTTP status.
-Every mutation on a request returns the full `RequestState` so the client can replace its cache.
+Request creation, clarification and offer acceptance return the full `RequestState` so the client can replace its cache. The simulated price follow-up acknowledges the request and the next snapshot carries the new price.
 
-| Method   | Path                       | Body / query                                                                              | 2xx response                                 | Errors                                                  |
-| -------- | -------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------- |
-| POST     | `/api/requests`            | `CreateRequestBody` (JSON), or multipart with `meta` = `CreateRequestUploadMeta` + `file` | `201 RequestState`                           | 400                                                     |
-| GET      | `/api/requests`            | `ListRequestsQuery` (`?status=&limit=20`)                                                 | `200 ListRequestsResponse`                   | 400                                                     |
-| GET      | `/api/requests/:id`        | —                                                                                         | `200 RequestState`                           | 404                                                     |
-| POST     | `/api/requests/:id/answer` | `AnswerBody` `{ questionId, answer }`                                                     | `200 RequestState`                           | 400, 404, 409 if not `needs_info` or stale `questionId` |
-| POST     | `/api/offers/:id/accept`   | `AcceptOfferBody` (`mode` defaults to `pickup`)                                           | `200 RequestState` (offer has `orgRevealed`) | 404, 409 if not `open`                                  |
-| POST     | `/api/inventory/ingest`    | `IngestTextBody` (JSON), or multipart `kind`, `orgId`, `file`                             | `200 IngestPreview`                          | 400, 504                                                |
-| POST     | `/api/inventory/commit`    | `IngestCommitBody`                                                                        | `200 IngestCommitResult`                     | 400, 404                                                |
-| GET      | `/api/orgs`                | `OrgsQuery` (`?cluster=`)                                                                 | `200 OrgsResponse`                           | 400                                                     |
-| GET      | `/api/kpis`                | `KpisQuery` (`?window=24h`)                                                               | `200 KpiSnapshot`                            | 400                                                     |
-| POST     | `/api/sim/run`             | `SimRunBody`                                                                              | `202 SimRunResponse`                         | 403 `sim_disabled` unless `SIM_MODE=1`                  |
-| GET/POST | `/api/whatsapp/webhook`    | Meta verify / signed payload                                                              | `200`                                        | 401 bad signature (not a UI contract)                   |
+| Method | Path                       | Body / query                                                                                  | 2xx response                                 | Errors                                                   |
+| ------ | -------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------- |
+| POST   | `/api/requests`            | `CreateRequestBody` (JSON), or multipart with `meta` = `CreateRequestUploadMeta` + `file`     | `201 RequestState`                           | 400                                                      |
+| GET    | `/api/requests`            | `ListRequestsQuery` (`?status=&limit=20`)                                                     | `200 ListRequestsResponse`                   | 400                                                      |
+| GET    | `/api/requests/:id`        | —                                                                                             | `200 RequestState`                           | 404                                                      |
+| POST   | `/api/requests/:id/answer` | `AnswerBody` `{ questionId, answer }`                                                         | `200 RequestState`                           | 400, 404, 409 if not `needs_info` or stale `questionId`  |
+| POST   | `/api/offers/:id/accept`   | `AcceptOfferBody` (`mode` defaults to `pickup`, optional `expectedPricePaise` and `reviewed`) | `200 RequestState` (offer has `orgRevealed`) | 404, 409 if unavailable, unpriced, changed or unreviewed |
+| POST   | `/api/offers/:id/price`    | Simulated request with an open unpriced offer                                                 | `200 { ok: true }`                           | 403, 409                                                 |
+| GET    | `/api/live`                | Optional `?request=req_...`                                                                   | `200 LiveFeed` (masked demo)                 | 500                                                      |
+| POST   | `/api/workshop`            | Demo workspace UUID, revision and optional action                                             | `200 Workspace`                              | 400, 403, 409 with current state                         |
+| POST   | `/api/inventory/ingest`    | `IngestTextBody` (JSON), or multipart `kind`, `orgId`, `file`                                 | `200 IngestPreview`                          | 400, 504                                                 |
+| POST   | `/api/inventory/commit`    | `IngestCommitBody`                                                                            | `200 IngestCommitResult`                     | 400, 404                                                 |
+| GET    | `/api/orgs`                | `OrgsQuery` (`?cluster=`)                                                                     | `200 OrgsResponse`                           | 400                                                      |
+| GET    | `/api/kpis`                | `KpisQuery` (`?window=24h`)                                                                   | `200 KpiSnapshot`                            | 400                                                      |
+| POST   | `/api/sim/run`             | `SimRunBody`                                                                                  | `201 SimRunResponse`                         | 403 `sim_disabled` unless `SIM_MODE=1`                   |
+| POST   | `/api/telegram/webhook`    | Telegram update                                                                               | `200`                                        | 401, 503                                                 |
+
+Pass the displayed per-piece quote as `expectedPricePaise`. For alternative brands, set `reviewed` only after explicit buyer confirmation. The server rechecks price, availability, variant, condition and quantity before accepting.
+
+```json AcceptOfferBody
+{ "mode": "pickup", "expectedPricePaise": 42000, "reviewed": false }
+```
 
 `RequestState = { request: PartRequest, candidates: Candidate[] (pHas desc), offers: Offer[] (score desc), fulfilment: Fulfilment | null }`.
 
@@ -293,7 +302,7 @@ Every mutation on a request returns the full `RequestState` so the client can re
 
 ## Realtime
 
-There are two Supabase Realtime **broadcast** channels:
+The database-backed UI polls active request snapshots every two seconds, the control-room list every three seconds and metrics every six seconds. The mock worker emits events on two **broadcast** channels.
 
 | Channel        | Carries                                            |
 | -------------- | -------------------------------------------------- |

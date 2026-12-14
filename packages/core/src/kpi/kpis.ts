@@ -75,7 +75,7 @@ const medianOf =
 const AGG = {
   ttfc: medianOf((r) => span(r.createdAt, r.firstConfirm, r.clockSpeed)),
   partInHand: medianOf((r) => {
-    const s = span(r.accepted, r.delivered, r.clockSpeed);
+    const s = span(r.createdAt, r.delivered, r.clockSpeed);
     return s === undefined ? undefined : s / 60;
   }),
   matchRate: ((reqs) => {

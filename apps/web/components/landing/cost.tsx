@@ -28,7 +28,7 @@ function Slider({
   const pct = ((value - min) / (max - min)) * 100;
   return (
     <div className="space-y-3">
-      <div className="flex items-baseline justify-between gap-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <label htmlFor={id} className="font-semibold">
           {label}
         </label>
@@ -64,7 +64,7 @@ export function Cost() {
         aria-hidden
         className="absolute inset-x-0 top-10 h-8 -rotate-2 border-y-[3px] border-ink bg-[repeating-linear-gradient(-45deg,var(--color-ink)_0_18px,var(--color-lime)_18px_36px)]"
       />
-      <div className="relative mx-auto grid max-w-7xl gap-12 px-6 pt-16 lg:grid-cols-2">
+      <div className="cost-layout relative mx-auto grid max-w-7xl gap-12 px-6 pt-16 lg:grid-cols-2">
         <div>
           <p className="font-mono text-sm font-semibold tracking-widest text-orange-deep uppercase">
             {t.cost.kicker}
@@ -77,7 +77,7 @@ export function Cost() {
           whileInView={{ y: 0, rotate: -1, opacity: 1 }}
           viewport={{ once: true, margin: "-15%" }}
           transition={{ type: "spring", stiffness: 140, damping: 18 }}
-          className="pop-lg rounded-[2rem] bg-orange-soft p-7 sm:p-9"
+          className="pop-lg rounded-[2rem] bg-orange-soft p-4 sm:p-9"
         >
           <div className="space-y-8">
             <Slider
@@ -99,7 +99,7 @@ export function Cost() {
               display={`${hours} h`}
             />
           </div>
-          <div className="mt-9 rounded-3xl border-[1.5px] border-ink bg-ink p-6 text-paper">
+          <div className="mt-9 rounded-3xl border-[1.5px] border-ink bg-ink p-3 sm:p-6 text-paper">
             <p className="flex items-center gap-2 text-sm font-semibold tracking-wide uppercase">
               <span className="h-2.5 w-2.5 animate-blink rounded-full bg-rose" />
               {t.cost.lost}
@@ -107,7 +107,7 @@ export function Cost() {
             <CountUp
               value={perHour * hours}
               format={inr}
-              className="display mt-2 block text-[clamp(2.8rem,7vw,5rem)] text-lime"
+              className="display mt-2 block text-[clamp(1.75rem,9vw,4rem)] text-lime"
             />
             <p className="mt-2 text-sm text-paper/65">{t.cost.note}</p>
           </div>

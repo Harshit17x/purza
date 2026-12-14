@@ -44,6 +44,7 @@ export function useControlRoom(options: UseControlRoomOptions = {}) {
   const requestsQuery = useQuery({
     queryKey: ["requests", limit],
     queryFn: () => fetchRequests({ limit }),
+    refetchInterval: process.env.NEXT_PUBLIC_USE_MOCKS === "1" ? false : 3000,
   });
 
   const orgsQuery = useQuery({
@@ -54,6 +55,7 @@ export function useControlRoom(options: UseControlRoomOptions = {}) {
   const kpisQuery = useQuery({
     queryKey: ["kpis", windowKey],
     queryFn: () => fetchKpis(windowKey),
+    refetchInterval: process.env.NEXT_PUBLIC_USE_MOCKS === "1" ? false : 6000,
   });
 
   useEffect(() => {
@@ -86,9 +88,14 @@ export function useControlRoom(options: UseControlRoomOptions = {}) {
     });
   }, [limit, queryClient, windowKey]);
 
-  const runDemo = useCallback(async (scenario: SimScenarioId = "hingna-bearing", speed = 1) => {
-    return runSimScenario(scenario, speed);
-  }, []);
+  const runDemo = useCallback(
+    async (scenario: SimScenarioId = "hingna-bearing", speed = 1) => {
+      const run = await runSimScenario(scenario, speed);
+      await queryClient.invalidateQueries({ queryKey: ["requests"] });
+      return run;
+    },
+    [queryClient],
+  );
 
   const resetDemo = useCallback(async () => {
     if (process.env.NEXT_PUBLIC_USE_MOCKS === "1") {
@@ -112,7 +119,10 @@ export function useControlRoom(options: UseControlRoomOptions = {}) {
     ringByRequest,
     lastEvent,
     isOffline,
-    mode: process.env.NEXT_PUBLIC_USE_MOCKS === "1" ? ("simulated" as const) : ("live" as const),
+    mode:
+      kpisQuery.data?.metrics.ttfc.basis !== "measured"
+        ? ("simulated" as const)
+        : ("live" as const),
     isLoading: requestsQuery.isLoading || orgsQuery.isLoading,
     isError: requestsQuery.isError || orgsQuery.isError || kpisQuery.isError,
     error: requestsQuery.error ?? orgsQuery.error ?? kpisQuery.error ?? null,

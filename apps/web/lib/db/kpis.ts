@@ -24,7 +24,9 @@ export async function loadKpis(db: Db, window: KpiWindow, now = new Date()): Pro
       where c.pinged_at is not null and r.created_at >= ${from} and r.created_at <= ${now}`,
     db`
       select extract(epoch from (${now}::timestamptz - confirmed_at)) / 86400 as age
-      from inventory where published and (qty is null or qty > 0)`,
+      from inventory i join orgs o on o.id=i.org_id where published and (qty is null or qty > 0)
+      and o.is_demo = (not exists(select 1 from requests r join kpi_events k on k.request_id=r.id
+        where k.kind='created' and k.basis='measured' and r.created_at between ${from} and ${now}))`,
   ]);
   return computeKpis({
     window,

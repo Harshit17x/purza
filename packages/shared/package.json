@@ -1,6 +1,6 @@
 {
   "name": "@purza/shared",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "The Purza contract: Zod schemas, inferred types, realtime event names.",

@@ -95,8 +95,9 @@ export function answerRequestQuestion(requestId: string, body: AnswerBody): Prom
 export function acceptOffer(
   offerId: string,
   mode: FulfilmentMode = "pickup",
+  terms: Omit<AcceptOfferBody, "mode"> = {},
 ): Promise<RequestState> {
-  const body: AcceptOfferBody = { mode };
+  const body: AcceptOfferBody = { ...terms, mode };
   return requestJson(`/api/offers/${encodeURIComponent(offerId)}/accept`, RequestState, {
     method: "POST",
     body: JSON.stringify(body),

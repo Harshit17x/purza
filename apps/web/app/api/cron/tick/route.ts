@@ -12,5 +12,7 @@ export const GET = handle(async (request: Request) => {
   if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) {
     return apiError(401 as never, "validation", "Bad cron secret");
   }
-  return json(await tick(getSql()));
+  const sql = getSql();
+  await sql`delete from demo_workspaces where updated_at < now()-interval '7 days'`;
+  return json(await tick(sql));
 });

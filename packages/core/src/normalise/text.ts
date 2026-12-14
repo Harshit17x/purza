@@ -21,7 +21,7 @@ export function preprocess(text: string): string {
 export type Unit = "pcs" | "set" | "mtr";
 
 const UNIT_WORDS: [RegExp, Unit][] = [
-  [/^(?:PCS?|PIECES?|NOS?|NUMBERS?|QTY|UNITS?)$/, "pcs"],
+  [/^(?:PCS?|PIECES?|NOS?|NUMBERS?|NAG|QTY|UNITS?)$/, "pcs"],
   [/^(?:SETS?|PAIRS?)$/, "set"],
   [/^(?:MTRS?|METERS?|METRES?|M)$/, "mtr"],
 ];
@@ -50,7 +50,10 @@ const WANT = /^(?:CHAHIYE|CHAHIE|CHAIYE|CHAHIYEN|PAHIJE|PAHIJET|DENA|DO|BHEJO|NE
  */
 export function parseQty(text: string): { qty: number; unit: Unit; stated: boolean } {
   const s = preprocess(text);
-  const tokens = s.split(/[^A-Z0-9]+/).filter(Boolean);
+  const tokens = s
+    .replace(/नग/g, " NAG ")
+    .split(/[^A-Z0-9]+/)
+    .filter(Boolean);
   for (let i = 0; i + 1 < tokens.length; i++) {
     const n = Number(tokens[i]);
     const unit = unitOf(tokens[i + 1]!);
@@ -59,6 +62,9 @@ export function parseQty(text: string): { qty: number; unit: Unit; stated: boole
       return { qty: n, unit, stated: true };
     }
   }
+  // Require a completed marking before a multiplier, never the middle of a dimension.
+  const mult = /(?:[A-Z]|\b\d{4,5}|[A-Z]\d{2,3})\s+X\s*([1-9]\d{0,2})\b(?!\s*X)/.exec(s);
+  if (mult) return { qty: Number(mult[1]), unit: "pcs", stated: true };
   const setOf = /\bSET OF (\d{1,3})\b/.exec(s);
   if (setOf) return { qty: Number(setOf[1]), unit: "pcs", stated: true };
   // Hindi/English number words: before a unit or "chahiye", or as the last word ("…ka bearing do").
@@ -95,7 +101,10 @@ export function parseUrgency(text: string): UrgencyGuess | undefined {
 
 /** Explicit willingness to take used or second-hand stock. */
 export const acceptsUsedIn = (text: string) =>
-  /\b(?:USED|SECOND ?HAND|PURANA|REFURB(?:ISHED)?|CHALEGA)\b/.test(preprocess(text));
+  /\b(?:USED|SECOND[- ]?HAND|PURANA|REFURB(?:ISHED)?)\b/.test(preprocess(text)) &&
+  !/\b(?:NO|NOT|NEVER|NAHI|NHI|NEW ONLY|ONLY NEW|DON'T|DONT|WITHOUT)\b|नहीं|नाही/.test(
+    preprocess(text),
+  );
 
 /** "Only SKF", "original", "genuine" → no equivalents from other makers. */
 export const brandStrictIn = (text: string) =>

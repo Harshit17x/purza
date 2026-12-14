@@ -143,7 +143,7 @@ export async function commitIngest(
     if (ing.committed_at) return { ok: false, code: "validation", message: "Already published" };
     const byId = new Map((ing.rows as IngestRow[]).map((r) => [r.rowId, r]));
     let committed = 0;
-    for (const pick of body.rows) {
+    for (const pick of new Map(body.rows.map((p) => [p.rowId, p])).values()) {
       const row = byId.get(pick.rowId);
       if (!row || !pick.accept) continue;
       const partId = pick.edit?.canonicalPartId ?? row.partGuess?.canonicalPartId ?? null;
@@ -157,7 +157,7 @@ export async function commitIngest(
         insert into inventory (org_id, part_id, raw_text, qty, unit, source, confidence, confirmed_at,
                                reviewed_at, published, created_at)
         values (${ing.org_id}, ${partId}, ${row.rawText}, ${qty}, ${pick.edit?.unit ?? row.unit},
-                ${ing.source}, ${row.confidence}, ${now}, ${reviewed ? now : null}, true, ${now})`;
+                ${ing.source}, ${reviewed ? 1 : row.confidence}, ${now}, ${reviewed ? now : null}, true, ${now})`;
       committed++;
     }
     await tx`update ingests set committed_at = ${now} where id = ${body.ingestId}`;
