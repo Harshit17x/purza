@@ -155,6 +155,7 @@ describe("telegram bot (DB, fake Telegram API)", () => {
     expect(q.reply_markup?.inline_keyboard[0]![0]!.callback_data).toBe("ans:1");
     await handleUpdate(sql, tap(BUYER_CHAT, "ans:1"));
     expect((await getRequestState(sql, id))!.request.status).toBe("searching");
+    expect(lastTo(BUYER_CHAT)?.text).toMatch(/^Got it .*Asking \d+ shops/);
   });
 
   it("tells a supplier when nothing is open for them", async () => {

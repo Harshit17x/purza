@@ -452,9 +452,12 @@ export async function acceptOffer(
       },
       now,
     );
-    // Simulated supplier: hands over and types the code once the part has arrived.
-    if (offer.contact_via === "sim" && r.sim_scenario) {
-      const due = new Date(now.getTime() + (etaMin * MIN) / r.clock_speed);
+    // Simulated shops have no phone: they "arrive" and type the code themselves. In a scripted run
+    // that takes the real ETA on the scenario clock; on a live chat, 90 s so a demo doesn't stall.
+    if (offer.contact_via === "sim") {
+      const due = new Date(
+        now.getTime() + (r.sim_scenario ? (etaMin * MIN) / r.clock_speed : SIM_HANDOVER_MS),
+      );
       await tx`
         insert into sim_inbox (request_id, org_id, body, due_at)
         values (${requestId}, ${offer.org_id}, ${otp}, ${due})`;
@@ -482,6 +485,7 @@ export async function acceptOffer(
 }
 
 const MAX_OTP_ATTEMPTS = 5;
+const SIM_HANDOVER_MS = 90_000;
 
 /** The supplier (or buyer) enters the handover code: part delivered, request done, trust goes up. */
 export async function confirmHandover(
@@ -580,7 +584,11 @@ export async function answerQuestion(
     await emit(tx, requestId, [{ type: "request.parsed" }], now);
     return { ok: true };
   });
-  if (res.ok) await advance(sql, requestId, now);
+  if (!res.ok) return res;
+  // Search started (no follow-up question): tell the buyer, then ping.
+  const [after] = await sql`select status::text as status from requests where id = ${requestId}`;
+  if (after?.status === "searching") await greetBuyer(sql, requestId, now);
+  await advance(sql, requestId, now);
   return res;
 }
 
