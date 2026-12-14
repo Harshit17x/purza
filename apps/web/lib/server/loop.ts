@@ -1,0 +1,579 @@
+import { createHash, randomInt } from "node:crypto";
+import {
+  etaMinFor,
+  isOtpShape,
+  nextAction,
+  parseSupplierReply,
+  pingText,
+  planSimReply,
+  resolveAnswer,
+  scoreOffers,
+  shortRef,
+  tierFor,
+  type IntakeDeps,
+  type LoopCandidate,
+} from "@purza/core";
+import type {
+  CandidateReply,
+  FulfilmentMode,
+  MissingQuestion,
+  ParsedPart,
+  Ring,
+  SimScenarioId,
+} from "@purza/shared";
+import type { Db, Sql } from "@/lib/db/client";
+import { insertCandidates } from "@/lib/db/create-request";
+import { logInbound, send } from "./channels";
+import { emit, type EventSpec } from "./events";
+
+/**
+ * The live loop. Every operation locks the request row, applies one step of the pure engine in
+ * packages/core, writes the result, sends messages through the channel layer and records events.
+ * Time is passed in, so tests and the sim can drive it; tick() is safe to call as often as you like.
+ */
+
+export type LoopError = {
+  ok: false;
+  code: "not_found" | "conflict" | "validation";
+  message: string;
+};
+export type LoopResult<T = object> = ({ ok: true } & T) | LoopError;
+
+const fail = (code: LoopError["code"], message: string): LoopError => ({
+  ok: false,
+  code,
+  message,
+});
+const MIN = 60_000;
+
+const salt = () => process.env.PHONE_HASH_SALT || "purza-local-salt";
+const hashOtp = (requestId: string, otp: string) =>
+  createHash("sha256").update(`${salt()}:${requestId}:${otp.trim()}`).digest("hex");
+
+type Basis = "measured" | "simulated";
+type KpiKind = "first_ping" | "first_reply" | "first_confirm" | "accepted" | "delivered";
+
+async function kpi(db: Db, requestId: string, kind: KpiKind, ts: Date, basis: Basis) {
+  await db`
+    insert into kpi_events (request_id, kind, ts, basis) values (${requestId}, ${kind}, ${ts}, ${basis})
+    on conflict (request_id, kind) do nothing`;
+}
+
+interface ReqRow {
+  id: string;
+  status: string;
+  buyer_org_id: string;
+  raw: { kind: string; text?: string };
+  parsed: ParsedPart | null;
+  urgency: "line_down" | "today" | "this_week";
+  missing_questions: MissingQuestion[];
+  current_ring: 0 | Ring;
+  search_started_at: Date | null;
+  clock_speed: number;
+  sim_scenario: SimScenarioId | null;
+  cluster_id: string;
+  lat: number;
+  lon: number;
+  part_label: string | null;
+  buyer_area: string;
+}
+
+async function lockRequest(db: Db, id: string): Promise<ReqRow | undefined> {
+  const [r] = await db`
+    select r.id, r.status::text as status, r.buyer_org_id, r.raw, r.parsed, r.urgency::text as urgency,
+           r.missing_questions, r.current_ring, r.search_started_at, r.clock_speed, r.sim_scenario,
+           r.cluster_id, st_y(r.geo::geometry) as lat, st_x(r.geo::geometry) as lon,
+           p.label as part_label, b.area_label as buyer_area
+    from requests r
+    join orgs b on b.id = r.buyer_org_id
+    left join parts p on p.id = r.canonical_part_id
+    where r.id = ${id}
+    for update of r`;
+  return r as ReqRow | undefined;
+}
+
+const basisOf = (r: ReqRow): Basis => (r.sim_scenario ? "simulated" : "measured");
+
+/** Scenario time: the sim runs its clock faster than the wall clock. */
+const scenarioNow = (r: ReqRow, now: Date) =>
+  r.search_started_at
+    ? new Date(
+        r.search_started_at.getTime() +
+          (now.getTime() - r.search_started_at.getTime()) * r.clock_speed,
+      )
+    : now;
+
+const partLabelOf = (r: ReqRow) =>
+  r.part_label ?? r.parsed?.designation ?? r.parsed?.family.replace(/_/g, " ") ?? "part";
+
+const rupees = (paise: number) => `₹${Math.round(paise / 100).toLocaleString("en-IN")}`;
+
+// ─── Outreach ───────────────────────────────────────────────────────────────
+
+/** After createRequest: records the creation events and, when the part is known, sends the first pings. */
+export async function startRequest(sql: Sql, id: string, status: string, now = new Date()) {
+  await emit(
+    sql,
+    id,
+    [
+      { type: "request.created" },
+      { type: status === "needs_info" ? "request.updated" : "request.parsed" },
+    ],
+    now,
+  );
+  if (status === "searching") await advance(sql, id, now);
+}
+
+/** Pings due rings and fails the request when nobody is left. Idempotent. */
+export async function advance(sql: Sql, requestId: string, now = new Date()): Promise<void> {
+  await sql.begin(async (tx) => {
+    const r = await lockRequest(tx, requestId);
+    if (!r || (r.status !== "searching" && r.status !== "offers") || !r.search_started_at) return;
+
+    const rows = await tx`
+      select c.org_id, c.ring, c.pinged_at, c.reply::text as reply, c.p_has, o.type::text as type,
+             o.contact_via::text as contact_via
+      from request_candidates c join orgs o on o.id = c.org_id
+      where c.request_id = ${requestId}`;
+    const info = new Map(rows.map((c) => [c.org_id as string, c]));
+    const candidates: LoopCandidate[] = rows.map((c) => ({
+      orgId: c.org_id,
+      ring: c.ring as Ring,
+      pingedAt: c.pinged_at ?? undefined,
+      reply: (c.reply ?? undefined) as CandidateReply | undefined,
+    }));
+    const [{ n: openOffers }] = (await tx`
+      select count(*)::int as n from offers where request_id = ${requestId} and status = 'open'`) as never as [
+      { n: number },
+    ];
+
+    const specs: EventSpec[] = [];
+    let ring = r.current_ring;
+    const ref = shortRef(requestId);
+    for (let step = 0; step < 6; step++) {
+      const action = nextAction(
+        {
+          status: r.status as "searching" | "offers",
+          searchStartedAt: r.search_started_at,
+          currentRing: ring,
+          hasOffer: openOffers > 0,
+          candidates,
+        },
+        scenarioNow(r, now),
+      );
+      if (action.kind === "none") break;
+
+      if (action.kind === "fail") {
+        await tx`
+          update requests set status = 'failed', fail_reason = ${action.reason}, updated_at = ${now}
+          where id = ${requestId}`;
+        const why = {
+          no_suppliers: "no supplier in our network lists this part",
+          all_declined: "every supplier we asked said they don't have it",
+          timed_out: "no supplier confirmed within 20 minutes",
+        }[action.reason];
+        await send(
+          tx,
+          {
+            requestId,
+            orgId: null,
+            text: `Sorry — ${why} (request ${ref}). We'll tell you if it turns up.`,
+          },
+          now,
+        );
+        specs.push({ type: "request.updated" });
+        break;
+      }
+
+      // ping
+      if (action.orgIds.length) {
+        await tx`
+          update request_candidates set pinged_at = ${now}
+          where request_id = ${requestId} and org_id in ${tx(action.orgIds)} and pinged_at is null`;
+      }
+      for (const c of candidates) if (action.orgIds.includes(c.orgId)) c.pingedAt = now;
+      if (action.ring > ring) {
+        ring = action.ring;
+        await tx`update requests set current_ring = ${ring}, updated_at = ${now} where id = ${requestId}`;
+        if (ring > 1)
+          specs.push({ type: "ring.escalated", ring, candidatesAdded: action.orgIds.length });
+      }
+      const text = pingText({
+        partLabel: partLabelOf(r),
+        qty: r.parsed?.qty ?? 1,
+        areaLabel: r.buyer_area,
+        urgency: r.urgency,
+        acceptsEquivalent: r.parsed?.acceptsEquivalent ?? true,
+        ref,
+      });
+      for (const orgId of action.orgIds) {
+        await send(tx, { requestId, orgId, text }, now);
+        specs.push({ type: "candidate.pinged", orgId });
+        const c = info.get(orgId)!;
+        if (c.contact_via === "sim") {
+          const plan = planSimReply(
+            { requestId, orgId, type: c.type, pHas: c.p_has, ring: c.ring },
+            r.sim_scenario ?? "hingna-bearing",
+          );
+          if (plan) {
+            const due = new Date(now.getTime() + (plan.delaySec * 1000) / r.clock_speed);
+            await tx`
+              insert into sim_inbox (request_id, org_id, body, due_at)
+              values (${requestId}, ${orgId}, ${plan.text}, ${due})`;
+          }
+        }
+      }
+      if (action.orgIds.length) await kpi(tx, requestId, "first_ping", now, basisOf(r));
+    }
+    await emit(tx, requestId, specs, now);
+  });
+}
+
+// ─── Supplier replies ───────────────────────────────────────────────────────
+
+export type ReplyOutcome = "offer" | "declined" | "unreadable" | "handover" | "ignored";
+
+/** A supplier's message about a request: a stock answer, a price, or the handover code. */
+export async function recordReply(
+  sql: Sql,
+  requestId: string,
+  orgId: string,
+  text: string,
+  now = new Date(),
+): Promise<LoopResult<{ outcome: ReplyOutcome }>> {
+  // The handover code goes through its own path (it has its own lock and attempt counter).
+  if (isOtpShape(text)) {
+    const [f] = await sql`
+      select f.status::text as status from fulfilments f join offers o on o.id = f.offer_id
+      where f.request_id = ${requestId} and o.org_id = ${orgId}`;
+    if (f && f.status !== "delivered") {
+      await logInbound(sql, requestId, orgId, text, now);
+      const res = await confirmHandover(sql, requestId, text, now);
+      return res.ok ? { ok: true, outcome: "handover" } : res;
+    }
+  }
+
+  return sql.begin(async (tx): Promise<LoopResult<{ outcome: ReplyOutcome }>> => {
+    const r = await lockRequest(tx, requestId);
+    if (!r) return fail("not_found", `No request ${requestId}`);
+    const [c] = await tx`
+      select c.pinged_at, c.reply::text as reply, c.distance_m, o.trust_score
+      from request_candidates c join orgs o on o.id = c.org_id
+      where c.request_id = ${requestId} and c.org_id = ${orgId}`;
+    if (!c?.pinged_at) return fail("not_found", `${orgId} was not asked about ${requestId}`);
+    await logInbound(tx, requestId, orgId, text, now);
+
+    const ref = shortRef(requestId);
+    if (r.status !== "searching" && r.status !== "offers") {
+      await send(tx, { requestId, orgId, text: `Thanks! Request ${ref} is already closed.` }, now);
+      return { ok: true, outcome: "ignored" };
+    }
+    const [existing] = await tx`
+      select id from offers where request_id = ${requestId} and org_id = ${orgId}`;
+    if (existing) return { ok: true, outcome: "ignored" };
+
+    const reply = parseSupplierReply(text, { designation: r.parsed?.designation });
+    if (!reply) {
+      await send(
+        tx,
+        {
+          requestId,
+          orgId,
+          text: `Sorry, I couldn't read that for ${ref}. Reply 1 = have it, 2 = don't have, or your price, e.g. 450.`,
+        },
+        now,
+      );
+      return { ok: true, outcome: "unreadable" };
+    }
+
+    const specs: EventSpec[] = [];
+    await tx`
+      update request_candidates set reply = ${reply.kind}, replied_at = ${now}
+      where request_id = ${requestId} and org_id = ${orgId}`;
+    specs.push({ type: "candidate.replied", orgId });
+    await kpi(tx, requestId, "first_reply", now, basisOf(r));
+
+    if (reply.kind === "dont_have") {
+      await send(tx, { requestId, orgId, text: `Thanks for letting us know (${ref}).` }, now);
+      await emit(tx, requestId, specs, now);
+      return { ok: true, outcome: "declined" };
+    }
+
+    const wantQty = r.parsed?.qty ?? 1;
+    const label = reply.brand ? `${reply.brand} ${partLabelOf(r)}` : partLabelOf(r);
+    const offerId = `off_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`;
+    const etaMin = etaMinFor(c.distance_m);
+    await tx`
+      insert into offers (id, request_id, org_id, part_id, part_tier, part_label, qty, price_paise,
+                          condition, eta_min, score, status, created_at)
+      values (${offerId}, ${requestId}, ${orgId}, ${r.parsed?.canonicalPartId ?? null},
+              ${tierFor(reply.brand, r.parsed?.brandPref)}, ${label}, ${Math.min(wantQty, reply.qty ?? wantQty)},
+              ${reply.pricePaise ?? null}, ${reply.condition ?? "new"}, ${etaMin}, 0, 'open', ${now})`;
+
+    // Re-score every open offer: price fit is relative to the cheapest.
+    const open = await tx`
+      select f.id, f.eta_min, f.price_paise::float8 as price, f.part_tier::text as tier, o.trust_score,
+             c.pinged_at, c.replied_at
+      from offers f join orgs o on o.id = f.org_id
+      join request_candidates c on c.request_id = f.request_id and c.org_id = f.org_id
+      where f.request_id = ${requestId} and f.status = 'open'`;
+    const scores = scoreOffers(
+      open.map((o) => ({
+        id: o.id,
+        etaMin: o.eta_min,
+        pricePaise: o.price ?? undefined,
+        trustScore: o.trust_score,
+        tier: o.tier,
+        replyMin: ((o.replied_at - o.pinged_at) / MIN) * r.clock_speed,
+      })),
+    );
+    for (const [id, score] of scores) await tx`update offers set score = ${score} where id = ${id}`;
+
+    if (r.status === "searching") {
+      await tx`update requests set status = 'offers', updated_at = ${now} where id = ${requestId}`;
+      specs.push({ type: "request.updated" });
+    }
+    specs.push({ type: "offer.created", offerId });
+    await kpi(tx, requestId, "first_confirm", now, basisOf(r));
+
+    const price = reply.pricePaise ? `${rupees(reply.pricePaise)} each` : "price on request";
+    await send(
+      tx,
+      { requestId, orgId, text: `Got it — your offer for ${ref} is with the buyer.` },
+      now,
+    );
+    await send(
+      tx,
+      {
+        requestId,
+        orgId: null,
+        text: `New offer for ${ref}: ${label}, ${price}, about ${etaMin} min away (${c.distance_m >= 1000 ? `${(c.distance_m / 1000).toFixed(1)} km` : `${c.distance_m} m`}).`,
+      },
+      now,
+    );
+    await emit(tx, requestId, specs, now);
+    return { ok: true, outcome: "offer" };
+  });
+}
+
+// ─── Buyer decisions ────────────────────────────────────────────────────────
+
+/** Accepts one offer: locks it, releases the rest, reveals the supplier and issues the handover code. */
+export async function acceptOffer(
+  sql: Sql,
+  offerId: string,
+  mode: FulfilmentMode,
+  now = new Date(),
+): Promise<LoopResult<{ requestId: string }>> {
+  return sql.begin(async (tx): Promise<LoopResult<{ requestId: string }>> => {
+    const [o] = await tx`select request_id from offers where id = ${offerId}`;
+    if (!o) return fail("not_found", `No offer ${offerId}`);
+    const requestId = o.request_id as string;
+    const r = await lockRequest(tx, requestId);
+    const [offer] = await tx`
+      select f.status::text as status, f.org_id, f.part_label, f.price_paise::float8 as price,
+             c.distance_m, org.name, org.address_label, org.contact_via::text as contact_via
+      from offers f
+      join request_candidates c on c.request_id = f.request_id and c.org_id = f.org_id
+      join orgs org on org.id = f.org_id
+      where f.id = ${offerId}`;
+    if (!r || !offer) return fail("not_found", `No offer ${offerId}`);
+    if (offer.status !== "open" || r.status !== "offers") {
+      return fail("conflict", `Offer ${offerId} is ${offer.status}; request is ${r.status}`);
+    }
+
+    await tx`update offers set status = 'accepted', accepted_at = ${now} where id = ${offerId}`;
+    const released = await tx`
+      update offers set status = 'released'
+      where request_id = ${requestId} and status = 'open' and id <> ${offerId}
+      returning id, org_id`;
+    const otp = String(randomInt(0, 1_000_000)).padStart(6, "0");
+    const etaMin = etaMinFor(offer.distance_m, mode);
+    await tx`
+      insert into fulfilments (offer_id, request_id, mode, eta_min, otp_hash, status, created_at, updated_at)
+      values (${offerId}, ${requestId}, ${mode}, ${etaMin}, ${hashOtp(requestId, otp)}, 'assigned', ${now}, ${now})`;
+    await tx`update requests set status = 'fulfilling', updated_at = ${now} where id = ${requestId}`;
+    await kpi(tx, requestId, "accepted", now, basisOf(r));
+
+    const ref = shortRef(requestId);
+    const how =
+      mode === "rider"
+        ? "A rider will collect it"
+        : mode === "loan"
+          ? "It is a loan"
+          : "The buyer will pick it up";
+    await send(
+      tx,
+      {
+        requestId,
+        orgId: null,
+        text: `Accepted for ${ref}: ${offer.part_label} from ${offer.name}, ${offer.address_label}. About ${etaMin} min. Your handover code is ${otp} — give it only when you have the part in hand.`,
+      },
+      now,
+    );
+    await send(
+      tx,
+      {
+        requestId,
+        orgId: offer.org_id,
+        text: `The buyer accepted your offer for ${ref}. ${how}. At handover, ask for the 6-digit code and send it here.`,
+      },
+      now,
+    );
+    // Simulated supplier: hands over and types the code once the part has arrived.
+    if (offer.contact_via === "sim" && r.sim_scenario) {
+      const due = new Date(now.getTime() + (etaMin * MIN) / r.clock_speed);
+      await tx`
+        insert into sim_inbox (request_id, org_id, body, due_at)
+        values (${requestId}, ${offer.org_id}, ${otp}, ${due})`;
+    }
+    for (const x of released) {
+      await send(
+        tx,
+        { requestId, orgId: x.org_id, text: `Thanks! The buyer chose another offer for ${ref}.` },
+        now,
+      );
+    }
+    await emit(
+      tx,
+      requestId,
+      [
+        { type: "offer.accepted", offerId },
+        ...released.map((x) => ({ type: "offer.released" as const, offerId: x.id as string })),
+        { type: "fulfilment.updated" },
+        { type: "request.updated" },
+      ],
+      now,
+    );
+    return { ok: true, requestId };
+  });
+}
+
+const MAX_OTP_ATTEMPTS = 5;
+
+/** The supplier (or buyer) enters the handover code: part delivered, request done, trust goes up. */
+export async function confirmHandover(
+  sql: Sql,
+  requestId: string,
+  otp: string,
+  now = new Date(),
+): Promise<LoopResult> {
+  return sql.begin(async (tx): Promise<LoopResult> => {
+    const r = await lockRequest(tx, requestId);
+    const [f] = await tx`
+      select f.offer_id, f.status::text as status, f.otp_hash, f.otp_attempts, o.org_id
+      from fulfilments f join offers o on o.id = f.offer_id
+      where f.request_id = ${requestId} for update of f`;
+    if (!r || !f) return fail("not_found", `No handover pending for ${requestId}`);
+    if (f.status === "delivered") return fail("conflict", "Already delivered");
+    if (f.otp_attempts >= MAX_OTP_ATTEMPTS)
+      return fail("conflict", "Too many wrong codes; contact support");
+    if (hashOtp(requestId, otp) !== f.otp_hash) {
+      await tx`update fulfilments set otp_attempts = otp_attempts + 1 where offer_id = ${f.offer_id}`;
+      return fail("validation", "Wrong handover code");
+    }
+    await tx`
+      update fulfilments set status = 'delivered', delivered_at = ${now}, updated_at = ${now}
+      where offer_id = ${f.offer_id}`;
+    await tx`update requests set status = 'done', updated_at = ${now} where id = ${requestId}`;
+    await tx`
+      update orgs set fills = fills + 1, trust_score = least(1, trust_score + 0.02), updated_at = ${now}
+      where id = ${f.org_id}`;
+    await tx`insert into trust_events (org_id, kind, request_id) values (${f.org_id}, 'fill', ${requestId})`;
+    await kpi(tx, requestId, "delivered", now, basisOf(r));
+    const ref = shortRef(requestId);
+    await send(
+      tx,
+      { requestId, orgId: null, text: `Handover done for ${ref}. Hope the line is running again!` },
+      now,
+    );
+    await send(
+      tx,
+      { requestId, orgId: f.org_id, text: `Handover confirmed for ${ref}. Thank you!` },
+      now,
+    );
+    await emit(tx, requestId, [{ type: "fulfilment.updated" }, { type: "request.updated" }], now);
+    return { ok: true };
+  });
+}
+
+/** The buyer answers the open question; when the part is now known, the search starts. */
+export async function answerQuestion(
+  sql: Sql,
+  requestId: string,
+  questionId: string,
+  answer: string,
+  deps: IntakeDeps,
+  now = new Date(),
+): Promise<LoopResult> {
+  const res = await sql.begin(async (tx): Promise<LoopResult> => {
+    const r = await lockRequest(tx, requestId);
+    if (!r) return fail("not_found", `No request ${requestId}`);
+    const q = r.missing_questions[0];
+    if (r.status !== "needs_info" || !q) return fail("conflict", `Request is ${r.status}`);
+    if (q.id !== questionId) return fail("conflict", "That question is no longer open");
+    await logInbound(tx, requestId, null, answer, now);
+
+    const next = await resolveAnswer(q, answer, r.raw.text ?? "", deps);
+    if (next.question) {
+      await tx`
+        update requests set parsed = ${tx.json(next.parsed as never)}, confidence = ${next.confidence},
+               missing_questions = ${tx.json([next.question] as never)}, updated_at = ${now}
+        where id = ${requestId}`;
+      await send(tx, { requestId, orgId: null, text: next.question.text }, now);
+      await emit(tx, requestId, [{ type: "request.updated" }], now);
+      return { ok: true };
+    }
+    await tx`
+      update requests set parsed = ${tx.json(next.parsed as never)}, confidence = ${next.confidence},
+             canonical_part_id = ${next.parsed.canonicalPartId ?? null}, missing_questions = '[]'::jsonb,
+             status = 'searching', search_started_at = ${now}, updated_at = ${now}
+      where id = ${requestId}`;
+    await insertCandidates(tx, {
+      requestId,
+      buyerOrgId: r.buyer_org_id,
+      parsed: next.parsed,
+      location: { clusterId: r.cluster_id, lat: r.lat, lon: r.lon },
+      now,
+    });
+    await emit(tx, requestId, [{ type: "request.parsed" }], now);
+    return { ok: true };
+  });
+  if (res.ok) await advance(sql, requestId, now);
+  return res;
+}
+
+// ─── Clock ──────────────────────────────────────────────────────────────────
+
+/** Delivers simulated supplier replies that are due. */
+export async function deliverSimReplies(
+  sql: Sql,
+  now = new Date(),
+  requestId?: string,
+): Promise<number> {
+  const due = await sql`
+    update sim_inbox set delivered_at = ${now}
+    where id in (
+      select id from sim_inbox
+      where delivered_at is null and due_at <= ${now}
+        ${requestId ? sql`and request_id = ${requestId}` : sql``}
+      order by due_at, id
+      for update skip locked)
+    returning request_id, org_id, body`;
+  for (const m of due) await recordReply(sql, m.request_id, m.org_id, m.body, now);
+  return due.length;
+}
+
+/**
+ * One turn of the clock: sim replies, then escalation/timeouts for every open request (or one).
+ * Called by GET /api/requests/:id, the sim, and /api/cron/tick (any free pinger can hit it).
+ */
+export async function tick(sql: Sql, now = new Date(), requestId?: string) {
+  const replies = await deliverSimReplies(sql, now, requestId);
+  const open = await sql`
+    select id from requests
+    where status in ('searching', 'offers') ${requestId ? sql`and id = ${requestId}` : sql``}
+    order by created_at limit 200`;
+  for (const r of open) await advance(sql, r.id, now);
+  return { replies, advanced: open.length };
+}

@@ -11,7 +11,7 @@ import {
 } from "@purza/core";
 import type { Sql } from "@/lib/db/client";
 import { trigramLookup } from "@/lib/db/match";
-import { cacheOnly, claudePhotoReader, claudeTextExtractor, dbCache, llmEnabled } from "./llm";
+import { cacheOnly, dbCache, llmEnabled, photoReader, textExtractor, transcriber } from "./llm";
 
 /**
  * The engine's long-lived pieces, built once per server process. The catalogue in code is the same
@@ -37,14 +37,15 @@ export function intakeDeps(sql: Sql): IntakeDeps {
   };
   const only = cacheOnly();
   if (llmEnabled() || only) {
-    const text = claudeTextExtractor();
-    const photo = claudePhotoReader();
+    const text = textExtractor();
+    const photo = photoReader();
     deps.text = cachedExtractor(text, dbCache<TextExtraction>(sql, "text", text.id), {
       cacheOnly: only,
     });
     deps.photo = cachedPhotoReader(photo, dbCache<PhotoReading>(sql, "photo", photo.id), {
       cacheOnly: only,
     });
+    if (llmEnabled()) deps.transcriber = transcriber();
   }
   return deps;
 }

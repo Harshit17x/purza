@@ -1,10 +1,10 @@
 import type { FuzzyLookup, OrgFacts } from "@purza/core";
 import type { PartFamily } from "@purza/shared";
-import type { Sql } from "./client";
+import type { Db, Sql } from "./client";
 
 /** Everything the scorer needs about every possible supplier, for one request. */
 export async function loadOrgFacts(
-  sql: Sql,
+  sql: Db,
   q: { buyerOrgId: string; family: PartFamily; partId?: string },
 ): Promise<OrgFacts[]> {
   const partId = q.partId ?? null;

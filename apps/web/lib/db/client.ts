@@ -1,4 +1,4 @@
-import postgres from "postgres";
+import postgres, { type TransactionSql } from "postgres";
 
 /**
  * Server-only Postgres connection (route handlers). Reads SUPABASE_DB_URL; outside production it falls
@@ -7,6 +7,8 @@ import postgres from "postgres";
 const LOCAL_DB_URL = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 
 export type Sql = ReturnType<typeof postgres>;
+/** A connection or an open transaction: same tagged-template API. */
+export type Db = Sql | TransactionSql<Record<string, never>>;
 
 const globalForDb = globalThis as unknown as { purzaSql?: Sql };
 
