@@ -71,6 +71,7 @@ interface ReqRow {
   search_started_at: Date | null;
   clock_speed: number;
   sim_scenario: SimScenarioId | null;
+  is_demo: boolean;
   cluster_id: string;
   lat: number;
   lon: number;
@@ -81,7 +82,7 @@ interface ReqRow {
 async function lockRequest(db: Db, id: string): Promise<ReqRow | undefined> {
   const [r] = await db`
     select r.id, r.status::text as status, r.buyer_org_id, r.raw, r.parsed, r.urgency::text as urgency,
-           r.missing_questions, r.current_ring, r.search_started_at, r.clock_speed, r.sim_scenario,
+           r.missing_questions, r.current_ring, r.search_started_at, r.clock_speed, r.sim_scenario, r.is_demo,
            r.cluster_id, st_y(r.geo::geometry) as lat, st_x(r.geo::geometry) as lon,
            p.label as part_label, b.area_label as buyer_area
     from requests r
@@ -92,7 +93,7 @@ async function lockRequest(db: Db, id: string): Promise<ReqRow | undefined> {
   return r as ReqRow | undefined;
 }
 
-const basisOf = (r: ReqRow): Basis => (r.sim_scenario ? "simulated" : "measured");
+const basisOf = (r: ReqRow): Basis => (r.is_demo ? "simulated" : "measured");
 
 /** Scenario time: the sim runs its clock faster than the wall clock. */
 const scenarioNow = (r: ReqRow, now: Date) =>

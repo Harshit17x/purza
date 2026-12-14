@@ -18,6 +18,10 @@ Local Postgres 17 with PostGIS, pg_trgm and pgvector, run by the Supabase CLI (a
    inventory, requests, request_candidates, offers, fulfilments, trust_events, kpi_events.
 3. `…0300_views_rls.sql`: RLS on every table; `v_orgs_masked` (anon-readable, no identity) and
    `v_offers_masked` (server-only; names appear only on the accepted offer).
+4. `…0100_llm_cache.sql`: cached answers from the optional AI readers.
+5. `…0200_live_loop.sql`: ring progress, scenario clock, `messages`, `events`, `sim_inbox`.
+6. `…0300_channel_links.sql`: which Telegram chat belongs to which org; handled update ids.
+7. `…0400_ingests.sql`: stock-import previews.
 
 Rules the schema enforces: low-confidence inventory cannot be published unreviewed; at most one accepted
 offer per request; an alias key maps to exactly one part; `parsed` is null only while parsing.
