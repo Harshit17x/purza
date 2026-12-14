@@ -1,3 +1,4 @@
+import { isDeadConnection, resetSql } from "@/lib/db/client";
 import type { ApiError, ApiErrorCode } from "@purza/shared";
 import type { z } from "zod";
 
@@ -19,9 +20,24 @@ export function handle<A extends unknown[]>(fn: (...args: A) => Promise<Response
   return async (...args: A): Promise<Response> => {
     try {
       return await fn(...args);
-    } catch (err) {
+    } catch (first) {
+      let err = first;
+      // A connection that died while the function was frozen: reset the pool and retry reads once.
+      // (A write's body is already consumed; the next request gets the fresh pool anyway.)
+      if (isDeadConnection(err)) {
+        await resetSql();
+      }
+      const req = args[0];
+      if (isDeadConnection(err) && req instanceof Request && req.method === "GET") {
+        try {
+          return await fn(...args);
+        } catch (again) {
+          err = again;
+        }
+      }
       console.error(err);
-      return apiError(500, "internal", "Internal error");
+      const code = String((err as { code?: string } | null)?.code ?? "");
+      return apiError(500, "internal", code ? `Internal error (${code})` : "Internal error");
     }
   };
 }
