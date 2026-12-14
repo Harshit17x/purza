@@ -1,4 +1,4 @@
-import { isDeadConnection, resetSql } from "@/lib/db/client";
+import { beginRequest, endRequest, isDeadConnection, resetSql } from "@/lib/db/client";
 import type { ApiError, ApiErrorCode } from "@purza/shared";
 import type { z } from "zod";
 
@@ -18,28 +18,56 @@ export const invalid = (error: z.ZodError) =>
 /** Wraps a handler so unexpected throws become a 500 ApiError instead of an HTML error page. */
 export function handle<A extends unknown[]>(fn: (...args: A) => Promise<Response>) {
   return async (...args: A): Promise<Response> => {
+    beginRequest();
     try {
-      return await fn(...args);
-    } catch (first) {
-      let err = first;
-      // A connection that died while the function was frozen: reset the pool and retry reads once.
-      // (A write's body is already consumed; the next request gets the fresh pool anyway.)
-      if (isDeadConnection(err)) {
-        await resetSql();
-      }
-      const req = args[0];
-      if (isDeadConnection(err) && req instanceof Request && req.method === "GET") {
-        try {
-          return await fn(...args);
-        } catch (again) {
-          err = again;
-        }
-      }
-      console.error(err);
-      const code = String((err as { code?: string } | null)?.code ?? "");
-      return apiError(500, "internal", code ? `Internal error (${code})` : "Internal error");
+      return await guarded(fn, args);
+    } finally {
+      endRequest();
     }
   };
+}
+
+/** A request that still stalls (a socket that died silently) fails instead of hanging. */
+export const REQUEST_TIMEOUT_MS = 25_000;
+class Stalled extends Error {
+  code = "CONNECTION_STALLED";
+}
+
+function withTimeout<T>(p: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    p,
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Stalled("Request stalled")), REQUEST_TIMEOUT_MS);
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
+
+async function guarded<A extends unknown[]>(
+  fn: (...args: A) => Promise<Response>,
+  args: A,
+): Promise<Response> {
+  try {
+    return await withTimeout(fn(...args));
+  } catch (first) {
+    let err = first;
+    // A connection that died while the function was frozen: reset the pool and retry reads once.
+    // (A write's body is already consumed; the next request gets the fresh pool anyway.)
+    if (isDeadConnection(err)) {
+      await resetSql();
+    }
+    const req = args[0];
+    if (isDeadConnection(err) && req instanceof Request && req.method === "GET") {
+      try {
+        return await withTimeout(fn(...args));
+      } catch (again) {
+        err = again;
+      }
+    }
+    console.error(err);
+    const code = String((err as { code?: string } | null)?.code ?? "");
+    return apiError(500, "internal", code ? `Internal error (${code})` : "Internal error");
+  }
 }
 
 /** Maps a live-loop failure to its HTTP status. */
