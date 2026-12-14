@@ -93,7 +93,7 @@ export function MessyData() {
           {/* After: the clean table (full width underneath) */}
           <div className="absolute inset-0 flex flex-col items-end bg-cream p-4 sm:p-10">
             <div className="mb-4 flex w-[46%] justify-end">
-              <span className="rounded-full border-2 border-ink bg-violet px-3 py-1 font-mono text-xs font-bold text-white">
+              <span className="rounded-full border-[1.5px] border-ink bg-violet px-3 py-1 font-mono text-xs font-bold text-white">
                 {t.messy.after}
               </span>
             </div>
@@ -156,7 +156,7 @@ export function MessyData() {
             aria-hidden
           >
             <div className="absolute top-0 bottom-0 left-12 w-0.5 bg-rose/60" />
-            <span className="inline-block -rotate-2 rounded-full border-2 border-ink bg-cream px-3 py-1 font-mono text-xs font-bold">
+            <span className="inline-block -rotate-2 rounded-full border-[1.5px] border-ink bg-cream px-3 py-1 font-mono text-xs font-bold">
               {t.messy.before}
             </span>
             <ul className="mt-5 max-w-[46%] space-y-[7px] pl-6 font-serif text-base text-[#1e3a8a] italic sm:pl-10 sm:text-3xl">
@@ -185,7 +185,7 @@ export function MessyData() {
               aria-valuenow={Math.round(pos)}
               onKeyDown={onKey}
               whileHover={{ scale: 1.1 }}
-              className="absolute top-1/2 left-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize place-items-center rounded-full border-[3px] border-ink bg-orange shadow-[3px_3px_0_var(--color-ink)]"
+              className="absolute top-1/2 left-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize place-items-center rounded-full border-[1.5px] border-ink bg-orange shadow-[var(--shadow-pop)]"
             >
               <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden>
                 <path

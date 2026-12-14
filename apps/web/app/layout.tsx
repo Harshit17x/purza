@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { LocaleProvider } from "@/lib/client/locale-provider";
 import { MockProvider } from "@/lib/client/mock-provider";
 import { QueryProvider } from "@/lib/client/query-provider";
-import { THEME_SCRIPT } from "@/lib/client/theme-script";
 import "../styles/globals.css";
 
 // Display: expressive grotesque with a width axis (squeezed for huge headlines).
@@ -52,18 +51,14 @@ export const metadata: Metadata = {
     "Line stopped? Send one message. Purza finds who nearby has your spare part, even if their stock is on paper, and gets it to your gate.",
 };
 
-export const viewport: Viewport = { themeColor: "#fff8ee" };
+export const viewport: Viewport = { themeColor: "#f4ecdb" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const fonts = [bricolage, instrument, inter, jetbrains, devanagari]
     .map((f) => f.variable)
     .join(" ");
   return (
-    // The theme script may set data-theme before React hydrates.
-    <html lang="en" className={fonts} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
+    <html lang="en" className={fonts}>
       <body className="grain bg-paper text-ink antialiased">
         <MockProvider>
           <LocaleProvider>

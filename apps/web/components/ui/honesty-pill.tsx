@@ -16,7 +16,7 @@ export function HonestyPill({ basis, className }: { basis: DataBasis; className?
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border-2 border-ink px-2 py-0.5 font-mono text-[0.68rem] font-semibold tracking-wider",
+        "inline-flex items-center rounded-full border-[1.5px] border-ink px-2 py-0.5 font-mono text-[0.68rem] font-semibold tracking-wider",
         STYLE[basis],
         className,
       )}

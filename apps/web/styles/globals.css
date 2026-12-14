@@ -1,47 +1,45 @@
 @import "tailwindcss";
 
 /*
- * Purza — "Vivid editorial" design system.
- * Warm paper base, near-black ink, loud colour blocks (orange, violet, lime, pink, sky).
- * Contrast rule: orange/lime/pink/sky are backgrounds with ink text. For coloured text on paper use
- * the *-deep variants, which pass WCAG AA at body size.
- *
- * Dark mode (html[data-theme="dark"]) swaps the same tokens: paper becomes a warm near-black, ink
- * becomes cream (so outlines and hard shadows still show), soft tints darken and deep accents
- * lighten. Coal, coal-2 and chalk never flip: text on a bright fill (orange, lime, pink, sky, teal)
- * is coal, and the always-dark blocks (footer, map, cost result) are coal with chalk text.
+ * Purza — "Paper & bearing" design system (retro print).
+ * Cream paper with grain, deep brown ink, burnt orange, mustard and faded blue.
+ * Token names are kept from the earlier system so every screen re-themes from here:
+ *   lime = mustard (good / has it), violet = maroon brown, sky = faded blue,
+ *   pink = peach, teal = bottle green, rose = brick red.
+ * Contrast rule: accents are backgrounds with ink text; for coloured text on paper use *-deep.
  */
 
 @theme {
-  --color-paper: #fff8ee;
-  --color-paper-2: #fbecd6;
-  --color-cream: #fffdf8;
-  --color-ink: #16120f;
-  --color-ink-2: #3b332c;
-  --color-muted: #6a6058;
-  --color-line: #16120f1f;
-  --color-coal: #16120f;
-  --color-coal-2: #3b332c;
-  --color-chalk: #fff8ee;
+  --color-paper: #f4ecdb;
+  --color-paper-2: #eadcc0;
+  --color-cream: #fbf6eb;
+  --color-ink: #26150d;
+  --color-ink-2: #4d3628;
+  --color-muted: #7a6352;
+  --color-line: #26150d24;
 
-  --color-orange: #ff5a1f;
-  --color-orange-deep: #c43b07;
-  --color-orange-soft: #ffd9c8;
-  --color-violet: #6c47ff;
-  --color-violet-deep: #5131e0;
-  --color-violet-soft: #e4dcff;
-  --color-lime: #c6f135;
-  --color-lime-soft: #f0ffc4;
-  --color-pink: #ff74b8;
-  --color-pink-soft: #ffd9eb;
-  --color-sky: #38a3ff;
-  --color-sky-soft: #d6ecff;
-  --color-teal: #00a679;
-  --color-teal-deep: #007a59;
-  --color-rose: #ff2d55;
-  --color-rose-deep: #d0103a;
+  --color-brown: #3b1a10;
+  --color-brown-2: #52261a;
+  --color-amber: #c98f3a;
 
-  --font-display: var(--font-bricolage), "Arial Black", system-ui, sans-serif;
+  --color-orange: #d9541e;
+  --color-orange-deep: #a63c0f;
+  --color-orange-soft: #f5d2bb;
+  --color-violet: #6b2d1d;
+  --color-violet-deep: #8a3418;
+  --color-violet-soft: #ecd5c6;
+  --color-lime: #e4a93c;
+  --color-lime-soft: #f6e5b9;
+  --color-pink: #e99c80;
+  --color-pink-soft: #f6dccf;
+  --color-sky: #5d8cb8;
+  --color-sky-soft: #d9e4ea;
+  --color-teal: #3f7a5a;
+  --color-teal-deep: #2c5d42;
+  --color-rose: #c0392b;
+  --color-rose-deep: #9b2a1e;
+
+  --font-display: var(--font-instrument), "Times New Roman", Georgia, serif;
   --font-serif: var(--font-instrument), Georgia, serif;
   --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -50,8 +48,9 @@
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  --shadow-pop: 4px 4px 0 0 var(--color-ink);
-  --shadow-pop-lg: 8px 8px 0 0 var(--color-ink);
+  /* Printed card: a hairline edge and a soft paper shadow instead of hard stickers. */
+  --shadow-pop: 0 1px 0 0 #26150d33, 0 10px 24px -14px #26150d73;
+  --shadow-pop-lg: 0 1px 0 0 #26150d33, 0 26px 50px -28px #26150d8c;
 
   --animate-marquee: marquee 38s linear infinite;
   --animate-spin-slow: spin 18s linear infinite;
@@ -123,11 +122,11 @@
     overflow-x: clip;
   }
   ::selection {
-    background: var(--color-lime);
+    background: var(--color-orange-soft);
     color: var(--color-ink);
   }
   :focus-visible {
-    outline: 3px solid var(--color-violet);
+    outline: 3px solid var(--color-orange);
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -145,26 +144,26 @@
     inset: 0;
     pointer-events: none;
     z-index: 60;
-    opacity: 0.05;
+    opacity: 0.09;
+    mix-blend-mode: multiply;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   /* Chunky "sticker" surface: ink outline + hard offset shadow. */
   .pop {
-    border: 2px solid var(--color-ink);
+    border: 1.5px solid var(--color-ink);
     box-shadow: var(--shadow-pop);
   }
   .pop-lg {
-    border: 2.5px solid var(--color-ink);
+    border: 1.5px solid var(--color-ink);
     box-shadow: var(--shadow-pop-lg);
   }
 
   .display {
     font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 0.92;
-    font-variation-settings: "wdth" 85;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
   }
 
   .tabular {
@@ -191,87 +190,16 @@
   }
 }
 
-/* ---------- Dark mode ---------- */
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --color-paper: #14110f;
-  --color-paper-2: #1d1916;
-  --color-cream: #28211c;
-  --color-ink: #fff4e6;
-  --color-ink-2: #d9cfc4;
-  --color-muted: #a99d91;
-  --color-line: #fff4e624;
-
-  --color-orange-deep: #ff8a5c;
-  --color-orange-soft: #4a2414;
-  --color-violet-deep: #a993ff;
-  --color-violet-soft: #2c2357;
-  --color-lime-soft: #2c370c;
-  --color-pink-soft: #4a1d33;
-  --color-sky-soft: #12304b;
-  --color-teal-deep: #3fd9a8;
-  --color-rose-deep: #ff6b86;
+/*
+ * Devanagari needs room above the headline (matras) and no letter-spacing (it breaks conjuncts).
+ * Unlayered on purpose, so it wins over the tracking-* utilities.
+ */
+:lang(hi) .display,
+:lang(mr) .display {
+  line-height: 1.14;
+  letter-spacing: 0;
 }
-/* Bright fills keep dark text in both themes, including text inherited from the page. */
-html[data-theme="dark"]
-  :is(
-    [class~="bg-orange"],
-    [class~="bg-lime"],
-    [class~="bg-pink"],
-    [class~="bg-sky"],
-    [class~="bg-teal"]
-  ),
-html[data-theme="dark"]
-  :is(
-    [class~="bg-orange"],
-    [class~="bg-lime"],
-    [class~="bg-pink"],
-    [class~="bg-sky"],
-    [class~="bg-teal"]
-  )
-  :is(.text-ink, .text-ink-2) {
-  color: var(--color-coal);
-}
-/* ...but a paper or cream surface nested inside a fill goes back to normal page text. */
-html[data-theme="dark"]
-  :is(
-    [class~="bg-orange"],
-    [class~="bg-lime"],
-    [class~="bg-pink"],
-    [class~="bg-sky"],
-    [class~="bg-teal"]
-  )
-  :is([class~="bg-cream"], [class~="bg-paper"], [class~="bg-paper-2"]),
-html[data-theme="dark"]
-  :is(
-    [class~="bg-orange"],
-    [class~="bg-lime"],
-    [class~="bg-pink"],
-    [class~="bg-sky"],
-    [class~="bg-teal"]
-  )
-  :is([class~="bg-cream"], [class~="bg-paper"], [class~="bg-paper-2"])
-  .text-ink {
-  color: var(--color-ink);
-}
-html[data-theme="dark"] .grain::after {
-  opacity: 0.035;
-}
-
-/* Theme switch: the new theme grows as a circle from the toggle (View Transitions). */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-::view-transition-new(root) {
-  animation: theme-reveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes theme-reveal {
-  from {
-    clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 0));
-  }
-  to {
-    clip-path: circle(150vmax at var(--theme-x, 50%) var(--theme-y, 0));
-  }
+:lang(hi) [class*="tracking-"],
+:lang(mr) [class*="tracking-"] {
+  letter-spacing: 0;
 }

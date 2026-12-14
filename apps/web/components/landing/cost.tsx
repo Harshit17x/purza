@@ -44,7 +44,7 @@ function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-4 w-full cursor-pointer appearance-none rounded-full border-2 border-ink [&::-moz-range-thumb]:h-8 [&::-moz-range-thumb]:w-8 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[3px] [&::-moz-range-thumb]:border-ink [&::-moz-range-thumb]:bg-lime [&::-webkit-slider-thumb]:h-8 [&::-webkit-slider-thumb]:w-8 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-ink [&::-webkit-slider-thumb]:bg-lime [&::-webkit-slider-thumb]:shadow-[3px_3px_0_var(--color-ink)]"
+        className="h-4 w-full cursor-pointer appearance-none rounded-full border-[1.5px] border-ink [&::-moz-range-thumb]:h-8 [&::-moz-range-thumb]:w-8 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[3px] [&::-moz-range-thumb]:border-ink [&::-moz-range-thumb]:bg-lime [&::-webkit-slider-thumb]:h-8 [&::-webkit-slider-thumb]:w-8 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-ink [&::-webkit-slider-thumb]:bg-lime [&::-webkit-slider-thumb]:shadow-[var(--shadow-pop)]"
         style={{
           background: `linear-gradient(90deg, var(--color-orange) ${pct}%, var(--color-cream) ${pct}%)`,
         }}
@@ -99,7 +99,7 @@ export function Cost() {
               display={`${hours} h`}
             />
           </div>
-          <div className="mt-9 rounded-3xl border-[3px] border-ink bg-coal p-6 text-chalk">
+          <div className="mt-9 rounded-3xl border-[1.5px] border-ink bg-ink p-6 text-paper">
             <p className="flex items-center gap-2 text-sm font-semibold tracking-wide uppercase">
               <span className="h-2.5 w-2.5 animate-blink rounded-full bg-rose" />
               {t.cost.lost}
@@ -109,7 +109,7 @@ export function Cost() {
               format={inr}
               className="display mt-2 block text-[clamp(2.8rem,7vw,5rem)] text-lime"
             />
-            <p className="mt-2 text-sm text-chalk/65">{t.cost.note}</p>
+            <p className="mt-2 text-sm text-paper/65">{t.cost.note}</p>
           </div>
         </motion.div>
       </div>
