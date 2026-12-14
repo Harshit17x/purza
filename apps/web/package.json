@@ -12,7 +12,6 @@
     "test:db": "vitest run --config vitest.db.config.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.20.0",
     "@purza/core": "workspace:*",
     "@purza/shared": "workspace:*",
     "@tanstack/react-query": "^5.108.7",

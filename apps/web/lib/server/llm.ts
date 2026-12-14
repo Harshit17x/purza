@@ -1,5 +1,3 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import {
   PHOTO_SYSTEM_PROMPT,
   PhotoReading,
@@ -8,64 +6,119 @@ import {
   type Cache,
   type PhotoReader,
   type TextExtractor,
+  type Transcriber,
 } from "@purza/core";
+import { z } from "zod";
 import type { Sql } from "@/lib/db/client";
 
 /**
- * Claude-backed readers for intake. Both return null on any failure (timeout, refusal, bad output)
- * so intake falls back to rules and a question; nothing here can block a request.
+ * Optional model-backed readers on the Google Gemini API free tier (get a key at
+ * https://aistudio.google.com/apikey, no card needed). Every reader returns null on any failure
+ * (no key, timeout, quota, bad output), so intake falls back to rules and a question: the app works,
+ * and costs nothing, with no key at all.
  */
 
 const env = (k: string) => process.env[k]?.trim() || undefined;
-export const llmEnabled = () => !!(env("ANTHROPIC_API_KEY") || env("ANTHROPIC_AUTH_TOKEN"));
+export const llmEnabled = () => !!env("GEMINI_API_KEY");
 export const cacheOnly = () => env("LLM_CACHE_ONLY") === "1";
+const model = () => env("GEMINI_MODEL") ?? "gemini-2.5-flash";
+const timeoutMs = () => Number(env("LLM_TIMEOUT_MS") ?? 15000);
+const MAX_MEDIA_BYTES = 15 * 1024 * 1024;
 
-let client: Anthropic | undefined;
-const anthropic = () =>
-  (client ??= new Anthropic({ timeout: Number(env("LLM_TIMEOUT_MS") ?? 8000), maxRetries: 1 }));
+type Part = { text: string } | { inline_data: { mime_type: string; data: string } };
 
-export function claudeTextExtractor(
-  model = env("ANTHROPIC_MODEL_FAST") ?? "claude-haiku-5-5",
-): TextExtractor {
+/** One generateContent call. With a schema, the answer is JSON checked against it. */
+async function generate(system: string, parts: Part[], schema?: z.ZodType): Promise<string | null> {
+  const key = env("GEMINI_API_KEY");
+  if (!key) return null;
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model()}:generateContent`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      signal: AbortSignal.timeout(timeoutMs()),
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: "user", parts }],
+        generationConfig: {
+          temperature: 0,
+          ...(schema
+            ? { responseMimeType: "application/json", responseJsonSchema: z.toJSONSchema(schema) }
+            : {}),
+        },
+      }),
+    },
+  );
+  if (!res.ok) {
+    console.error(`gemini ${res.status}`, (await res.text()).slice(0, 300));
+    return null;
+  }
+  const body = (await res.json()) as {
+    candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
+  };
+  const c = body.candidates?.[0];
+  if (c?.finishReason && c.finishReason !== "STOP") return null;
+  return c?.content?.parts?.map((p) => p.text ?? "").join("") || null;
+}
+
+async function json<T>(system: string, parts: Part[], schema: z.ZodType<T>): Promise<T | null> {
+  try {
+    const out = await generate(system, parts, schema);
+    return out ? schema.parse(JSON.parse(out)) : null;
+  } catch (err) {
+    console.error("gemini read failed", err);
+    return null;
+  }
+}
+
+/** Downloads media (photo or voice note) for inline upload. */
+async function inline(mediaUrl: string): Promise<Part | null> {
+  const res = await fetch(mediaUrl, { signal: AbortSignal.timeout(timeoutMs()) });
+  if (!res.ok) return null;
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length > MAX_MEDIA_BYTES) return null;
+  const mime = res.headers.get("content-type")?.split(";")[0] ?? "application/octet-stream";
+  return { inline_data: { mime_type: mime, data: buf.toString("base64") } };
+}
+
+export function textExtractor(): TextExtractor {
   return {
-    id: model,
-    async extract(text) {
-      const res = await anthropic().messages.parse({
-        model,
-        max_tokens: 1024,
-        output_config: { effort: "low", format: zodOutputFormat(TextExtraction) },
-        system: TEXT_SYSTEM_PROMPT,
-        messages: [{ role: "user", content: text }],
-      });
-      if (res.stop_reason !== "end_turn" || !res.parsed_output) return null;
-      return TextExtraction.parse(res.parsed_output);
+    id: model(),
+    extract: (text) => json(TEXT_SYSTEM_PROMPT, [{ text }], TextExtraction),
+  };
+}
+
+export function photoReader(): PhotoReader {
+  return {
+    id: model(),
+    async read(mediaUrl) {
+      const media = await inline(mediaUrl).catch(() => null);
+      if (!media) return null;
+      return json(
+        PHOTO_SYSTEM_PROMPT,
+        [media, { text: "Read the part numbers and markings in this photo." }],
+        PhotoReading,
+      );
     },
   };
 }
 
-export function claudePhotoReader(
-  model = env("ANTHROPIC_MODEL_VISION") ?? "claude-sonnet-5-5",
-): PhotoReader {
+/** Voice notes in Hindi, Marathi or English → a plain transcript. */
+export function transcriber(): Transcriber {
   return {
-    id: model,
-    async read(mediaUrl) {
-      const res = await anthropic().messages.parse({
-        model,
-        max_tokens: 2048,
-        output_config: { effort: "low", format: zodOutputFormat(PhotoReading) },
-        system: PHOTO_SYSTEM_PROMPT,
-        messages: [
-          {
-            role: "user",
-            content: [
-              { type: "image", source: { type: "url", url: mediaUrl } },
-              { type: "text", text: "Read the part numbers and markings in this photo." },
-            ],
-          },
-        ],
-      });
-      if (res.stop_reason !== "end_turn" || !res.parsed_output) return null;
-      return PhotoReading.parse(res.parsed_output);
+    id: model(),
+    async transcribe(mediaUrl) {
+      try {
+        const media = await inline(mediaUrl);
+        if (!media) return null;
+        return await generate(
+          "Transcribe this voice note from a factory maintenance worker exactly as spoken. Keep part numbers and numbers as digits. Output only the transcript.",
+          [media],
+        );
+      } catch (err) {
+        console.error("gemini transcribe failed", err);
+        return null;
+      }
     },
   };
 }
