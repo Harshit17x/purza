@@ -1,5 +1,5 @@
-import { RequestState } from "@purza/shared";
-import type { Sql } from "./client";
+import { RequestState, type ListRequestsQuery, type PartRequest } from "@purza/shared";
+import type { Db } from "./client";
 
 /** GET /api/requests/:id. Returns null when the request does not exist. Output is validated. */
 
@@ -8,12 +8,42 @@ const iso = (d: Date | null) => (d ? d.toISOString() : undefined);
 const compact = <T extends Record<string, unknown>>(o: T) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null)) as T;
 
-export async function getRequestState(sql: Sql, id: string): Promise<RequestState | null> {
-  const [r] = await sql`
-    select id, buyer_org_id, raw, parsed, urgency, downtime_cost_per_hr_paise::float8 as cost,
-           cluster_id, st_y(geo::geometry) as lat, st_x(geo::geometry) as lon,
-           confidence, missing_questions, status, created_at
-    from requests where id = ${id}`;
+const REQUEST_COLS = `id, buyer_org_id, raw, parsed, urgency, downtime_cost_per_hr_paise::float8 as cost,
+  cluster_id, st_y(geo::geometry) as lat, st_x(geo::geometry) as lon,
+  confidence, missing_questions, status, created_at`;
+
+type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+function toPartRequest(r: Row): PartRequest {
+  return {
+    ...compact({
+      id: r.id,
+      buyerOrgId: r.buyer_org_id,
+      raw: r.raw,
+      urgency: r.urgency,
+      downtimeCostPerHrPaise: r.cost,
+      location: { clusterId: r.cluster_id, lat: r.lat, lon: r.lon },
+      confidence: r.confidence,
+      missingQuestions: r.missing_questions,
+      status: r.status,
+      createdAt: iso(r.created_at),
+    }),
+    // Contract: null (not absent) while parsing.
+    parsed: r.parsed ?? null,
+  } as PartRequest;
+}
+
+/** GET /api/requests: newest first. */
+export async function listRequests(sql: Db, q: ListRequestsQuery): Promise<PartRequest[]> {
+  const rows = await sql`
+    select ${sql.unsafe(REQUEST_COLS)} from requests
+    ${q.status ? sql`where status = ${q.status}` : sql``}
+    order by created_at desc, id limit ${q.limit}`;
+  return rows.map(toPartRequest);
+}
+
+export async function getRequestState(sql: Db, id: string): Promise<RequestState | null> {
+  const [r] = await sql`select ${sql.unsafe(REQUEST_COLS)} from requests where id = ${id}`;
   if (!r) return null;
 
   const [candidates, offers, fulfilments] = await Promise.all([
@@ -30,22 +60,7 @@ export async function getRequestState(sql: Sql, id: string): Promise<RequestStat
   ]);
 
   return RequestState.parse({
-    request: {
-      ...compact({
-        id: r.id,
-        buyerOrgId: r.buyer_org_id,
-        raw: r.raw,
-        urgency: r.urgency,
-        downtimeCostPerHrPaise: r.cost,
-        location: { clusterId: r.cluster_id, lat: r.lat, lon: r.lon },
-        confidence: r.confidence,
-        missingQuestions: r.missing_questions,
-        status: r.status,
-        createdAt: iso(r.created_at),
-      }),
-      // Contract: null (not absent) while parsing.
-      parsed: r.parsed ?? null,
-    },
+    request: toPartRequest(r),
     candidates: candidates.map((c) =>
       compact({
         requestId: c.request_id,

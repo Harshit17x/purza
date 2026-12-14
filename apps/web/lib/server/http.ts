@@ -25,3 +25,14 @@ export function handle<A extends unknown[]>(fn: (...args: A) => Promise<Response
     }
   };
 }
+
+/** Maps a live-loop failure to its HTTP status. */
+export const loopError = (e: { code: "not_found" | "conflict" | "validation"; message: string }) =>
+  apiError({ not_found: 404, conflict: 409, validation: 400 }[e.code], e.code, e.message);
+
+export const simEnabled = () => process.env.SIM_MODE === "1";
+export const simDisabled = () =>
+  apiError(403, "sim_disabled", "Simulation is off (set SIM_MODE=1)");
+
+/** Reads a JSON body; undefined when it is not valid JSON. */
+export const readJson = (request: Request) => request.json().catch(() => undefined);
