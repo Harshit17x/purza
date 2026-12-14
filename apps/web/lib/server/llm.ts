@@ -10,6 +10,7 @@ import {
 } from "@purza/core";
 import { z } from "zod";
 import type { Sql } from "@/lib/db/client";
+import { downloadFile } from "./telegram/api";
 
 /**
  * Optional model-backed readers on the Google Gemini API free tier (get a key at
@@ -21,7 +22,7 @@ import type { Sql } from "@/lib/db/client";
 const env = (k: string) => process.env[k]?.trim() || undefined;
 export const llmEnabled = () => !!env("GEMINI_API_KEY");
 export const cacheOnly = () => env("LLM_CACHE_ONLY") === "1";
-const model = () => env("GEMINI_MODEL") ?? "gemini-2.5-flash";
+const model = () => env("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
 const timeoutMs = () => Number(env("LLM_TIMEOUT_MS") ?? 15000);
 const MAX_MEDIA_BYTES = 15 * 1024 * 1024;
 
@@ -73,6 +74,12 @@ async function json<T>(system: string, parts: Part[], schema: z.ZodType<T>): Pro
 
 /** Downloads media (photo or voice note) for inline upload. */
 async function inline(mediaUrl: string): Promise<Part | null> {
+  // Telegram media: fetched with the bot token on the server only.
+  if (mediaUrl.startsWith("tg://file/")) {
+    const file = await downloadFile(mediaUrl.slice("tg://file/".length));
+    if (!file || file.bytes.length > MAX_MEDIA_BYTES) return null;
+    return { inline_data: { mime_type: file.mime, data: file.bytes.toString("base64") } };
+  }
   const res = await fetch(mediaUrl, { signal: AbortSignal.timeout(timeoutMs()) });
   if (!res.ok) return null;
   const buf = Buffer.from(await res.arrayBuffer());

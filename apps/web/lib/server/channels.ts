@@ -1,4 +1,6 @@
 import type { Db } from "@/lib/db/client";
+import { telegramEnabled } from "./telegram/api";
+import { telegramAdapter } from "./telegram/adapter";
 
 /**
  * ChannelAdapter: how Purza talks to buyers and suppliers. The loop never knows which channel an org
@@ -13,6 +15,8 @@ export interface OutMessage {
   /** null = the buyer of the request. */
   orgId: string | null;
   text: string;
+  /** Optional reply buttons, rows of { label, data }. Channels without buttons show the text only. */
+  buttons?: { label: string; data: string }[][] | undefined;
 }
 
 export interface ChannelAdapter {
@@ -22,6 +26,7 @@ export interface ChannelAdapter {
 
 const sim: ChannelAdapter = { name: "sim", async deliver() {} };
 const adapters = new Map<ChannelName, ChannelAdapter>([["sim", sim]]);
+adapters.set("telegram", telegramAdapter);
 
 export function registerChannel(a: ChannelAdapter) {
   adapters.set(a.name, a);
@@ -34,6 +39,7 @@ async function channelFor(db: Db, msg: OutMessage): Promise<ChannelName> {
     : await db`select o.contact_via::text as ch from requests r join orgs o on o.id = r.buyer_org_id
                where r.id = ${msg.requestId}`;
   const ch = (row?.ch ?? "sim") as ChannelName;
+  if (ch === "telegram" && !telegramEnabled()) return "sim";
   return adapters.has(ch) ? ch : "sim";
 }
 
