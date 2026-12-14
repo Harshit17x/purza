@@ -5,7 +5,8 @@ PostGIS), **Telegram Bot API** and, optionally, the **Google Gemini API free tie
 
 ## 1. Database (Supabase)
 
-1. Create a project at [supabase.com](https://supabase.com) (region: Mumbai, `ap-south-1`).
+1. Create a project at [supabase.com](https://supabase.com). Note its region: `apps/web/vercel.json`
+   runs the functions next to it (`hnd1` = Tokyo, `bom1` = Mumbai, `sin1` = Singapore).
 2. Project Settings → Database → copy two connection strings:
    - **Direct** (port 5432) for migrations and the seed.
    - **Transaction pooler** (port 6543) for the app on Vercel.
@@ -20,7 +21,7 @@ PostGIS), **Telegram Bot API** and, optionally, the **Google Gemini API free tie
 
 1. Import the GitHub repo in Vercel. **Root Directory:** `apps/web` (Vercel detects pnpm and the
    workspace).
-2. Environment variables:
+2. Environment variables (Vercel accepts a pasted `.env` block):
 
    | Name                      | Value                                                            |
    | ------------------------- | ---------------------------------------------------------------- |
