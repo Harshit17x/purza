@@ -1,4 +1,6 @@
 import {
+  REGISTER_SYSTEM_PROMPT,
+  RegisterReading,
   PHOTO_SYSTEM_PROMPT,
   PhotoReading,
   TEXT_SYSTEM_PROMPT,
@@ -74,6 +76,9 @@ async function json<T>(system: string, parts: Part[], schema: z.ZodType<T>): Pro
 
 /** Downloads media (photo or voice note) for inline upload. */
 async function inline(mediaUrl: string): Promise<Part | null> {
+  // Uploaded straight to our API (register photos): already in memory.
+  const data = /^data:([\w/+.-]+);base64,(.+)$/.exec(mediaUrl);
+  if (data) return { inline_data: { mime_type: data[1]!, data: data[2]! } };
   // Telegram media: fetched with the bot token on the server only.
   if (mediaUrl.startsWith("tg://file/")) {
     const file = await downloadFile(mediaUrl.slice("tg://file/".length));
@@ -105,6 +110,24 @@ export function photoReader(): PhotoReader {
         PHOTO_SYSTEM_PROMPT,
         [media, { text: "Read the part numbers and markings in this photo." }],
         PhotoReading,
+      );
+    },
+  };
+}
+
+/** Photo of a handwritten stock register → rows. null when no key is set. */
+export function registerReader(): {
+  read(mediaUrl: string): Promise<RegisterReading | null>;
+} | null {
+  if (!llmEnabled()) return null;
+  return {
+    async read(mediaUrl) {
+      const media = await inline(mediaUrl).catch(() => null);
+      if (!media) return null;
+      return json(
+        REGISTER_SYSTEM_PROMPT,
+        [media, { text: "Read every stock line in this register." }],
+        RegisterReading,
       );
     },
   };

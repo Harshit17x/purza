@@ -324,6 +324,9 @@ export async function recordReply(
     specs.push({ type: "candidate.replied", orgId });
     await kpi(tx, requestId, "first_reply", now, basisOf(r));
 
+    // Every reply teaches the stock table: "have" confirms stock now, "don't have" empties it.
+    await learnStock(tx, orgId, r.parsed?.canonicalPartId, reply, text, now);
+
     if (reply.kind === "dont_have") {
       await send(tx, { requestId, orgId, text: `Thanks for letting us know (${ref}).` }, now);
       await emit(tx, requestId, specs, now);
@@ -386,6 +389,26 @@ export async function recordReply(
     await emit(tx, requestId, specs, now);
     return { ok: true, outcome: "offer" };
   });
+}
+
+async function learnStock(
+  db: Db,
+  orgId: string,
+  partId: string | undefined,
+  reply: { kind: string; qty?: number | undefined },
+  text: string,
+  now: Date,
+) {
+  if (!partId) return;
+  if (reply.kind === "dont_have") {
+    await db`update inventory set qty = 0, confirmed_at = ${now}
+             where org_id = ${orgId} and part_id = ${partId} and published`;
+    return;
+  }
+  await db`update inventory set published = false where org_id = ${orgId} and part_id = ${partId} and published`;
+  await db`
+    insert into inventory (org_id, part_id, raw_text, qty, source, confidence, confirmed_at, published, created_at)
+    values (${orgId}, ${partId}, ${text}, ${reply.qty ?? null}, 'confirmed_reply', 0.95, ${now}, true, ${now})`;
 }
 
 // ─── Buyer decisions ────────────────────────────────────────────────────────

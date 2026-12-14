@@ -15,6 +15,7 @@
     "@purza/core": "workspace:*",
     "@purza/shared": "workspace:*",
     "@tanstack/react-query": "^5.108.7",
+    "exceljs": "^4.4.0",
     "lucide-react": "^1.90.0",
     "motion": "^15.0.2",
     "next": "^16.5.1",
