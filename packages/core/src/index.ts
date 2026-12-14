@@ -15,3 +15,4 @@ export * from "./offers/rank";
 export * from "./fulfil/otp";
 export * from "./sim/suppliers";
 export * from "./ingest/stock";
+export * from "./kpi/kpis";

@@ -74,7 +74,7 @@ export async function createRequest(
 ): Promise<CreateResult> {
   const now = opts.now ?? new Date();
   const [buyer] = await sql`
-    select id, cluster_id, st_y(geo::geometry) as lat, st_x(geo::geometry) as lon
+    select id, cluster_id, st_y(geo::geometry) as lat, st_x(geo::geometry) as lon, is_demo
     from orgs where id = ${body.buyerOrgId}`;
   if (!buyer) return { ok: false, code: "not_found", message: `No org ${body.buyerOrgId}` };
   if (!body.location && !buyer.cluster_id) {
@@ -93,7 +93,10 @@ export async function createRequest(
   const parsed = await intake(body.raw, deps);
   const status: RequestStatus = parsed.question ? "needs_info" : "searching";
   const urgency: PartRequest["urgency"] = body.urgency ?? parsed.urgency ?? "today";
-  const basis = opts.simScenario ? "simulated" : "measured";
+  // Honesty: a number is "measured" only between real orgs. A demo buyer, or a scripted run, makes it
+  // simulated (demo suppliers reply from the simulator, so their timings are not real either).
+  const simulated = !!opts.simScenario || buyer.is_demo;
+  const basis = simulated ? "simulated" : "measured";
 
   const id = newId();
   const raw = parsed.transcript ? { ...body.raw, text: parsed.transcript } : body.raw;
@@ -107,7 +110,7 @@ export async function createRequest(
               ${location.clusterId}, st_setsrid(st_makepoint(${location.lon}, ${location.lat}), 4326)::geography,
               ${parsed.confidence}, ${tx.json((parsed.question ? [parsed.question] : []) as never)}, ${status},
               ${status === "searching" ? now : null}, ${opts.clockSpeed ?? 1}, ${opts.simScenario ?? null},
-              ${!!opts.simScenario}, ${now}, ${now})`;
+              ${simulated}, ${now}, ${now})`;
     if (status === "searching") {
       await insertCandidates(tx, {
         requestId: id,

@@ -12,7 +12,9 @@ export async function loadOrgFacts(
     sql`
       select id, type, area_label, cluster_id, st_y(geo::geometry) as lat, st_x(geo::geometry) as lon,
              families::text[] as families
-      from orgs where id <> ${q.buyerOrgId} and type <> 'runner'`,
+      from orgs where id <> ${q.buyerOrgId} and type <> 'runner'
+        -- A real buyer is never matched with demo shops; demo buyers see the demo world.
+        and (not is_demo or coalesce((select b.is_demo from orgs b where b.id = ${q.buyerOrgId}), true))`,
     // Published stock of the part itself, or of a part that can stand in for it.
     sql`
       select i.org_id, i.source, i.confidence, i.confirmed_at, p.designation as part_label,

@@ -18,8 +18,12 @@ export function getSql(): Sql {
     process.env.SUPABASE_DB_URL ||
     (process.env.NODE_ENV === "production" ? undefined : LOCAL_DB_URL);
   if (!url) throw new Error("SUPABASE_DB_URL is not set");
+  // Supabase's transaction pooler (port 6543, the one to use from Vercel functions) has no prepared
+  // statements.
+  const pooled = /:6543\//.test(url) || process.env.DB_POOLER === "1";
   globalForDb.purzaSql = postgres(url, {
-    max: 5,
+    max: pooled ? 1 : 5,
+    prepare: !pooled,
     idle_timeout: 20,
     connect_timeout: 5,
     onnotice: () => {},
