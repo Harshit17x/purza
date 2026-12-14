@@ -22,7 +22,7 @@ import { downloadFile } from "./telegram/api";
 const env = (k: string) => process.env[k]?.trim() || undefined;
 export const llmEnabled = () => !!env("GEMINI_API_KEY");
 export const cacheOnly = () => env("LLM_CACHE_ONLY") === "1";
-const model = () => env("GEMINI_MODEL") ?? "gemini-2.5-flash";
+const model = () => env("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
 const timeoutMs = () => Number(env("LLM_TIMEOUT_MS") ?? 15000);
 const MAX_MEDIA_BYTES = 15 * 1024 * 1024;
 
