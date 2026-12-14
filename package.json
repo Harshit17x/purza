@@ -19,7 +19,8 @@
     "db:reset": "supabase db reset --local && pnpm db:seed",
     "db:seed": "pnpm --filter @purza/scripts seed",
     "test:db": "pnpm --filter @purza/web test:db",
-    "test:golden": "pnpm --filter @purza/scripts golden"
+    "test:golden": "pnpm --filter @purza/scripts golden",
+    "telegram": "pnpm --filter @purza/scripts telegram"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

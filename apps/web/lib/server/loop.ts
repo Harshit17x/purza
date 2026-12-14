@@ -121,8 +121,39 @@ export async function startRequest(sql: Sql, id: string, status: string, now = n
     ],
     now,
   );
+  await greetBuyer(sql, id, now);
   if (status === "searching") await advance(sql, id, now);
 }
+
+/** First reply to the buyer: the one question, or what we understood and how many shops we'll ask. */
+async function greetBuyer(sql: Sql, id: string, now: Date) {
+  const [r] = await sql`
+    select r.status::text as status, r.parsed, r.missing_questions, p.label,
+           (select count(*)::int from request_candidates c where c.request_id = r.id) as n
+    from requests r left join parts p on p.id = r.canonical_part_id where r.id = ${id}`;
+  if (!r) return;
+  const ref = shortRef(id);
+  const q = (r.missing_questions as MissingQuestion[])[0];
+  if (r.status === "needs_info" && q) {
+    await send(sql, { requestId: id, orgId: null, text: q.text, buttons: questionButtons(q) }, now);
+    return;
+  }
+  const part = r.label ?? r.parsed?.designation ?? "your part";
+  const text = r.n
+    ? `Got it (${ref}): ${r.parsed?.qty ?? 1} × ${part}. Asking ${r.n} shops nearby, closest first. Offers will come here.`
+    : `Got it (${ref}): ${part}. No shop in our network lists this yet; we'll keep looking.`;
+  await send(sql, { requestId: id, orgId: null, text }, now);
+}
+
+/** Inline buttons. Callback data stays under Telegram's 64-byte limit. */
+const pingButtons = (requestId: string) => [
+  [
+    { label: "✅ Have it", data: `rep:${requestId}:1` },
+    { label: "❌ Don't have", data: `rep:${requestId}:2` },
+  ],
+];
+const questionButtons = (q: MissingQuestion) =>
+  q.choices?.map((c, i) => [{ label: c, data: `ans:${i + 1}` }]);
 
 /** Pings due rings and fails the request when nobody is left. Idempotent. */
 export async function advance(sql: Sql, requestId: string, now = new Date()): Promise<void> {
@@ -207,7 +238,7 @@ export async function advance(sql: Sql, requestId: string, now = new Date()): Pr
         ref,
       });
       for (const orgId of action.orgIds) {
-        await send(tx, { requestId, orgId, text }, now);
+        await send(tx, { requestId, orgId, text, buttons: pingButtons(requestId) }, now);
         specs.push({ type: "candidate.pinged", orgId });
         const c = info.get(orgId)!;
         if (c.contact_via === "sim") {
@@ -347,6 +378,7 @@ export async function recordReply(
       {
         requestId,
         orgId: null,
+        buttons: [[{ label: `✅ Accept ${label} · ${price}`, data: `acc:${offerId}` }]],
         text: `New offer for ${ref}: ${label}, ${price}, about ${etaMin} min away (${c.distance_m >= 1000 ? `${(c.distance_m / 1000).toFixed(1)} km` : `${c.distance_m} m`}).`,
       },
       now,
@@ -520,7 +552,16 @@ export async function answerQuestion(
         update requests set parsed = ${tx.json(next.parsed as never)}, confidence = ${next.confidence},
                missing_questions = ${tx.json([next.question] as never)}, updated_at = ${now}
         where id = ${requestId}`;
-      await send(tx, { requestId, orgId: null, text: next.question.text }, now);
+      await send(
+        tx,
+        {
+          requestId,
+          orgId: null,
+          text: next.question.text,
+          buttons: questionButtons(next.question),
+        },
+        now,
+      );
       await emit(tx, requestId, [{ type: "request.updated" }], now);
       return { ok: true };
     }
