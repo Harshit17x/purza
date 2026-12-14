@@ -7,7 +7,8 @@
     "about": "About",
     "cta": "Run the live demo",
     "menu": "Menu",
-    "close": "Close"
+    "close": "Close",
+    "live": "Live"
   },
   "hero": {
     "kicker": "Breakdown SOS · Hingna · Butibori · MIHAN",
@@ -278,5 +279,41 @@
   },
   "outro": {
     "kicker": "Ready when your line stops"
+  },
+  "pitch": {
+    "kicker": "Live from Telegram",
+    "title": "Watch a breakdown get solved, live.",
+    "body": "Every message the factory and the shops send on Telegram appears here as it happens. Shop names stay hidden until the buyer accepts.",
+    "tryTitle": "Try it yourself",
+    "trySteps": "Scan, press Start, then send a part, like “6205 2RS bearing, 2 pcs, line band hai”.",
+    "openBot": "Open the bot",
+    "simulate": "Run a simulated breakdown",
+    "simulating": "Starting…",
+    "down": "Machine down",
+    "part": "Part",
+    "asked": "Shops asked",
+    "offers": "Offers",
+    "firstOffer": "First offer after",
+    "buyerChat": "Factory engineer",
+    "buyerSub": "Their Telegram chat with Purza",
+    "map": "Who Purza asked",
+    "shopsTitle": "What the shops saw",
+    "shopsSub": "Each shop's own chat. Names hidden.",
+    "waiting": "Waiting for the first message. Scan the code and send one.",
+    "noShops": "No shop asked yet.",
+    "following": "Following the newest request",
+    "pinned": "Showing a chosen request",
+    "followLatest": "Follow newest",
+    "earlier": "Requests",
+    "reply": {
+      "have": "Has it",
+      "dont_have": "Doesn't have",
+      "price": "Sent a price",
+      "no_reply": "No reply",
+      "waiting": "Asked, waiting"
+    },
+    "ring": "ring {n}",
+    "purza": "Purza",
+    "codeHidden": "Handover codes are hidden on this screen."
   }
 }

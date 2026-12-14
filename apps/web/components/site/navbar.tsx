@@ -21,6 +21,7 @@ function useLinks() {
   const { t } = useLocale();
   return [
     { href: "/#how", label: t.nav.howItWorks },
+    { href: "/live", label: t.nav.live },
     { href: "/demo", label: t.nav.demo },
     { href: "/control-room", label: t.nav.controlRoom },
     { href: "/supplier", label: t.nav.suppliers },
