@@ -1,4 +1,4 @@
-# Purza contract — v1.1.0
+# Purza contract — v1.2.0
 
 Source of truth: [`packages/shared/src`](../packages/shared/src). This document mirrors it for humans.
 The UI imports from `@purza/shared` and never redefines these types. If a field is missing, open an issue or note
@@ -259,13 +259,14 @@ an explicit `accept: true` at commit.
 ## HTTP endpoints
 
 All bodies are JSON and validated with the named schema. Errors are always `ApiError` with the matching HTTP status.
+There is no login over HTTP yet, so these endpoints form a sandbox: reads cover fictional requests with no chat attached (simulation runs and seeded fixtures); answer, accept, handover and replies work only on simulation runs and return `404` otherwise. Chat requests go through the authenticated channel webhooks. New runs are limited per caller and globally (`429 rate_limited`).
 Request creation, clarification and offer acceptance return the full `RequestState` so the client can replace its cache. The simulated price follow-up acknowledges the request and the next snapshot carries the new price.
 
 | Method | Path                       | Body / query                                                                                  | 2xx response                                 | Errors                                                   |
 | ------ | -------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------- |
-| POST   | `/api/requests`            | `CreateRequestBody` (JSON), or multipart with `meta` = `CreateRequestUploadMeta` + `file`     | `201 RequestState`                           | 400                                                      |
+| POST   | `/api/requests`            | `CreateRequestBody` (JSON); photo/voice media inline as a `data:` URL. Runs as a simulation   | `201 RequestState`                           | 400, 403 `sim_disabled`, 404, 429                        |
 | GET    | `/api/requests`            | `ListRequestsQuery` (`?status=&limit=20`)                                                     | `200 ListRequestsResponse`                   | 400                                                      |
-| GET    | `/api/requests/:id`        | —                                                                                             | `200 RequestState`                           | 404                                                      |
+| GET    | `/api/requests/:id`        | — (sandbox requests; a simulation run's clock moves first)                                    | `200 RequestState`                           | 404                                                      |
 | POST   | `/api/requests/:id/answer` | `AnswerBody` `{ questionId, answer }`                                                         | `200 RequestState`                           | 400, 404, 409 if not `needs_info` or stale `questionId`  |
 | POST   | `/api/offers/:id/accept`   | `AcceptOfferBody` (`mode` defaults to `pickup`, optional `expectedPricePaise` and `reviewed`) | `200 RequestState` (offer has `orgRevealed`) | 404, 409 if unavailable, unpriced, changed or unreviewed |
 | POST   | `/api/offers/:id/price`    | Simulated request with an open unpriced offer                                                 | `200 { ok: true }`                           | 403, 409                                                 |
@@ -275,7 +276,7 @@ Request creation, clarification and offer acceptance return the full `RequestSta
 | POST   | `/api/inventory/commit`    | `IngestCommitBody`                                                                            | `200 IngestCommitResult`                     | 400, 404                                                 |
 | GET    | `/api/orgs`                | `OrgsQuery` (`?cluster=`)                                                                     | `200 OrgsResponse`                           | 400                                                      |
 | GET    | `/api/kpis`                | `KpisQuery` (`?window=24h`)                                                                   | `200 KpiSnapshot`                            | 400                                                      |
-| POST   | `/api/sim/run`             | `SimRunBody`                                                                                  | `201 SimRunResponse`                         | 403 `sim_disabled` unless `SIM_MODE=1`                   |
+| POST   | `/api/sim/run`             | `SimRunBody`                                                                                  | `201 SimRunResponse`                         | 403 `sim_disabled` unless `SIM_MODE=1`, 429              |
 | POST   | `/api/telegram/webhook`    | Telegram update                                                                               | `200`                                        | 401, 503                                                 |
 
 Pass the displayed per-piece quote as `expectedPricePaise`. For alternative brands, set `reviewed` only after explicit buyer confirmation. The server rechecks price, availability, variant, condition and quantity before accepting.
@@ -289,6 +290,8 @@ Pass the displayed per-piece quote as `expectedPricePaise`. For alternative bran
 ```json ApiError
 { "error": { "code": "conflict", "message": "Offer off_002 is already released" } }
 ```
+
+`SimScenarioId` is `hingna-bearing`, `no-reply-escalation`, `equivalent-only`, `ledger-ingest` or `api` (since 1.2.0: a request posted to `POST /api/requests`, answered only by simulated shops; `/api/sim/run` does not start it).
 
 ```json SimRunResponse
 {

@@ -85,12 +85,9 @@ async function inline(mediaUrl: string): Promise<Part | null> {
     if (!file || file.bytes.length > MAX_MEDIA_BYTES) return null;
     return { inline_data: { mime_type: file.mime, data: file.bytes.toString("base64") } };
   }
-  const res = await fetch(mediaUrl, { signal: AbortSignal.timeout(timeoutMs()) });
-  if (!res.ok) return null;
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length > MAX_MEDIA_BYTES) return null;
-  const mime = res.headers.get("content-type")?.split(";")[0] ?? "application/octet-stream";
-  return { inline_data: { mime_type: mime, data: buf.toString("base64") } };
+  // Any other URL is refused: fetching caller-supplied URLs from the server would let a request
+  // probe internal addresses.
+  return null;
 }
 
 export function textExtractor(): TextExtractor {

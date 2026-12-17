@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ApiError, RequestState } from "@purza/shared";
 import { POST } from "../../../app/api/requests/route";
 import { getSql } from "../client";
@@ -7,7 +7,15 @@ import { trigramLookup } from "../match";
 const BUYER = "org_demo_01"; // Hingna factory in the demo seed
 const created: string[] = [];
 
+// Over HTTP, requests are sandbox simulation runs; they need SIM_MODE like the other sim routes.
+const prior = process.env.SIM_MODE;
+beforeAll(() => {
+  process.env.SIM_MODE = "1";
+});
+
 afterAll(async () => {
+  if (prior === undefined) delete process.env.SIM_MODE;
+  else process.env.SIM_MODE = prior;
   const sql = getSql();
   if (created.length) await sql`delete from requests where id in ${sql(created)}`;
   await sql.end();
@@ -98,5 +106,34 @@ describe("trigram tier", () => {
       via: "trigram",
     });
     expect(await lookup("6205-2RSX", "v_belt")).toBeNull();
+  });
+
+  it("runs as a sandbox simulation that never contacts a chat", async () => {
+    const { res, body } = await create("SKF 6205 2rs bearing 2 pcs");
+    expect(res.status).toBe(201);
+    const [row] = await getSql()`select sim_scenario from requests where id = ${body.request.id}`;
+    expect(row?.sim_scenario).toBe("api");
+    const chats = await getSql()`
+      select count(*)::int as n from messages where request_id = ${body.request.id} and channel = 'telegram'`;
+    expect(chats[0]?.n).toBe(0);
+  });
+
+  it("refuses media given as a URL instead of inline data", async () => {
+    const res = await post({
+      buyerOrgId: BUYER,
+      raw: { kind: "photo", mediaUrl: "http://169.254.169.254/latest/meta-data" },
+    });
+    expect(res.status).toBe(400);
+    expect(ApiError.parse(await res.json()).error.code).toBe("validation");
+  });
+
+  it("is off when simulation mode is off", async () => {
+    process.env.SIM_MODE = "0";
+    try {
+      const res = await post({ buyerOrgId: BUYER, raw: { kind: "text", text: "6205 bearing" } });
+      expect(res.status).toBe(403);
+    } finally {
+      process.env.SIM_MODE = "1";
+    }
   });
 });

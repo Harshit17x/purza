@@ -163,12 +163,14 @@ async function buyerMessage(
     await sendText(chatId, BUYER_HELP);
     return;
   }
-  const created = await createRequest(sql, { buyerOrgId: orgId, raw }, intakeDeps(sql), { now });
+  const created = await createRequest(sql, { buyerOrgId: orgId, raw }, intakeDeps(sql), {
+    now,
+    buyerChatId: chatId,
+  });
   if (!created.ok) {
     await sendText(chatId, "Sorry, I couldn't start that request. Please try again.");
     return;
   }
-  await sql`update requests set buyer_chat_id=${chatId} where id=${created.id}`;
   await startRequest(sql, created.id, created.status, now);
 }
 
