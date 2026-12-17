@@ -2,6 +2,8 @@
 
 Purza helps a factory in Nagpur find a spare when a line stops. The supplier and buyer demo shares one fictional workspace in the same browser. There are no payments or real dispatches.
 
+Prefer to watch first? The [2-minute pitch video](https://github.com/Harshit17x/purza/releases/download/pitch-video/purza-pitch.mp4) covers the problem, the three steps, a demo and how Purza scales.
+
 See the [page guide and map setup](GUIDE.md) for phone controls, the supplier directory and optional MapTiler configuration.
 
 ## Rehearsal

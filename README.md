@@ -4,6 +4,8 @@ A missing bearing can stop an entire conveyor. Purza helps a factory find a near
 
 ![Purza home page with the interactive 6205-2RS gear assembly](docs/screenshots/home.png)
 
+**[Watch the 2-minute pitch video](https://github.com/Harshit17x/purza/releases/download/pitch-video/purza-pitch.mp4)** (Hinglish, captioned) · **Live:** [purza.vercel.app](https://purza.vercel.app) · **Team:** Ajay Dhakar (lead), Harshit Bisht, Hariom Singh Chauhan
+
 [Page guide and map setup](docs/GUIDE.md) · [Two-minute walkthrough](docs/SUBMISSION.md) · [Mobile preview](docs/screenshots/mobile.png) · [Exploded view](docs/screenshots/exploded.png)
 
 A maintenance engineer sends a part number in Hindi, Marathi or English. Here is how the sourcing engine handles it.
