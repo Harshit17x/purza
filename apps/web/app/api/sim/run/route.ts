@@ -12,6 +12,7 @@ import {
   simDisabled,
   simEnabled,
 } from "@/lib/server/http";
+import { simRunsAvailable, tooManyRuns } from "@/lib/server/sandbox";
 
 /** Scenario scripts: the buyer's message. Supplier behaviour lives in core/sim. */
 const SCENARIOS: Partial<Record<SimScenarioId, { buyer: string; text: string; minutes: number }>> =
@@ -44,6 +45,7 @@ export const POST = handle(async (request: Request) => {
   const sc = SCENARIOS[body.data.scenario];
   if (!sc) return apiError(400, "validation", `Scenario ${body.data.scenario} is not live yet`);
   const sql = getSql();
+  if (!(await simRunsAvailable(sql, request))) return tooManyRuns();
   const now = new Date();
   const created = await createRequest(
     sql,

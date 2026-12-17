@@ -33,11 +33,17 @@ function toPartRequest(r: Row): PartRequest {
   } as PartRequest;
 }
 
-/** GET /api/requests: newest first. */
-export async function listRequests(sql: Db, q: ListRequestsQuery): Promise<PartRequest[]> {
+/** GET /api/requests: newest first. Over HTTP only sandbox requests are listed (see sandbox.ts). */
+export async function listRequests(
+  sql: Db,
+  q: ListRequestsQuery,
+  opts: { simOnly?: boolean } = {},
+): Promise<PartRequest[]> {
   const rows = await sql`
     select ${sql.unsafe(REQUEST_COLS)} from requests
-    ${q.status ? sql`where status = ${q.status}` : sql``}
+    where true
+    ${q.status ? sql`and status = ${q.status}` : sql``}
+    ${opts.simOnly ? sql`and (sim_scenario is not null or (is_demo and buyer_chat_id is null))` : sql``}
     order by created_at desc, id limit ${q.limit}`;
   return rows.map(toPartRequest);
 }

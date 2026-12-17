@@ -12,6 +12,7 @@ import {
   simEnabled,
 } from "@/lib/server/http";
 import { recordReply } from "@/lib/server/loop";
+import { isSimRun, notSimulated } from "@/lib/server/sandbox";
 
 const ReplyBody = z.object({ orgId: Id, text: z.string().min(1).max(500) });
 
@@ -26,6 +27,7 @@ export const POST = handle(
     const body = ReplyBody.safeParse(await readJson(request));
     if (!body.success) return invalid(body.error);
     const sql = getSql();
+    if (!(await isSimRun(sql, id))) return notSimulated("request");
     const res = await recordReply(sql, id, body.data.orgId, body.data.text);
     if (!res.ok) return loopError(res);
     return json({ outcome: res.outcome, state: await getRequestState(sql, id) });

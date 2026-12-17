@@ -4,6 +4,8 @@ A missing bearing can stop an entire conveyor. Purza helps a factory find a near
 
 ![Purza home page with the interactive 6205-2RS gear assembly](docs/screenshots/home.png)
 
+**[Watch the 2-minute pitch video](https://github.com/Harshit17x/purza/releases/download/pitch-video/purza-pitch.mp4)** (Hinglish, captioned) · **Live:** [purza.vercel.app](https://purza.vercel.app) · **Team:** Ajay Dhakar (lead), Harshit Bisht, Hariom Singh Chauhan
+
 [Page guide and map setup](docs/GUIDE.md) · [Two-minute walkthrough](docs/SUBMISSION.md) · [Mobile preview](docs/screenshots/mobile.png) · [Exploded view](docs/screenshots/exploded.png)
 
 A maintenance engineer sends a part number in Hindi, Marathi or English. Here is how the sourcing engine handles it.
@@ -75,16 +77,18 @@ anything involving demo organisations counts as simulated.
 
 ### API
 
+There is no login over HTTP yet, so the public API is a sandbox. It reads fictional requests that no chat is attached to, and changes only simulation runs, whose messages never reach a real chat. Requests made on Telegram are handled through the authenticated webhook and appear masked in `/api/live`. New runs are rate-limited (`429`).
+
 | Method | Path                               | What                                               |
 | ------ | ---------------------------------- | -------------------------------------------------- |
-| POST   | `/api/requests`                    | New request (parse, rank, ping ring 1)             |
-| GET    | `/api/requests` · `/api/requests/:id` | List · full state (also moves the clock)        |
-| POST   | `/api/requests/:id/answer`         | Answer the one open question                       |
+| POST   | `/api/requests`                    | New simulation run (parse, rank, ping ring 1); media inline as `data:` URLs; `SIM_MODE=1` |
+| GET    | `/api/requests` · `/api/requests/:id` | Sandbox list · full state (moves a simulation run's clock) |
+| POST   | `/api/requests/:id/answer`         | Answer the one open question (simulation runs)     |
 | GET    | `/api/requests/:id/events`         | Contract events after a cursor                     |
 | POST   | `/api/workshop`                     | Load or update one fictional workspace in database demo mode |
 | POST   | `/api/offers/:id/price`              | Follow up on an unpriced offer                      |
-| POST   | `/api/offers/:id/accept`           | Accept an offer; reveals the shop, issues the code |
-| POST   | `/api/requests/:id/handover`       | Enter the 6-digit code                             |
+| POST   | `/api/offers/:id/accept`           | Accept an offer; reveals the shop, issues the code (simulation runs) |
+| POST   | `/api/requests/:id/handover`       | Enter the 6-digit code (simulation runs)           |
 | GET    | `/api/kpis?window=24h`             | KPIs with their basis and targets                  |
 | GET    | `/api/orgs`                        | Masked directory                                   |
 | POST   | `/api/telegram/webhook`            | Telegram updates                                   |

@@ -24,6 +24,8 @@ export interface CreateOptions {
   /** Simulation: scenario clock speed and scenario id. */
   clockSpeed?: number;
   simScenario?: SimScenarioId;
+  /** The buyer's chat, stored with the row so a chat request is never briefly chat-less. */
+  buyerChatId?: string;
 }
 
 const newId = () => `req_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`;
@@ -104,13 +106,13 @@ export async function createRequest(
     await tx`
       insert into requests (id, buyer_org_id, raw, parsed, canonical_part_id, urgency, downtime_cost_per_hr_paise,
                             cluster_id, geo, confidence, missing_questions, status, search_started_at,
-                            clock_speed, sim_scenario, is_demo, created_at, updated_at)
+                            clock_speed, sim_scenario, is_demo, buyer_chat_id, created_at, updated_at)
       values (${id}, ${body.buyerOrgId}, ${tx.json(raw as never)}, ${tx.json(parsed.parsed as never)},
               ${parsed.parsed.canonicalPartId ?? null}, ${urgency}, ${body.downtimeCostPerHrPaise ?? null},
               ${location.clusterId}, st_setsrid(st_makepoint(${location.lon}, ${location.lat}), 4326)::geography,
               ${parsed.confidence}, ${tx.json((parsed.question ? [parsed.question] : []) as never)}, ${status},
               ${status === "searching" ? now : null}, ${opts.clockSpeed ?? 1}, ${opts.simScenario ?? null},
-              ${simulated}, ${now}, ${now})`;
+              ${simulated}, ${opts.buyerChatId ?? null}, ${now}, ${now})`;
     if (status === "searching") {
       await insertCandidates(tx, {
         requestId: id,

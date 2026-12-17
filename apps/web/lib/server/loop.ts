@@ -259,7 +259,8 @@ export async function advance(sql: Sql, requestId: string, now = new Date()): Pr
         const c = info.get(orgId)!;
         if (r.sim_scenario || c.contact_via === "sim") {
           const plan =
-            r.sim_scenario && r.sim_scenario !== "no-reply-escalation" && orgId === primary
+            (r.sim_scenario === "hingna-bearing" || r.sim_scenario === "equivalent-only") &&
+            orgId === primary
               ? {
                   delaySec: 25,
                   text:

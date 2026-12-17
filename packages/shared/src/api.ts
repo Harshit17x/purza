@@ -106,6 +106,8 @@ export const SimScenarioId = z.enum([
   "no-reply-escalation",
   "equivalent-only",
   "ledger-ingest",
+  /** A request posted to the public HTTP API: fictional shops answer, no real chat is contacted. */
+  "api",
 ]);
 export type SimScenarioId = z.infer<typeof SimScenarioId>;
 
